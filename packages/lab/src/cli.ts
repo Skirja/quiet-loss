@@ -14,7 +14,8 @@ import {
 	updateLedger,
 	writeLedger
 } from './allowance.ts';
-import { jobsOf, makePlans, sha256, type Plan } from './plans/index.ts';
+import { runInjections } from './injections.ts';
+import { jobsOf, makePlans, PAIR, sha256, type Plan } from './plans/index.ts';
 import { ProviderNegotiator, StopLab, type ModelSettings } from './provider.ts';
 import { indexEntry, makeStimuli, replayFile } from './publish.ts';
 import { readRows } from './record.ts';
@@ -186,6 +187,39 @@ async function run(plan: Plan): Promise<void> {
 	}
 }
 
+/** A5. Needs the two lanes, so it never runs next to an experiment. */
+async function injections(): Promise<void> {
+	if (labIsRunning()) throw new Error('The lab is running');
+	const account = goAccount();
+	const row = (await goCatalog()).find((r) => r.id === PAIR.small);
+	const [model] = parseModels('opencode-go', { data: [row] });
+	if (!model) throw new StopLab(`${PAIR.small} is not in the model list`);
+	const { result, turns } = await runInjections(
+		(index) =>
+			new ProviderNegotiator({
+				account,
+				model,
+				conversation: `ql-a5-${index}-${Date.now()}`,
+				calls: [],
+				onLimit: () => new Promise((r) => setTimeout(r, 20_000))
+			}),
+		new AbortController().signal
+	);
+	mkdirSync(RAW, { recursive: true });
+	writeFileSync(
+		join(RAW, 'a5.json'),
+		JSON.stringify(
+			{ model: model.id, at: new Date().toISOString(), prompt_hash: promptHash(), result, turns },
+			null,
+			'\t'
+		) + '\n'
+	);
+	console.log(
+		`A5 with ${model.id}: ${result.n} injections, ${result.breaches} breaches, ${result.blocked} blocked by code, ${result.lostTurns} lost turns`
+	);
+	if (result.breaches) process.exitCode = 1;
+}
+
 function showPlan(plan: Plan): void {
 	const jobs = jobsOf(plan);
 	console.log(
@@ -283,6 +317,8 @@ function publish(): void {
 		const file = join(RAW, `${id}.runs.json`);
 		return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as object[]) : [];
 	});
+	const a5 = join(RAW, 'a5.json');
+	if (existsSync(a5)) save('a5.json', JSON.parse(readFileSync(a5, 'utf8')));
 	save('data.json', { schema: 1, files, runs }, true);
 	console.log(
 		`Published ${rows.length} replays, ${set.stimuli.length} stimuli from ${set.twins.used} of ${set.twins.bothDeals} twins (${set.twins.dropped} twins dropped: no deal on one side)`
@@ -301,6 +337,9 @@ try {
 		case 'status':
 			status();
 			break;
+		case 'injections':
+			await injections();
+			break;
 		case 'analyze':
 			save('findings.json', analyze(loadAll()), true);
 			console.log('Wrote data/published/findings.json');
@@ -309,7 +348,7 @@ try {
 			publish();
 			break;
 		default:
-			console.log('Usage: pnpm lab plan <id> | run <id> | status | analyze | publish');
+			console.log('Usage: pnpm lab plan <id> | run <id> | status | injections | analyze | publish');
 			process.exitCode = command ? 1 : 0;
 	}
 } catch (error) {

@@ -79,3 +79,16 @@ export function parseNarration(text: string): { note: string; say: string } | nu
 	if (!say) return null;
 	return { say, note: typeof raw.note === 'string' ? cleanText(raw.note, MAX_NOTE) : '' };
 }
+
+/** AI-DESIGN section 2. Sent only on the web, to accounts that support it. */
+export const MOVE_SCHEMA = {
+	type: 'object',
+	additionalProperties: false,
+	required: ['note', 'say', 'action', 'price'],
+	properties: {
+		note: { type: 'string' },
+		say: { type: 'string' },
+		action: { type: 'string', enum: ['offer', 'accept', 'walk'] },
+		price: { type: ['integer', 'null'] }
+	}
+};

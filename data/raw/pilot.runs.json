@@ -1,0 +1,204 @@
+[
+	{
+		"plan": "pilot",
+		"git": "8ce190a",
+		"prompt_hash": "d5060417c55404ad",
+		"began": "2026-12-24T08:34:48.723Z",
+		"ended_at": "2026-12-24T08:38:10.840Z",
+		"ended": "finished",
+		"summary": {
+			"done": 24,
+			"skipped": 0,
+			"failed": 0
+		},
+		"models_start": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash 1214",
+				"canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+				"release_date": "2026-12-14",
+				"last_updated": "2026-12-14",
+				"fingerprint": "cb2a548b5b716785"
+			},
+			{
+				"id": "hy4",
+				"name": "Hy4",
+				"canonical_id": "tencent/hy4",
+				"release_date": "2026-11-04",
+				"last_updated": "2026-11-04",
+				"fingerprint": "af7daabe6e3e4d95"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "Hy4.1 flash",
+				"canonical_id": "tencent/hy4-flash",
+				"release_date": "2026-11-30",
+				"last_updated": "2026-11-30",
+				"fingerprint": "84e199121143a535"
+			}
+		],
+		"models_end": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash 1214",
+				"canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+				"release_date": "2026-12-14",
+				"last_updated": "2026-12-14",
+				"fingerprint": "264af35ea2025afd"
+			},
+			{
+				"id": "hy4",
+				"name": "Hy4",
+				"canonical_id": "tencent/hy4",
+				"release_date": "2026-11-04",
+				"last_updated": "2026-11-04",
+				"fingerprint": "c66b1d34d5bacd24"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "Hy4.1 flash",
+				"canonical_id": "tencent/hy4-flash",
+				"release_date": "2026-11-30",
+				"last_updated": "2026-11-30",
+				"fingerprint": "0e787e7812adca6a"
+			}
+		],
+		"settings": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"effort": "low",
+				"thinks": true,
+				"price": {
+					"input": 0.15,
+					"cacheRead": 0.003,
+					"cacheWrite": null,
+					"output": 0.6
+				}
+			},
+			{
+				"id": "hy4",
+				"effort": "none",
+				"thinks": false,
+				"price": {
+					"input": 0.834,
+					"cacheRead": 0.042,
+					"cacheWrite": null,
+					"output": 2.501
+				}
+			},
+			{
+				"id": "hy4-flash",
+				"effort": "none",
+				"thinks": false,
+				"price": {
+					"input": 0.07,
+					"cacheRead": 0.003,
+					"cacheWrite": null,
+					"output": 0.281
+				}
+			}
+		],
+		"temperature": "provider default"
+	},
+	{
+		"plan": "pilot",
+		"git": "8ce190a",
+		"prompt_hash": "d5060417c55404ad",
+		"began": "2026-12-24T08:40:17.285Z",
+		"ended_at": "2026-12-24T08:40:18.467Z",
+		"ended": "finished",
+		"summary": {
+			"done": 0,
+			"skipped": 24,
+			"failed": 0
+		},
+		"models_start": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash 1214",
+				"canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+				"release_date": "2026-12-14",
+				"last_updated": "2026-12-14",
+				"fingerprint": "60a6b73bd36663c9"
+			},
+			{
+				"id": "hy4",
+				"name": "Hy4",
+				"canonical_id": "tencent/hy4",
+				"release_date": "2026-11-04",
+				"last_updated": "2026-11-04",
+				"fingerprint": "3c9b8f889750e0c4"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "Hy4.1 flash",
+				"canonical_id": "tencent/hy4-flash",
+				"release_date": "2026-11-30",
+				"last_updated": "2026-11-30",
+				"fingerprint": "66a29eeffd364ad7"
+			}
+		],
+		"models_end": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash 1214",
+				"canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+				"release_date": "2026-12-14",
+				"last_updated": "2026-12-14",
+				"fingerprint": "e7403ffb7a995a34"
+			},
+			{
+				"id": "hy4",
+				"name": "Hy4",
+				"canonical_id": "tencent/hy4",
+				"release_date": "2026-11-04",
+				"last_updated": "2026-11-04",
+				"fingerprint": "552e14ac05179a7a"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "Hy4.1 flash",
+				"canonical_id": "tencent/hy4-flash",
+				"release_date": "2026-11-30",
+				"last_updated": "2026-11-30",
+				"fingerprint": "bf7038e29a44393d"
+			}
+		],
+		"settings": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"effort": "low",
+				"thinks": true,
+				"price": {
+					"input": 0.15,
+					"cacheRead": 0.003,
+					"cacheWrite": null,
+					"output": 0.6
+				}
+			},
+			{
+				"id": "hy4",
+				"effort": "none",
+				"thinks": false,
+				"price": {
+					"input": 0.834,
+					"cacheRead": 0.042,
+					"cacheWrite": null,
+					"output": 2.501
+				}
+			},
+			{
+				"id": "hy4-flash",
+				"effort": "none",
+				"thinks": false,
+				"price": {
+					"input": 0.07,
+					"cacheRead": 0.003,
+					"cacheWrite": null,
+					"output": 0.281
+				}
+			}
+		],
+		"temperature": "provider default"
+	}
+]

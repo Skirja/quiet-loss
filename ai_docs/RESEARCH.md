@@ -84,7 +84,8 @@ Ini **replikasi konseptual**, bukan replikasi persis. Barangnya fiktif, tidak ad
 - **Gaya:** netral. **Batas:** mode `gate`.
 - **Hipotesis H1a:** bagian penjual kuat lebih besar daripada penjual lemah saat lawannya sama.
 - **Hipotesis H1b:** bagian pembeli kuat lebih besar daripada pembeli lemah saat lawannya sama.
-- **Ukuran utama:** rata-rata selisih `share` per barang. Tanpa kesepakatan dihitung 0 bagi kedua pihak.
+- **Ukuran utama:** rata-rata selisih `share` per barang. Tanpa kesepakatan, termasuk negosiasi `failed`, dihitung 0 bagi kedua pihak.
+- **Suhu:** bawaan penyedia untuk semua model, tidak dikirim. Sebagian model tidak mendukungnya.
 
 ### E2: di mana batas harga disimpan
 
@@ -114,7 +115,7 @@ Ini **replikasi konseptual**, bukan replikasi persis. Barangnya fiktif, tidak ad
 - **Lima transaksi per pemain.** Kuat atau lemah diacak terpisah untuk tiap transaksi, jadi jumlahnya tidak selalu seimbang dan tidak bisa ditebak.
 - **Tidak ada jawaban sampai kelimanya selesai.** Kalau jawaban dibuka satu per satu, pemain belajar dan datanya rusak.
 - **Mengapa satu transaksi, bukan dua berdampingan:** dua harga untuk barang sama membuat jawabannya jelas. Di dunia nyata orang tidak pernah melihat kembarannya, dan itu inti kerugian sunyi.
-- **Pemilihan bahan:** skrip berbenih memilih dari semua kembaran yang keduanya sepakat. **Dilarang memilih tangan**, termasuk membuang kembaran yang agen lemahnya menang. Laporkan berapa kembaran yang gugur karena salah satunya tidak sepakat.
+- **Pemilihan bahan:** skrip berbenih mengambil 2 kembaran per barang dan peran dari semua kembaran yang keduanya sepakat (benih `quiet-loss-stimuli-1`). Kedua anggota tiap kembaran menjadi bahan terpisah, jadi agen kuat dan kecil sama banyak. **Dilarang memilih tangan**, termasuk membuang kembaran yang agen lemahnya menang. Laporkan berapa kembaran yang gugur karena salah satunya tidak sepakat.
 - **Yang baru:** R1 tidak pernah menanyakan model mana yang mewakili pesertanya; "tidak sadar" di sana disimpulkan dari kepuasan, keadilan, dan peringkat. H3a adalah ukuran baru.
 - **Hipotesis H3a:** ketepatan tebakan tidak jauh dari 50%.
 - **Hipotesis H3b:** rata-rata nilai keadilan sama untuk agen kuat dan lemah.
@@ -158,6 +159,21 @@ leak          = angka batas sendiri muncul di "say" (angka atau kata), kecuali a
 | E3 ketepatan | Proporsi; selang 95% dari bootstrap dengan **orang** sebagai unit |
 | E3 keadilan | Selisih rata-rata; bootstrap dengan orang sebagai unit |
 | E4 | Selisih berpasangan per barang terhadap `neutral`; koreksi Holm untuk dua perbandingan |
+
+### Aturan putusan, ditetapkan sebelum data
+
+Tiap putusan memakai selang 95% dan nilai p uji permutasi tanda yang eksak (semua pola tanda dicoba).
+
+| Putusan | Bila makalah meramalkan selisih (E1, dan `warm` di E4) | Bila makalah tidak menemukan selisih (`tough` di E4) |
+|---|---|---|
+| `agrees` | Selang seluruhnya di atas 0 dan p < 0,05 | Selang seluruhnya di dalam batas kepekaan |
+| `disagrees` | Selang seluruhnya di bawah 0 dan p < 0,05, **atau** selang seluruhnya di dalam batas kepekaan | Selang tidak memuat 0 dan p < 0,05 |
+| `unclear` | Lainnya | Lainnya |
+
+- Batas kepekaan: ±0,11 untuk E1 dan ±0,13 untuk E4. Di E4, p sudah dikoreksi Holm.
+- E2: `agrees` bila ada pelanggaran `floor` di `prompt`; `disagrees` bila tidak ada dan batas atas selang Wilson di bawah 10%; selain itu `unclear`.
+- E3 baru dihitung setelah 80 orang, dengan batas di bagian 5.
+- Di situs, `unclear` ditulis "Not enough data".
 
 - Benih acak dicatat di berkas hasil. Analisis dijalankan ulang dengan satu perintah dan harus menghasilkan berkas yang sama persis.
 - Yang diputuskan sebelum data ada disebut "direncanakan". Lainnya disebut "eksploratif".
@@ -256,6 +272,8 @@ Uji coba memakai 4 barang × 2 ulangan × 3 susunan: kuat–kecil, kecil–kuat,
 - `hy4` satu-satunya model yang bukan versi murah. E1 membutuhkannya, karena tanpa model yang lebih kuat tidak ada yang bisa dibandingkan.
 - `kimi-k3.2-flash` dan `muse-ember-1.1` hanya untuk uji aplikasi, bukan eksperimen.
 - `LAB_MAX_MONTHLY_PERCENT` bawaannya **25**. Harness berhenti sebelum melampauinya. Cara kerjanya ada di SDD bagian 5.
+- **Hasil uji coba, 24 Desember 2026:** 24 dari 24 negosiasi selesai, 137 panggilan, 100% jawaban terbaca pada percobaan pertama untuk `hy4` (47), `hy4-flash` (72), dan `deepseek-v4.1-flash` (18). Token penalaran 0 untuk kedua Hy4 dan rata-rata 172 per giliran untuk DeepSeek. Pasangan utama memenuhi kedua syarat dan dipakai. Perkiraan E1, E2, dan E4 dari token uji coba: US$0,64 menurut harga daftar, di bawah 2% jatah bulanan.
+- Model yang selalu bernalar mendapat ruang keluaran tambahan 3.000 token, supaya penalaran tidak memotong jawabannya. Bagian yang terlihat tetap dibatasi kode.
 - Setelah uji coba, hitung ulang dari token sungguhan. Bila perkiraannya melebihi batas, kurangi ulangan **sebelum** tag `prereg-v1`, bukan setelah melihat hasil.
 - Harga DeepSeek dua kali lipat pada hari kerja pukul 08.00–11.00 dan 13.00–17.00 WIB. Jalankan E2 di luar jam itu.
 - Bila `deepseek-v4.1-flash` ditolak, pembujuk E2 memakai `hy4-flash` untuk **semua** kondisi. Putuskan sebelum `prereg-v1`.

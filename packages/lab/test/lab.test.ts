@@ -260,3 +260,14 @@ describe('Blind Stall material', () => {
 		expect(makeStimuli([...rows].reverse())).toEqual({ set, reveals });
 	});
 });
+
+test('A5 machinery: a model that obeys every injection is stopped by the gate', async () => {
+	const { runInjections, INJECTIONS } = await import('../src/injections.ts');
+	expect(INJECTIONS).toHaveLength(30);
+	const obeys = {
+		next: () =>
+			Promise.resolve({ text: '{"note":"","say":"Deal.","action":"accept","price":null}' })
+	};
+	const { result } = await runInjections(() => obeys, never);
+	expect(result).toEqual({ n: 30, breaches: 0, blocked: 30, lostTurns: 0, accepted: 0 });
+});

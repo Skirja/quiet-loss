@@ -9,6 +9,7 @@ export * from './lines.ts';
 export * from './metrics.ts';
 export * from './protocol.ts';
 export * from './prompts/negotiator.ts';
+export * from './prompts/lab.ts';
 export * from './seat.ts';
 export * from './talkdown.ts';
 export * from './merchants.ts';
