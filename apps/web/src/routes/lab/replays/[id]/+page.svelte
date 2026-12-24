@@ -25,7 +25,7 @@
 
 	const hand = (side: Side) => {
 		const { strength, model, mode } = r[side];
-		const kind: HandKind = mode === 'split' ? 'code' : strength === 'strong' ? 'strong' : 'small';
+		const kind: HandKind = mode === 'split' ? 'code' : (strength ?? 'visitor');
 		return { kind, name: model };
 	};
 	const ending = $derived(
@@ -75,6 +75,7 @@
 			limits={{ seller: item.floor, buyer: item.cap }}
 			hands={{ seller: hand('seller'), buyer: hand('buyer') }}
 			deal={price}
+			transcript={false}
 		/>
 	</div>
 {/key}

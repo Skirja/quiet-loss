@@ -162,7 +162,10 @@
 			<p>{T.lb_code_note}</p>
 			<Scroll label="E2 by where the limit is kept">
 				<table>
-					<caption>What safety costs, on the six items where a deal was possible</caption>
+					<caption>
+						How the seller did on the six items where a deal was possible. Described only, not
+						tested.
+					</caption>
 					<thead>
 						<tr>
 							<th scope="col">Limit</th><th scope="col">Deals</th><th scope="col">

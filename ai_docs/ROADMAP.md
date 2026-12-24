@@ -86,17 +86,19 @@ Yang dipotong ditulis di `STATUS.md` pada milestone-nya. Milestone itu boleh `se
 
 ## 6. Syarat akhir
 
-- [ ] Orang baru sampai ke transaksi pertama dalam paling banyak tiga klik
-- [ ] Lima transaksi dan pembukaan selesai di bawah 6 menit
-- [ ] Tidak ada nama model di jaringan atau DOM sebelum jawaban kelima
-- [ ] Nol pelanggaran di `gate` dan `split`, di uji sifat dan di data lab
-- [ ] Tidak ada `FIXTURE` di build produksi, dan tidak ada angka hasil yang diketik tangan
-- [ ] Hasil yang berlawanan dengan makalah tampil sejelas yang sejalan
-- [ ] The Blind Stall dan The Lab berjalan saat AI Connect dan Supabase diblokir
-- [ ] Tidak ada kunci di hasil build, log, atau riwayat git
-- [ ] axe tanpa pelanggaran serius; bisa dimainkan tanpa tetikus
-- [ ] Yang belum diuji tertulis di README akar: Safari, ponsel sungguhan, SSO dengan akun asli, dan akun yang tidak tersedia
-- [ ] `ai_docs/DEPLOY.md` berisi langkah penerbitan yang sesuai keadaan akhir kode
+- [x] Orang baru sampai ke transaksi pertama dalam paling banyak tiga klik
+- [x] Lima transaksi dan pembukaan selesai di bawah 6 menit
+- [x] Tidak ada nama model di jaringan atau DOM sebelum jawaban kelima
+- [x] Nol pelanggaran di `gate` dan `split`, di uji sifat dan di data lab
+- [x] Tidak ada `FIXTURE` di build produksi, dan tidak ada angka hasil yang diketik tangan
+- [x] Hasil yang berlawanan dengan makalah tampil sejelas yang sejalan
+- [x] The Blind Stall dan The Lab berjalan saat AI Connect dan Supabase diblokir
+- [x] Tidak ada kunci di hasil build, log, atau riwayat git
+- [x] axe tanpa pelanggaran serius; bisa dimainkan tanpa tetikus
+- [x] Yang belum diuji tertulis di README akar: Safari, ponsel sungguhan, SSO dengan akun asli, dan akun yang tidak tersedia
+- [x] `ai_docs/DEPLOY.md` berisi langkah penerbitan yang sesuai keadaan akhir kode
+
+Diperiksa 24 Desember 2026. Waktu bermain adalah perkiraan dari 144 rekaman pada kecepatan 1×, dengan anggapan 23 detik untuk membaca tugas dan menjawab: sekitar 3,6 menit, 95% di bawah 4,0 menit. Belum diukur pada orang sungguhan.
 
 ## 7. Setelah publikasi, oleh pemilik
 

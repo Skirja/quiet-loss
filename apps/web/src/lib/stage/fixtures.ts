@@ -72,7 +72,7 @@ export const CROWDED: { id: string; title: string; scene: Scene }[] = EVERYONE.m
 	};
 });
 
-export const FIXTURES: { id: string; title: string; scene: Scene }[] = [
+export const SCENES: { id: string; title: string; scene: Scene }[] = [
 	{ id: 'quiet', title: 'FIXTURE: before the first offer', scene: base() },
 	{
 		id: 'middle',

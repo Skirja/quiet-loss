@@ -4,7 +4,7 @@
 
 Permainan web yang sekaligus eksperimen. Pengunjung menonton agen AI menawar atas nama mereka, menilai hasilnya, lalu melihat model mana yang bekerja dan berapa yang hilang. Dasarnya dua makalah 2026: [Project Deal](https://www.anthropic.com/features/project-deal) dan [Persuadable Agents](https://neurips.cc/virtual/2026/176559).
 
-**Status:** dokumen selesai 24 Desember 2026. Kode belum dimulai dan belum ada eksperimen yang dijalankan.
+**Status:** semua milestone selesai 24 Desember 2026; belum diterbitkan. Lihat [STATUS.md](STATUS.md) dan [DEPLOY.md](DEPLOY.md).
 
 ## Dokumen
 

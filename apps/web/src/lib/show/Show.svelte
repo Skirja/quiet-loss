@@ -17,6 +17,8 @@
 		badge?: string;
 		/** Start with every turn already played. */
 		finished?: boolean;
+		/** Turn off where the page already prints every sentence. */
+		transcript?: boolean;
 		onend?: () => void;
 	}
 	let {
@@ -29,6 +31,7 @@
 		deal,
 		badge = 'Recording',
 		finished = false,
+		transcript = true,
 		onend
 	}: Props = $props();
 
@@ -131,7 +134,7 @@
 		{/each}
 	</ol>
 
-	{#if over}
+	{#if over && transcript}
 		<details class="words" open={skipped}>
 			<summary>Every word they said</summary>
 			<ol>
