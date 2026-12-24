@@ -133,6 +133,17 @@ test('C4: every provider error becomes one status and one code', async () => {
 	).rejects.toMatchObject({ status: 502, code: 'provider_unreachable' });
 });
 
+test('an empty account is told apart from a limit that passes, whatever the status', async () => {
+	for (const reason of ['insufficient_quota', 'credit_balance_exhausted']) {
+		const body = JSON.stringify({ error: { code: reason } });
+		const fetch = fakeFetch(() => new Response(body, { status: 429 }));
+		await expect(streamChat(account('openai'), request, { fetch })).rejects.toMatchObject({
+			status: 402,
+			code: 'account_no_credit'
+		});
+	}
+});
+
 test('errors that arrive inside a stream are recognised too', async () => {
 	const go = sse([
 		{
@@ -294,6 +305,106 @@ describe('tools', () => {
 			expect(sent).toContain('{\\"ok\\":true}');
 		}
 	);
+});
+
+test('a tool call that was cut off is never run with other arguments', async () => {
+	const call = (args: string, finish: string) =>
+		sse([
+			{
+				choices: [
+					{
+						delta: {
+							tool_calls: [
+								{ index: 0, id: 'c', function: { name: 'get_finding', arguments: args } }
+							]
+						},
+						finish_reason: finish
+					}
+				]
+			},
+			'[DONE]'
+		]);
+	for (const [args, finish] of [
+		['{"id":', 'length'],
+		['{"id":', 'tool_calls'],
+		['{"id":"e1"}', 'length']
+	] as const) {
+		const fetch = fakeFetch(() => new Response(call(args, finish)));
+		await expect(streamChat(account('opencode-go'), request, { fetch })).rejects.toMatchObject({
+			code: 'answer_interrupted'
+		});
+	}
+	for (const [args, reason] of [
+		['{"id":', 'refusal'],
+		['{"id":', 'tool_use'],
+		['', 'max_tokens']
+	] as const) {
+		const stream = sse([
+			{ type: 'message_start', message: { model: 'm' } },
+			{
+				type: 'content_block_start',
+				index: 0,
+				content_block: { type: 'tool_use', id: 'c', name: 'get_finding' }
+			},
+			{
+				type: 'content_block_delta',
+				index: 0,
+				delta: { type: 'input_json_delta', partial_json: args }
+			},
+			{ type: 'message_delta', delta: { stop_reason: reason } },
+			{ type: 'message_stop' }
+		]);
+		const fetch = fakeFetch(() => new Response(stream));
+		await expect(streamChat(account('anthropic'), request, { fetch })).rejects.toMatchObject({
+			code: 'answer_interrupted'
+		});
+	}
+});
+
+test('Gemini gets the signature of its own tool call back', async () => {
+	const signed = { google: { thought_signature: 'FIXTURE' } };
+	const stream = sse([
+		{
+			choices: [
+				{
+					delta: {
+						tool_calls: [
+							{
+								index: 0,
+								id: 'c',
+								function: { name: 'list_findings', arguments: '{}' },
+								extra_content: signed
+							}
+						]
+					},
+					finish_reason: 'tool_calls'
+				}
+			]
+		},
+		'[DONE]'
+	]);
+	const fetch = fakeFetch(() => new Response(stream));
+	const { toolCalls } = await streamChat(account('gemini'), request, { fetch });
+	expect(toolCalls).toMatchObject([{ extraContent: signed }]);
+	const bare = { id: 'd', name: 'list_findings', arguments: {} };
+	const send = async (model: string, calls: typeof toolCalls) => {
+		const messages = [
+			...request.messages,
+			{ role: 'assistant' as const, content: '', toolCalls: calls }
+		];
+		await streamChat(account('gemini'), { ...request, model, messages }, { fetch });
+		const body = fetch.seen.at(-1)?.body as {
+			messages: { tool_calls?: { extra_content?: unknown }[] }[];
+		};
+		return body.messages.at(-1)?.tool_calls?.map((c) => c.extra_content);
+	};
+	expect(await send('gemini-x', toolCalls)).toEqual([signed]);
+	// A chat that began with another model has none. Only the first call of a message needs one.
+	expect(await send('gemini-x', [bare, bare])).toEqual([
+		{ google: { thought_signature: 'skip_thought_signature_validator' } },
+		undefined
+	]);
+	expect(await send('hy4-flash', toolCalls)).toEqual([undefined]);
 });
 
 test('tokens nobody reported stay null, never 0', async () => {

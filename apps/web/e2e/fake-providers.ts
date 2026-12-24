@@ -43,6 +43,8 @@ export interface Scenario {
 	device: DeviceStep[];
 	/** Whether the account that signs in with OpenCode has a Go plan. */
 	plan: boolean;
+	/** What a token from a new sign-in does, instead of what the plan allows. */
+	tokenKind: Kind | null;
 	/** Replaces the address OpenCode asks the visitor to open. */
 	verification: string | null;
 	/** Life of a new access token in seconds, for both sign-ins. */
@@ -87,6 +89,7 @@ const fresh = (): Scenario => ({
 	hiddenModels: [],
 	device: ['ok'],
 	plan: true,
+	tokenKind: null,
 	verification: null,
 	expiresIn: 3600,
 	refresh: 'ok',
@@ -526,7 +529,7 @@ export async function startFakeProviders(port = 4199): Promise<FakeProviders> {
 
 	const issue = (who: Grant['who'], clientId: string) => {
 		const n = ++count;
-		const kind = who === 'opencode' && !scenario.plan ? '403' : 'ok';
+		const kind = scenario.tokenKind ?? (who === 'opencode' && !scenario.plan ? '403' : 'ok');
 		const tokens = {
 			access_token: `fake-${kind}-${who}-access-${n}-${randomBytes(6).toString('hex')}`,
 			refresh_token: `fake-refresh-${who}-${n}-${randomBytes(6).toString('hex')}`,

@@ -27,6 +27,11 @@ export const POST: RequestHandler = async ({ cookies, url }) => {
 			await forgetAccount(account);
 			return Response.json({ status: 'no_plan' });
 		}
+		if (choice instanceof AiError && choice.status === 401) {
+			// Go does not take this sign-in at all. Keeping it would look connected and never answer.
+			await forgetAccount(account);
+			return Response.json({ status: 'unexpected' });
+		}
 		// The token works only once from here on. Keep it even when the plan can't be read right now.
 		const known = choice instanceof AiError ? null : choice;
 		writeAccount(cookies, url, { ...account, model: known?.model.id ?? null });

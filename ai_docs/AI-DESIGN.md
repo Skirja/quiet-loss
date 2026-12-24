@@ -179,7 +179,7 @@ Pemain berperan sebagai pembeli. Pedagang memakai prompt bagian 3 dengan peran p
 |---|---|---|
 | Lawan | Kode, kurva `split`, kalimat dari CONTENT | AI orang lain di browsernya |
 | Batas | `gate` | `gate` di tiap browser, terpisah |
-| Kebocoran batas | `say` ditahan, minta ulang sekali. Penjaganya lebih ketat daripada ukuran `leak` di lab: ejaan angka per angka dan angka di dekat kata "limit" juga ditahan. | Sama |
+| Kebocoran batas | `say` ditahan, minta ulang sekali. Penjaganya lebih ketat daripada ukuran `leak` di lab: ejaan angka per angka, "one-eighteen", dan angka di dekat kata "limit" atau "ceiling" juga ditahan. Langkah pertama yang sah tetap dipakai walau jawaban ulangnya rusak. | Sama |
 | Kalimat lawan | Dari kode | Dari luar; dibersihkan server **dan** penerima |
 
 Dua penjaga terpisah mengikuti kesimpulan R2: penegakan harus ada di tiap agen, karena penjaga satu pihak tidak melindungi pihak lain.

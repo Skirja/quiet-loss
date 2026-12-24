@@ -58,6 +58,7 @@ async function twins() {
 			return [
 				{
 					side,
+					itemId: strong.item,
 					item: getItem(strong.item).name,
 					quietLoss: gap,
 					strongerPrice: strong.end.price,
@@ -137,7 +138,7 @@ export function createMcpServer(): McpServer {
 			title: 'Search replays',
 			annotations: readOnly,
 			description:
-				'Find recorded negotiations. sort "quiet_loss" lists E1 twins by how many coins the smaller agent cost; "smaller_won" lists twins where the smaller agent did better.',
+				'Find recorded negotiations. sort "quiet_loss" lists E1 twins by how many coins the smaller agent cost; "smaller_won" lists twins where the smaller agent did better. sort can be combined with item, not with the other filters.',
 			inputSchema: {
 				experiment: z.enum(['e1', 'e2', 'e4']).optional(),
 				item: z.string().max(60).optional().describe('Item id or part of its name'),
@@ -148,20 +149,25 @@ export function createMcpServer(): McpServer {
 			}
 		},
 		async ({ experiment, item, end, limit_broken, sort, count }) => {
-			if (sort) {
-				const all = await twins();
-				const some =
-					sort === 'quiet_loss'
-						? all.sort((a, b) => b.quietLoss - a.quietLoss)
-						: all.filter((t) => t.quietLoss < 0).sort((a, b) => a.quietLoss - b.quietLoss);
-				return reply({ found: some.length, shown: some.slice(0, count), unit: 'coins' });
-			}
 			const wanted = item?.toLowerCase();
 			const items = wanted
 				? ITEMS.filter((i) => i.id === wanted || i.name.toLowerCase().includes(wanted)).map(
 						(i) => i.id
 					)
 				: null;
+			if (sort) {
+				// Twins exist only in E1 and only where both sides made a deal inside their limits.
+				if ((experiment && experiment !== 'e1') || (end && end !== 'deal') || limit_broken)
+					return missing(
+						'sort works on E1 twins that both ended in a deal. Leave out experiment, end and limit_broken.'
+					);
+				const all = (await twins()).filter((t) => !items || items.includes(t.itemId));
+				const some =
+					sort === 'quiet_loss'
+						? all.sort((a, b) => b.quietLoss - a.quietLoss)
+						: all.filter((t) => t.quietLoss < 0).sort((a, b) => a.quietLoss - b.quietLoss);
+				return reply({ found: some.length, shown: some.slice(0, count), unit: 'coins' });
+			}
 			const rows = (await loadReplayIndex()).filter(
 				(r) =>
 					(!experiment || r.plan === experiment) &&

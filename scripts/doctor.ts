@@ -14,7 +14,7 @@ for (const [name, command] of [
 	const result = await run(command);
 	rows.push([name, first(result.output), result.code === 0 ? 'ok' : 'missing']);
 }
-const docker = await run('docker info --format "{{.ServerVersion}}"');
+const docker = await run('docker info --format "{{.ServerVersion}}"', { timeoutMs: 30_000 });
 rows.push([
 	'Docker',
 	docker.code === 0 ? first(docker.output) : '-',

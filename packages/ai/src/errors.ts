@@ -75,11 +75,20 @@ export function reasonOf(body: string): string | null {
 	}
 }
 
+/** Providers use one status for different troubles. Their own code tells them apart. */
+const BY_REASON: Record<string, [number, FailureCode]> = {
+	insufficient_quota: [402, 'account_no_credit'],
+	credit_balance_exhausted: [402, 'account_no_credit'],
+	context_length_exceeded: [413, 'conversation_too_long']
+};
+
 export function failureFor(
 	status: number,
 	signedIn: boolean,
 	extra: { reason?: string | null; retryAfterMs?: number | null } = {}
 ): AiError {
+	const known = BY_REASON[extra.reason ?? ''];
+	if (known) return failure(...known, extra);
 	if (status === 401)
 		return failure(401, signedIn ? 'account_signed_out' : 'account_key_invalid', extra);
 	if (status === 402) return failure(402, 'account_no_credit', extra);

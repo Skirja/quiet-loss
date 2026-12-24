@@ -1,9 +1,6 @@
 // A short conversation with each of the four cheap models, through the built site: cookie, account
 // routes, /api/ai/chat and all. Prints what came back, including zeros and refusals.
-import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { CHEAP_MODELS } from '@quiet-loss/ai';
 import {
 	applyTurn,
@@ -15,36 +12,22 @@ import {
 	type Negotiator,
 	type Turn
 } from '@quiet-loss/engine';
-import { labIsRunning } from './lib/lab-lock.ts';
-import { loadKeys, root } from './lib/keys.ts';
+import { takeLanes } from './lib/lab-lock.ts';
+import { loadKeys } from './lib/keys.ts';
+import { startPreview } from './lib/preview.ts';
 
-const PORT = 4173;
-const SITE = `http://127.0.0.1:${PORT}`;
 const key = loadKeys().OPENCODE_GO_API_KEY;
 if (!key) throw new Error('OPENCODE_GO_API_KEY is not in .env.keys');
-if (labIsRunning()) throw new Error('The lab is using both OpenCode Go lanes. Try again later.');
-if (!existsSync(join(root, 'apps/web/.svelte-kit/output/server/index.js')))
-	throw new Error('Build the site first: pnpm --filter web build');
-
-const server = spawn('pnpm exec vite preview', {
-	cwd: join(root, 'apps/web'),
-	shell: true,
-	windowsHide: true,
-	env: {
-		...process.env,
-		ACCOUNT_COOKIE_SECRET: randomBytes(32).toString('hex'),
-		QL_FAKE_PROVIDERS: '',
-		OPENCODE_GO_API_KEY: ''
-	}
+const giveBack = takeLanes();
+const preview = await startPreview({
+	ACCOUNT_COOKIE_SECRET: randomBytes(32).toString('hex'),
+	QL_FAKE_PROVIDERS: '',
+	OPENCODE_GO_API_KEY: ''
+}).catch((error: unknown) => {
+	giveBack();
+	throw error;
 });
-let serverLog = '';
-server.stdout.on('data', (chunk: Buffer) => (serverLog += chunk.toString()));
-server.stderr.on('data', (chunk: Buffer) => (serverLog += chunk.toString()));
-const stop = () => {
-	if (process.platform === 'win32')
-		spawn('taskkill', ['/pid', String(server.pid), '/t', '/f'], { windowsHide: true });
-	else server.kill();
-};
+const SITE = preview.site;
 
 const jar = new Map<string, string>();
 async function call(path: string, method = 'GET', body?: object): Promise<Response> {
@@ -74,22 +57,12 @@ interface Result {
 const show = (n: number | null | undefined) => String(n ?? 'n/a').padStart(6);
 
 try {
-	for (let i = 0; ; i++) {
-		if (
-			await fetch(SITE).then(
-				(r) => r.status < 500,
-				() => false
-			)
-		)
-			break;
-		if (i > 60) throw new Error(`The site did not start:\n${serverLog.slice(-800)}`);
-		await new Promise((r) => setTimeout(r, 500));
-	}
 	const connected = await call('/api/accounts/key', 'POST', { provider: 'opencode-go', key });
 	if (!connected.ok) throw new Error(`The key was refused: ${connected.status}`);
 
 	const item = getItem('quiet-drum');
 	const lines: string[] = [];
+	let working = 0;
 	for (const model of CHEAP_MODELS) {
 		const picked = await call('/api/ai/model', 'PUT', { model });
 		if (!picked.ok) {
@@ -159,12 +132,15 @@ try {
 			`${model.padEnd(22)} ${failed ? `REFUSED OR FAILED: ${failed}` : `${valid} of ${turns} turns valid`}`
 		);
 		lines.push(`${model} ${failed ?? `${valid}/${turns}`}`);
+		if (!failed && turns > 0 && valid === turns) working++;
 	}
 	await call('/api/accounts', 'DELETE');
-	if (serverLog.includes(key)) throw new Error('The key appeared in the server log');
+	if (preview.log().includes(key)) throw new Error('The key appeared in the server log');
 	console.log(`Summary: ${lines.join(', ')}`);
 	// One refused model is reported, not fatal: some are limited by region or plan.
-	if (!lines.some((line) => /\d\/\d$/.test(line))) process.exitCode = 1;
+	// Unreadable answers are not: at least one model must have played every turn.
+	if (!working) process.exitCode = 1;
 } finally {
-	stop();
+	preview.stop();
+	giveBack();
 }

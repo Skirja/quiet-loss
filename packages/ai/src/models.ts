@@ -112,8 +112,10 @@ export function parseModels(provider: ProviderId, body: unknown): ModelInfo[] {
 						]
 					: [];
 			case 'openai':
-				// The list mixes in speech, image and embedding models.
-				return /^gpt-\d/.test(id) && !/audio|realtime|image|tts|transcribe|search|instruct/.test(id)
+				// The list mixes in speech, image and embedding models. The pro models refuse a low effort and
+				// can think for minutes, and the chat-latest ones take no effort at all.
+				return /^gpt-\d/.test(id) &&
+					!/audio|realtime|image|tts|transcribe|search|instruct|-pro\b|chat-latest/.test(id)
 					? [
 							plain(id, id, {
 								json: true,

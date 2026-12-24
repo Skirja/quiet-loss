@@ -193,8 +193,72 @@ test('five answers can be shared once and deleted again', async ({ page }) => {
 		summary: unknown;
 	};
 	expect(summary).toMatchObject({ needed: 80, summary: null });
+	// Still possible in the next round, after closing the tab, and from the privacy page.
+	await page.getByRole('button', { name: 'Play five more' }).click();
+	await page.evaluate(() => sessionStorage.clear());
+	await page.goto('/blind-stall');
+	await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Delete my answers' })).toBeVisible();
+	await page.goto('/privacy');
 	await page.getByRole('button', { name: 'Delete my answers' }).click();
-	await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+	await expect(page.getByText('Your answers are deleted.')).toBeVisible();
+	const { session, shared } = await page.evaluate(
+		() =>
+			JSON.parse(localStorage.getItem('ql:experiment') ?? '{}') as {
+				session: string;
+				shared: number[];
+			}
+	);
+	expect(shared).toEqual([]);
+	const again = await page.request.delete(`/api/trials/${session}`, {
+		headers: { origin: new URL(page.url()).origin, 'x-delete-secret': String(body.secret) }
+	});
+	expect(await again.json()).toEqual({ deleted: 0 });
+});
+
+test('a whole link pasted over half a link opens the room', async ({ browser }) => {
+	const { guest, link, close } = await openRoom(browser, { width: 1000, height: 800 });
+	await guest.goto(link.slice(0, -5));
+	await expect(guest.getByRole('heading', { name: 'This link is incomplete' })).toBeVisible();
+	// Only the part after the # changes, so nothing loads by itself.
+	await guest.evaluate((to) => location.assign(to), link);
+	await expect(guest.getByRole('button', { name: 'Come in' })).toBeVisible();
+	await close();
+});
+
+test('Continue after changing the account does not seal a limit by itself', async ({ browser }) => {
+	const { host, guest, link, close } = await openRoom(browser, { width: 1000, height: 800 });
+	await guest.goto(link);
+	await guest.getByRole('button', { name: 'Come in' }).click();
+	await guest.getByLabel('Your limit in coins').fill('60');
+	await guest.getByRole('button', { name: 'Seal my limit' }).click();
+	await connectFake(guest);
+	await guest.getByRole('button', { name: 'Close', exact: true }).click();
+	await guest.getByLabel('Your limit in coins').fill('55');
+	await guest.getByRole('button', { name: 'Change or disconnect' }).click();
+	await guest.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect(guest.getByRole('dialog')).toHaveCount(0);
+	await expect(guest.getByLabel('Your limit in coins')).toHaveValue('55');
+	await guest.getByRole('button', { name: 'Seal my limit' }).click();
+	await expect(guest.getByText('You sealed 55 coins.')).toBeVisible();
+	await expect(host.getByRole('button', { name: 'Seal my limit' })).toBeVisible();
+	await close();
+});
+
+test('an account that dies in the middle of a game can be connected again', async ({ browser }) => {
+	const { host, guest, link, close } = await openRoom(browser, { width: 1000, height: 800 });
+	await guest.goto(link);
+	await guest.getByRole('button', { name: 'Come in' }).click();
+	const key = await seal(host, '31');
+	await fake.scenario({ keys: { [key]: '401' } });
+	await seal(guest, '67');
+	await expect(host.getByRole('alert')).toContainText("didn't accept the key", { timeout: 15_000 });
+	await host.getByRole('button', { name: 'Connect your AI' }).click();
+	await connectFake(host);
+	await host.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+	for (const page of [host, guest])
+		await expect(page.getByRole('heading', { name: /Shake on/ })).toBeVisible({ timeout: 60_000 });
+	await close();
 });
 
 test('two copies of one message, and two writers at once, count once', async ({ request }) => {
@@ -206,6 +270,7 @@ test('two copies of one message, and two writers at once, count once', async ({ 
 		origin: 'http://127.0.0.1:4173',
 		...(token ? { 'x-room-token': token } : {})
 	});
+	const guestToken = (n: number) => String(n).repeat(48);
 	const act = (token: string, message: object) =>
 		request.post(`/api/rooms/${id}/act`, {
 			headers: headers(token),
@@ -217,11 +282,12 @@ test('two copies of one message, and two writers at once, count once', async ({ 
 	});
 	const { token: host } = (await made.json()) as { token: string };
 	const joins = await Promise.all(
-		[1, 2, 3].map(() => act('', { type: 'join', codeHash: sha(`join|${code}`) }))
+		[1, 2, 3].map((n) =>
+			act('', { type: 'join', codeHash: sha(`join|${code}`), tokenHash: sha(guestToken(n)) })
+		)
 	);
 	expect(joins.map((r) => r.status()).sort()).toEqual([200, 409, 409]);
-	const joined = joins.find((r) => r.ok());
-	const { token: guest } = (await joined?.json()) as { token: string };
+	const guest = guestToken(joins.findIndex((r) => r.ok()) + 1);
 	// Both seal in the same moment: neither may overwrite the other.
 	const seals = await Promise.all(
 		[host, guest].map((token) => act(token, { type: 'seal', seal: sha(token), agent: 'x' }))

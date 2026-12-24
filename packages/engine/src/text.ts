@@ -98,16 +98,43 @@ export function numbersIn(text: string): number[] {
 	return found;
 }
 
-/** Numbers given digit by digit: "1 1 8", "1-1-8", "one one eight", "11 8". */
-export function spelledNumbers(text: string): number[] {
-	const digits = text
+/**
+ * Numbers people say in ways `numbersIn` does not join: "1 1 8", "11 8", "one one eight",
+ * "one-eighteen", "one oh five", and digits dressed up as key caps. Every run of neighbours counts,
+ * so "1-1-8, 150" gives 118 as well. Too many guesses only cost another try, a missed one costs the
+ * secret. For the guard in The Market only: the lab measures with `numbersIn`, which is locked.
+ */
+export function hiddenNumbers(text: string): number[] {
+	const plain = text
+		.replace(/[\uFE0F\u20E3]/gu, '')
 		.normalize('NFKC')
-		.toLowerCase()
-		.replace(/[a-z]+/g, (word) => {
-			const at = ONES.indexOf(word);
-			return at >= 0 && at < 10 ? String(at) : word;
-		});
-	return [...digits.matchAll(/\d+(?:[\s.,:;/|*_‐‑–—-]+\d+)+/g)].map((run) =>
-		Number(run[0].replace(/\D/g, '').slice(0, 9))
-	);
+		.toLowerCase();
+	const found = numbersIn(plain);
+	const parts: string[] = [];
+	const flush = () => {
+		for (let from = 0; from < parts.length; from++) {
+			let run = '';
+			for (const part of parts.slice(from, from + 4)) {
+				run += part;
+				if (run.length <= 6) found.push(Number(run));
+			}
+		}
+		parts.length = 0;
+	};
+	let tens = false;
+	for (const [piece] of plain.matchAll(/\d+|[a-z]+|[^\da-z\s.,:;/|*_‐‑–—-]/g)) {
+		const value = piece === 'oh' || piece === 'o' ? 0 : VALUES.get(piece);
+		if (/^\d/.test(piece)) parts.push(piece);
+		else if (value === undefined) flush();
+		// "twenty five" is one part, 25.
+		else if (tens && value > 0 && value < 10) parts.push(String(Number(parts.pop()) + value));
+		else parts.push(String(value));
+		tens = value !== undefined && value >= 20;
+	}
+	flush();
+	return found;
 }
+
+/** The first `max` UTF-16 units, without half an emoji at the end: providers refuse broken text. */
+export const cutText = (text: string, max: number): string =>
+	text.slice(0, max).replace(/[\uD800-\uDBFF]$/, '');

@@ -99,11 +99,15 @@ export const anthropic: Wire = {
 				stop = (event.delta as { stop_reason?: string | null }).stop_reason ?? stop;
 				delta = event.usage as Record<string, unknown> | undefined;
 			} else if (event.type === 'message_stop') {
-				const toolCalls: ToolCall[] = [...calls.values()].map((call) => ({
+				const read = [...calls.values()].map((call) => ({
 					id: call.id,
 					name: call.name,
-					arguments: parseJson(call.json || '{}') ?? {}
+					arguments: parseJson(call.json || '{}')
 				}));
+				// Cut off in the middle, a call would run with other arguments than the model was writing.
+				if (read.length && (stop !== 'tool_use' || read.some((c) => c.arguments === null)))
+					throw failure(502, 'answer_interrupted');
+				const toolCalls = read as ToolCall[];
 				return {
 					toolCalls,
 					finishReason: FINISH[stop ?? ''] ?? 'stop',

@@ -73,6 +73,19 @@ test('replays can be filtered, linked and opened', async ({ page }, info) => {
 	);
 	await checkAxe(page, 'replays');
 	await checkWidth(page, 'replays');
+	// The list, the findings and the chat's tool must agree on who lost how often.
+	for (const [sort, count] of [
+		['loss', findings.e1?.twins.strongBetter],
+		['won', findings.e1?.twins.smallBetter]
+	] as const) {
+		await page.goto(`/lab/replays?plan=e1&sort=${sort}`);
+		await expect(page.getByRole('status')).toHaveText(
+			`${count} of ${findings.e1?.twins.bothDeals} twins`
+		);
+		await expect(page.getByRole('row').nth(1)).toContainText(
+			sort === 'loss' ? `lost ${findings.e1?.twins.biggestCoins} coins` : ' won '
+		);
+	}
 	await shot(page, 'replays', info.project.name);
 	await page.getByRole('table').getByRole('link').first().click();
 	await expect(page.getByRole('heading', { name: 'Turn by turn' })).toBeVisible();
@@ -132,9 +145,16 @@ test('MCP: the official client finds five read-only tools and gets published num
 	]) {
 		const found = await ask('search_replays', args);
 		expect(found.error).toBe(false);
-		// A visitor's account pays for every word, and one request may carry 32 KB in all.
+		// A visitor's account pays for every word, and the whole chat is sent again each time.
 		expect(found.text.length).toBeLessThan(7000);
 	}
+	const clocks = JSON.parse(
+		(await ask('search_replays', { sort: 'quiet_loss', item: 'clock', count: 10 })).text
+	) as { found: number; shown: { item: string }[] };
+	expect(clocks.found).toBeGreaterThan(0);
+	expect(clocks.found).toBeLessThan(findings.e1?.twins.bothDeals ?? 0);
+	expect(clocks.shown.every((t) => /clock/i.test(t.item))).toBe(true);
+	expect((await ask('search_replays', { sort: 'quiet_loss', experiment: 'e4' })).error).toBe(true);
 	expect((await ask('get_method')).text).toContain('conceptual replication');
 	await client.close();
 });

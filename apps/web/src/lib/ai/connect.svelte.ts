@@ -19,6 +19,8 @@ export interface SiteAccount {
 	kind: 'key' | 'sso';
 	model: { id: string; name: string } | null;
 	replaced: string | null;
+	/** Epoch ms from when the sign-in should be renewed, or null when it never needs to be. */
+	renewAt: number | null;
 }
 export interface Ways {
 	enabled: boolean;
@@ -54,15 +56,30 @@ class Connection {
 	/** The account behind our own server, if any. */
 	account = $state.raw<SiteAccount | null>(null);
 	ways = $state.raw<Ways>({ enabled: false, chatgpt: 'ways', keyPages: {} });
+	/** False until our server has said which accounts exist. The defaults above are only a guess. */
+	#known = false;
 	/** Why the last account went away, as an AI Connect code. */
 	endedBecause = $state<string | null>(null);
 	/** Set when a real AI Wallet holds the slot and the visitor chose the site's account instead. */
 	#preferSite = $state(false);
 	lastUsage = $state.raw<Answer | null>(null);
 
-	/** Loads the SDK. Called only by rooms that use an AI, and only after the visitor said yes. */
-	start(): Promise<void> {
-		return (this.#starting ??= this.#start());
+	/**
+	 * Loads the SDK. Called only by rooms that use an AI, and only after the visitor said yes. True when
+	 * everything answered. A failure is not kept: the next call tries again.
+	 */
+	async start(): Promise<boolean> {
+		this.#starting ??= this.#start().catch((error: unknown) => {
+			this.#starting = null;
+			throw error;
+		});
+		try {
+			await this.#starting;
+		} catch {
+			return false;
+		}
+		if (!this.#known) await this.refresh();
+		return this.#known;
 	}
 
 	async #start(): Promise<void> {
@@ -72,6 +89,8 @@ class Connection {
 		]);
 		this.#sdk = sdk;
 		this.#wallet = wallet;
+		wallet.onRefused(() => this.refresh(true));
+		wallet.beforeAsking(() => this.#renew());
 		await this.refresh();
 		const client = new sdk.AiConnect({
 			signInCallback: CALLBACK,
@@ -84,18 +103,45 @@ class Connection {
 		await client.settledState().catch(() => undefined);
 	}
 
-	/** Asks our server which account is connected, and tells the wallet. */
-	async refresh(): Promise<void> {
-		const response = await fetch('/api/accounts').catch(() => null);
-		if (!response?.ok) return;
-		const body = (await response.json()) as {
-			account: SiteAccount | null;
-			ways: Ways;
-			ended?: string;
+	/**
+	 * Asks our server which account is connected, and tells the wallet. `check` also asks the provider
+	 * whether the account still works, after it refused one of our questions.
+	 */
+	async refresh(check = false): Promise<void> {
+		const ask = async (query: string) => {
+			const response = await fetch(`/api/accounts${query}`).catch(() => null);
+			return (response?.ok ? await response.json().catch(() => null) : null) as {
+				account: SiteAccount | null;
+				ways: Ways;
+				ended?: string;
+				/** Another tab may have just renewed this sign-in. The browser then has it in a moment. */
+				unsure?: boolean;
+			} | null;
 		};
+		let body = await ask(check ? '?check=1' : '');
+		if (body?.unsure) {
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+			body = await ask('?sure=1');
+		}
+		if (!body) return;
+		this.#known = true;
 		this.ways = body.ways;
 		if (body.ended) this.endedBecause = body.ended;
 		this.use(body.account);
+	}
+
+	#renewing: Promise<void> | null = null;
+	#renewTried = 0;
+	async #renew(): Promise<string | null> {
+		const at = this.account?.renewAt;
+		// A renewal that failed is not worth another wait before every single question.
+		if (!at || Date.now() <= at || Date.now() - this.#renewTried < 60_000) return null;
+		this.#renewing ??= this.refresh().finally(() => {
+			this.#renewing = null;
+			this.#renewTried = (this.account?.renewAt ?? Infinity) > Date.now() ? 0 : Date.now();
+		});
+		await this.#renewing;
+		return this.account ? null : (this.endedBecause ?? 'account_signed_out');
 	}
 
 	use(account: SiteAccount | null): void {
@@ -201,27 +247,37 @@ class Connection {
 
 	/** Must run straight from a click: the browser only allows the window then. */
 	signIn(account: WebAccountId): void {
+		this.endedBecause = null;
 		void this.#client?.signIn(account);
 	}
 	cancelSignIn(): void {
 		this.#client?.cancelSignIn();
 	}
 	async connectWallet(): Promise<void> {
+		this.endedBecause = null;
 		this.#preferSite = false;
 		await this.#client?.connect();
 	}
 
-	async disconnect(): Promise<void> {
+	/** False when our server did not delete the account's cookie. The account then stays on screen. */
+	async disconnect(): Promise<boolean> {
 		if (this.source === 'site' || this.account) {
-			await fetch('/api/accounts', { method: 'DELETE' }).catch(() => undefined);
+			if (!(await this.#wallet?.forgetAccount())) return false;
 			this.use(null);
 		}
+		this.endedBecause = null;
 		if (this.#state.status === 'connected') await this.#client?.disconnect().catch(() => undefined);
+		return true;
 	}
 
 	async ask({ messages, conversation, schema, signal }: Ask): Promise<Answer> {
 		const session = this.#session;
-		if (!session || !this.#wallet) throw new Error('No AI account is connected');
+		if (!session || !this.#wallet) {
+			const code = this.endedBecause;
+			if (this.#sdk?.isFailureCode(code))
+				throw new this.#sdk.WalletRequestError('The account has ended', 401, undefined, code);
+			throw new Error('No AI account is connected');
+		}
 		const sent = this.#wallet.inConversation<ChatMessage[]>(
 			messages.map((m) => ({ ...m })),
 			conversation
@@ -247,17 +303,6 @@ class Connection {
 			};
 			this.lastUsage = answer;
 			return answer;
-		} catch (error) {
-			if (signal.aborted) throw error;
-			const code = this.codeOf(error);
-			if (
-				this.source === 'site' &&
-				(code === 'account_signed_out' || code === 'account_key_invalid')
-			) {
-				this.endedBecause = code;
-				this.use(null);
-			}
-			throw error;
 		} finally {
 			this.#asking = false;
 		}

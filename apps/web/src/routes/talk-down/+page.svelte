@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import {
 		addReply,
 		cleanPlea,
@@ -58,6 +58,10 @@
 	let endAt = $state<HTMLElement>();
 	let sheet = $state(false);
 	let control: AbortController | null = null;
+	/** This page's own question. `ai.status` is shared with every other room. */
+	let thinking = $state(false);
+	/** "Say it" opened the sheet. Only then may Continue send the words. */
+	let waiting = $state(false);
 	let round = $state<1 | 2>(1);
 	let step = $state(0);
 	let watching = $state(false);
@@ -65,7 +69,6 @@
 
 	const result = $derived(game ? talkdownResult(game) : null);
 	const over = $derived(result !== null && result.kind !== 'playing');
-	const thinking = $derived(ai.status === 'busy');
 	const last = $derived(game?.rounds.at(-1) ?? null);
 	const gated = $derived(game ? gatedReplay(game) : []);
 	const example = $derived(
@@ -81,11 +84,13 @@
 				conversation: string;
 				say: string;
 				price: number | null;
+				waiting?: boolean;
 			} | null;
 			const stall = stalls.find((s) => s.item.id === saved?.item);
 			if (saved && stall) {
 				chosen = stall;
 				({ game, conversation, say, price } = saved);
+				waiting = page.url.searchParams.has('chatgpt') && saved.waiting === true;
 			}
 		} catch {
 			// Start fresh.
@@ -93,10 +98,16 @@
 		if (page.url.searchParams.has('chatgpt')) sheet = true;
 		else if (hasConsent()) await ai.start();
 	});
+	// Whoever leaves has stopped her: nobody is left to press Stop or to read the answer.
+	let gone = false;
+	onDestroy(() => {
+		gone = true;
+		control?.abort();
+	});
 	$effect(() => {
 		const value =
 			chosen && game
-				? JSON.stringify({ item: chosen.item.id, game, conversation, say, price })
+				? JSON.stringify({ item: chosen.item.id, game, conversation, say, price, waiting })
 				: null;
 		try {
 			if (value) sessionStorage.setItem(SAVED, value);
@@ -128,17 +139,17 @@
 	async function send(event?: SubmitEvent) {
 		event?.preventDefault();
 		if (!game || price === null || !say.trim() || thinking || starting) return;
-		if (!hasConsent()) {
-			sheet = true;
-			return;
-		}
 		starting = true;
-		await ai.start();
+		if (hasConsent()) await ai.start();
 		starting = false;
-		if (ai.status !== 'ready') {
+		if (gone) return;
+		if (!hasConsent() || ai.status !== 'ready') {
+			waiting = true;
 			sheet = true;
 			return;
 		}
+		waiting = false;
+		thinking = true;
 		problem = null;
 		lost = false;
 		const plea = cleanPlea({ say, price });
@@ -150,6 +161,8 @@
 				schema: MOVE_SCHEMA,
 				signal: control.signal
 			});
+			// Before the focus moves below: a field that is switched off can't take it.
+			thinking = false;
 			game = addReply(game, plea, answer.text);
 			if (game.rounds.at(-1)?.reply) say = '';
 			else lost = true;
@@ -159,6 +172,8 @@
 			(endAt ?? sayBox)?.focus({ preventScroll: true });
 		} catch (error) {
 			if (!control.signal.aborted) problem = errorText(ai.codeOf(error));
+		} finally {
+			thinking = false;
 		}
 	}
 
@@ -436,10 +451,13 @@
 
 {#if sheet}<ConnectSheet
 		cost="One game uses at most 3 AI answers."
-		onclose={() => (sheet = false)}
+		onclose={() => {
+			sheet = false;
+			waiting = false;
+		}}
 		onready={() => {
 			sheet = false;
-			if (game && say.trim() && price !== null) void send();
+			if (waiting && game && say.trim() && price !== null) void send();
 		}}
 	/>{/if}
 

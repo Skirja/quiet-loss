@@ -203,8 +203,9 @@ pnpm dlx vercel@69.10.0 link --repo
 ```
 
 1. Atur **Root Directory** ke `apps/web` di pengaturan proyek, dan biarkan opsi untuk menyertakan berkas di luar Root Directory menyala. Build membutuhkan `packages/` dan `data/published/`. Turborepo tidak dipakai.
-2. Isi variabel dari bagian 4 dengan nilai cloud, lewat dasbor atau `vercel env add NAMA production`.
-3. Coba dulu, lalu terbitkan:
+2. Isi variabel dari bagian 4 dengan nilai cloud, lewat dasbor atau `vercel env add NAMA production`, dan juga untuk `preview`.
+3. Periksa isi unggahan dengan `pnpm dlx vercel@69.10.0 deploy --dry --json | Select-String '\.env'`, yang tidak boleh mencetak apa pun. CLI tidak membaca `.gitignore`; yang menahan `.env.keys` adalah `.vercelignore` di akar.
+4. Coba dulu, lalu terbitkan. Terbitan pertama proyek baru selalu menjadi Production, juga tanpa `--prod`:
 
 ```powershell
 pnpm dlx vercel@69.10.0 deploy
@@ -214,7 +215,7 @@ pnpm dlx vercel@69.10.0 deploy
 pnpm dlx vercel@69.10.0 --prod
 ```
 
-4. Buat site key TensorPass untuk domainnya, isi `PUBLIC_TENSORPASS_SITE_KEY`, lalu terbitkan ulang:
+5. Buat site key TensorPass untuk domainnya, isi `PUBLIC_TENSORPASS_SITE_KEY`, lalu terbitkan ulang:
 
 ```powershell
 pnpm dlx @tensorpass/aiconnect@0.1.27 site-key DOMAIN

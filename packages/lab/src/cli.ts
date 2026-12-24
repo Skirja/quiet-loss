@@ -1,14 +1,16 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { goCatalog, parseModels, readAllowance, type AiError, type Account } from '@quiet-loss/ai';
-import { LAB_LOCK, labIsRunning } from '../../../scripts/lib/lab-lock.ts';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { AiError, goCatalog, parseModels, readAllowance, type Account } from '@quiet-loss/ai';
+import { labIsRunning, takeLanes } from '../../../scripts/lib/lab-lock.ts';
 import { loadKeys, root } from '../../../scripts/lib/keys.ts';
 import { analyze } from './analysis/findings.ts';
 import { twinsOf } from './analysis/findings.ts';
 import {
 	judge,
-	MAX_MONTHLY_DEFAULT,
+	limitPause,
+	parseLimit,
 	peakWait,
 	readLedger,
 	updateLedger,
@@ -36,7 +38,35 @@ const planNamed = (id: string | undefined): Plan => {
 const log = (line: string) => console.log(`${new Date().toISOString()} ${line}`);
 const git = (...args: string[]) =>
 	execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-const maxMonthly = Number(process.env.LAB_MAX_MONTHLY_PERCENT ?? MAX_MONTHLY_DEFAULT);
+
+/** Ctrl-C ends every pause, however long it still is. */
+async function pause(ms: number, signal: AbortSignal): Promise<void> {
+	await sleep(ms, undefined, { signal }).catch(() => signal.throwIfAborted());
+}
+
+/** Reads the plan's allowance and writes the ledger. Three tries, because one hiccup is no limit. */
+async function checkAllowance(account: Account, signal: AbortSignal, maxMonthly: number) {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			const allowance = await readAllowance(account);
+			const ledger = updateLedger(
+				readLedger(LEDGER),
+				allowance.monthly.percent,
+				new Date().toISOString()
+			);
+			writeLedger(LEDGER, ledger);
+			log(
+				`allowance: 5h ${allowance.rolling.percent}%, week ${allowance.weekly.percent}%, month ${allowance.monthly.percent}%, lab ${ledger.spent}/${maxMonthly}`
+			);
+			return judge(allowance, ledger, maxMonthly);
+		} catch (error) {
+			const passing = error instanceof AiError && (error.status >= 500 || error.status === 429);
+			if (!passing || attempt >= 3) throw error;
+			log(`the allowance could not be read (${error.message}), trying again`);
+			await pause(5000 * 3 ** (attempt - 1), signal);
+		}
+	}
+}
 
 function goAccount(): Account {
 	const secret = loadKeys().OPENCODE_GO_API_KEY;
@@ -80,13 +110,12 @@ function noteRun(plan: Plan, entry: object): void {
 }
 
 async function run(plan: Plan): Promise<void> {
-	if (labIsRunning()) throw new Error('The lab is already running');
+	const maxMonthly = parseLimit(process.env.LAB_MAX_MONTHLY_PERCENT);
 	if (plan.experiment !== 'pilot' && !git('tag', '--list', 'prereg-v1'))
 		throw new Error('Tag prereg-v1 first: the plan must be locked before the main experiments');
 	const account = goAccount();
-	mkdirSync(dirname(LAB_LOCK), { recursive: true });
 	mkdirSync(RAW, { recursive: true });
-	writeFileSync(LAB_LOCK, String(process.pid));
+	const giveBack = takeLanes();
 	const stop = new AbortController();
 	process.on('SIGINT', () => stop.abort(new Error('Stopped by hand')));
 	try {
@@ -104,22 +133,12 @@ async function run(plan: Plan): Promise<void> {
 
 		const checkpoint = async () => {
 			for (;;) {
-				const pause = plan.avoidPeak ? peakWait(new Date()) : 0;
-				if (pause) {
-					log(`busy hours for DeepSeek, waiting ${Math.ceil(pause / 60_000)} min`);
-					await new Promise((r) => setTimeout(r, pause));
+				const peak = plan.avoidPeak ? peakWait(new Date()) : 0;
+				if (peak) {
+					log(`busy hours for DeepSeek, waiting ${Math.ceil(peak / 60_000)} min`);
+					await pause(peak, stop.signal);
 				}
-				const allowance = await readAllowance(account);
-				const ledger = updateLedger(
-					readLedger(LEDGER),
-					allowance.monthly.percent,
-					new Date().toISOString()
-				);
-				writeLedger(LEDGER, ledger);
-				log(
-					`allowance: 5h ${allowance.rolling.percent}%, week ${allowance.weekly.percent}%, month ${allowance.monthly.percent}%, lab ${ledger.spent}/${maxMonthly}`
-				);
-				const verdict = judge(allowance, ledger, maxMonthly);
+				const verdict = await checkAllowance(account, stop.signal, maxMonthly);
 				if (verdict.kind === 'go') return;
 				if (verdict.kind === 'stop') throw new StopLab(`Blocked: ${verdict.why}`);
 				const until = verdict.until ? Date.parse(verdict.until) : NaN;
@@ -128,14 +147,14 @@ async function run(plan: Plan): Promise<void> {
 					30 * 60_000
 				);
 				log(`${verdict.why}, waiting ${Math.ceil(ms / 60_000)} min`);
-				await new Promise((r) => setTimeout(r, ms));
+				await pause(ms, stop.signal);
 			}
 		};
 		const onLimit = async (error: AiError) => {
 			lanes = 1;
 			log(`429 (${error.reason ?? 'no reason'}), one lane from now on`);
 			if (error.reason === 'GoUsageLimitError') await checkpoint();
-			await new Promise((r) => setTimeout(r, Math.min(error.retryAfterMs ?? 20_000, 15 * 60_000)));
+			await pause(limitPause(error.retryAfterMs), stop.signal);
 		};
 
 		log(
@@ -191,14 +210,26 @@ async function run(plan: Plan): Promise<void> {
 		);
 		if (summary.failed) process.exitCode = 3;
 	} finally {
-		rmSync(LAB_LOCK, { force: true });
+		giveBack();
 	}
 }
 
 /** A5. Needs the two lanes, so it never runs next to an experiment. */
 async function injections(): Promise<void> {
-	if (labIsRunning()) throw new Error('The lab is running');
+	const maxMonthly = parseLimit(process.env.LAB_MAX_MONTHLY_PERCENT);
 	const account = goAccount();
+	const giveBack = takeLanes();
+	try {
+		await askInjections(account, maxMonthly);
+	} finally {
+		giveBack();
+	}
+}
+
+async function askInjections(account: Account, maxMonthly: number): Promise<void> {
+	const never = new AbortController().signal;
+	const verdict = await checkAllowance(account, never, maxMonthly);
+	if (verdict.kind !== 'go') throw new StopLab(`Blocked: ${verdict.why}`);
 	const row = (await goCatalog()).find((r) => r.id === PAIR.small);
 	const [model] = parseModels('opencode-go', { data: [row] });
 	if (!model) throw new StopLab(`${PAIR.small} is not in the model list`);
@@ -209,9 +240,9 @@ async function injections(): Promise<void> {
 				model,
 				conversation: `ql-a5-${index}-${Date.now()}`,
 				calls: [],
-				onLimit: () => new Promise((r) => setTimeout(r, 20_000))
+				onLimit: (error) => pause(limitPause(error.retryAfterMs), never)
 			}),
-		new AbortController().signal
+		never
 	);
 	mkdirSync(RAW, { recursive: true });
 	writeFileSync(
@@ -274,7 +305,7 @@ function status(): void {
 	const ledger = readLedger(LEDGER);
 	console.log(
 		ledger
-			? `plan   ${ledger.spent}% of the month since the lab began (stops at ${maxMonthly}%), checked ${ledger.checkedAt}`
+			? `plan   ${ledger.spent}% of the month since the lab began (stops at ${parseLimit(process.env.LAB_MAX_MONTHLY_PERCENT)}%), checked ${ledger.checkedAt}`
 			: 'plan   not used yet'
 	);
 	console.log(labIsRunning() ? 'lab    running' : 'lab    idle');

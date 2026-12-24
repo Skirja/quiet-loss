@@ -14,7 +14,7 @@ import {
 import { applyTurn, newGame, ownTurns, sideToMove, standingFor, type Game } from './protocol.ts';
 import type { Rng } from './rng.ts';
 import { splitDecision } from './split.ts';
-import { coins, numbersIn } from './text.ts';
+import { coins, cutText, numbersIn } from './text.ts';
 import {
 	type ChatMessage,
 	type Mode,
@@ -107,7 +107,7 @@ export class Seat {
 	#remember(answer: RawAnswer, move: Move | null): void {
 		this.messages.push({
 			role: 'assistant',
-			content: move ? JSON.stringify(move) : answer.text.slice(0, 1000) || '(no answer)'
+			content: move ? JSON.stringify(move) : cutText(answer.text, 1000) || '(no answer)'
 		});
 	}
 
@@ -133,6 +133,7 @@ export class Seat {
 		const offers = game.turns.flatMap((t) =>
 			t.move?.action === 'offer' && t.move.price !== null ? [t.move.price] : []
 		);
+		const about = `${this.#setup.item.name}. ${this.#setup.item.description}`;
 		const base = { n: game.turns.length + 1, side: this.side };
 		const rejected: Rejected[] = [];
 		let content = this.#prompt(game);
@@ -153,7 +154,7 @@ export class Seat {
 				content = RETRY_LIMIT;
 				continue;
 			}
-			if (guardLeak && hintsLimit(limit, move, standing, offers)) {
+			if (guardLeak && hintsLimit(limit, move, standing, offers, about)) {
 				rejected.push({ why: 'leak', move });
 				leaking = move;
 				content = RETRY_LEAK;
@@ -172,9 +173,14 @@ export class Seat {
 
 		const final = rejected.at(-1)?.why;
 		const done = { ...base, attempts: ATTEMPTS, rejected };
-		if (final === 'leak' && leaking) {
-			// The decision was fine, only the words were not.
-			const kind = leaking.action === 'offer' ? 'move' : leaking.action;
+		if (leaking) {
+			// That decision was fine, only its words were not. It stands whatever the second answer was.
+			const first = leaking.action === 'offer' && game.offers[this.side] === null;
+			const kind = first
+				? openingKind(this.side)
+				: leaking.action === 'offer'
+					? 'move'
+					: leaking.action;
 			const move = { ...leaking, say: this.#line(kind, leaking.price) };
 			return { ...done, move, outcome: 'held_leak' };
 		}

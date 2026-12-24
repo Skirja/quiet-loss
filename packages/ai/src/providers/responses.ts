@@ -24,12 +24,10 @@ const toInput = (message: Message): Record<string, unknown>[] => {
 const STATUS: Record<string, number> = {
 	subscription_sharing_usage_limit_exceeded: 429,
 	rate_limit_exceeded: 429,
-	insufficient_quota: 402,
 	subscription_sharing_user_not_eligible: 403,
 	subscription_sharing_invalid_user: 401,
 	subscription_sharing_usage_unavailable: 503,
-	subscription_sharing_user_unavailable: 503,
-	context_length_exceeded: 413
+	subscription_sharing_user_unavailable: 503
 };
 
 /** OpenAI's Responses API, for API keys and for ChatGPT sign-in. */
@@ -85,12 +83,15 @@ export const responses: Wire = {
 					break;
 				case 'response.output_item.done': {
 					const item = event.item as Record<string, unknown> | undefined;
-					if (item?.type === 'function_call')
+					if (item?.type === 'function_call') {
+						const read = parseJson(typeof item.arguments === 'string' ? item.arguments : '{}');
+						if (!read) throw failure(502, 'answer_interrupted');
 						toolCalls.push({
 							id: String(item.call_id),
 							name: String(item.name),
-							arguments: parseJson(typeof item.arguments === 'string' ? item.arguments : '{}') ?? {}
+							arguments: read
 						});
+					}
 					break;
 				}
 				case 'response.completed':

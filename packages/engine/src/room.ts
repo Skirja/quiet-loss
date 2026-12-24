@@ -131,7 +131,11 @@ export function settle(state: RoomState, now: number): RoomState {
 const fail = (error: RoomError): RoomResult => ({ ok: false, error });
 const okay = (state: RoomState): RoomResult => ({ ok: true, state });
 
-/** `side` is who the token belongs to. It is null only for `join`. */
+/**
+ * `side` is who the token belongs to. It is null only for `join`. When nothing is left to do, because
+ * the room is over or time ran out first, the answer is how it ended and never an error: whoever
+ * asked must still see the outcome. The same object comes back when nothing changed.
+ */
 export function act(
 	current: RoomState,
 	side: Side | null,
@@ -144,6 +148,8 @@ export function act(
 	if (message.type === 'join') {
 		if (message.codeHash !== state.joinHash) return fail('wrong_code');
 		const guest = otherSide(state.host);
+		// The same person again, after a reply that got lost. Their seat is still theirs.
+		if (state.tokens[guest] === message.tokenHash) return okay(state);
 		if (state.tokens[guest]) return fail('full');
 		if (state.phase !== 'waiting') return fail('closed');
 		return okay({
@@ -154,7 +160,7 @@ export function act(
 		});
 	}
 	if (!side) return fail('wrong_code');
-	if (isOver(state)) return fail('closed');
+	if (isOver(state)) return okay(state);
 
 	switch (message.type) {
 		case 'stop':
@@ -290,7 +296,7 @@ export interface RoomView {
 	msLeft: number | null;
 }
 
-/** What one side may see. Hashes, tokens and one-sided limits never leave the server. */
+/** What one side may see. Tokens, the join hash and one-sided limits never leave the server. */
 export function viewFor(state: RoomState, you: Side, now: number): RoomView {
 	const { opened, willing } = state;
 	return {

@@ -1,34 +1,33 @@
 // Plays The Talk-Down and The Market in a real browser with the owner's OpenCode Go key, as M6 asks.
 // The key goes from .env.keys into the form and nowhere else. Uses at most 11 small calls.
-import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
-import { labIsRunning } from './lib/lab-lock.ts';
+import { takeLanes } from './lib/lab-lock.ts';
+import { startPreview } from './lib/preview.ts';
 import { loadKeys, root } from './lib/keys.ts';
 
-const web = join(root, 'apps/web');
 const key = loadKeys().OPENCODE_GO_API_KEY;
 if (!key) throw new Error('OPENCODE_GO_API_KEY is not in .env.keys');
-if (labIsRunning()) throw new Error('The lab is using both OpenCode Go lanes. Try again later.');
 
-const site = 'http://127.0.0.1:4173';
 const shots = join(root, '.tmp', 'real');
 mkdirSync(shots, { recursive: true });
-const server = spawn('pnpm exec vite preview', {
-	cwd: web,
-	shell: true,
-	windowsHide: true,
-	stdio: 'ignore',
-	env: {
-		...process.env,
-		ACCOUNT_COOKIE_SECRET: randomBytes(32).toString('hex'),
-		QL_FAKE_PROVIDERS: '',
-		OPENCODE_GO_API_KEY: ''
-	}
+const giveBack = takeLanes();
+const preview = await startPreview({
+	ACCOUNT_COOKIE_SECRET: randomBytes(32).toString('hex'),
+	QL_FAKE_PROVIDERS: '',
+	OPENCODE_GO_API_KEY: ''
+}).catch((error: unknown) => {
+	giveBack();
+	throw error;
 });
-const browser = await chromium.launch();
+const { site } = preview;
+const browser = await chromium.launch().catch((error: unknown) => {
+	preview.stop();
+	giveBack();
+	throw error;
+});
 
 async function connect(page: Page): Promise<void> {
 	const sheet = page.getByRole('dialog');
@@ -43,16 +42,6 @@ async function connect(page: Page): Promise<void> {
 }
 
 try {
-	for (
-		let i = 0;
-		i < 60 &&
-		!(await fetch(site).then(
-			(r) => r.ok,
-			() => false
-		));
-		i++
-	)
-		await new Promise((r) => setTimeout(r, 500));
 	const page = await (
 		await browser.newContext({ viewport: { width: 1440, height: 900 } })
 	).newPage();
@@ -114,7 +103,6 @@ try {
 	console.log('The key is not in the page.');
 } finally {
 	await browser.close();
-	if (process.platform === 'win32')
-		spawn('taskkill', ['/pid', String(server.pid), '/t', '/f'], { windowsHide: true });
-	else server.kill();
+	preview.stop();
+	giveBack();
 }

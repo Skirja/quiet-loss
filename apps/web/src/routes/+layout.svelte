@@ -16,6 +16,13 @@
 		['/lab', 'Lab']
 	] as const;
 	const day = $derived(page.url.pathname.startsWith('/lab'));
+	/** Moves on without touching the address: a two-player room keeps its invite code after the #. */
+	function skip(event: MouseEvent) {
+		event.preventDefault();
+		const main = document.getElementById('main');
+		main?.focus();
+		main?.scrollIntoView();
+	}
 	let sound = $state(false);
 	function toggleSound() {
 		setSound(!sound);
@@ -29,7 +36,7 @@
 </svelte:head>
 
 <div class={['site', day && 'day']}>
-	<a class="skip" href="#main">Skip to content</a>
+	<a class="skip" href="#main" onclick={skip}>Skip to content</a>
 	<header>
 		<a class="name" href="/">Quiet Loss</a>
 		<!-- No preloading: The Lab's data names the models, and a player must not have it yet. -->

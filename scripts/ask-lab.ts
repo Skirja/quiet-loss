@@ -1,7 +1,6 @@
 // A8 in AI-DESIGN section 10: 20 questions to Ask the Lab, 5 of them without an answer. Every number
 // in a reply must come from a tool result or from the question. Uses the real model and the real MCP
 // server of the built site. Costs about 60 small calls, so it is not part of `pnpm verify`.
-import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -9,7 +8,8 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { CHEAP_MODELS, streamChat, type Message } from '@quiet-loss/ai';
 import { LAB_RULES, numbersIn } from '@quiet-loss/engine';
 import { loadKeys, root } from './lib/keys.ts';
-import { labIsRunning } from './lib/lab-lock.ts';
+import { takeLanes } from './lib/lab-lock.ts';
+import { startPreview } from './lib/preview.ts';
 
 const QUESTIONS: { ask: string; answerable: boolean }[] = [
 	...[
@@ -40,26 +40,13 @@ const QUESTIONS: { ask: string; answerable: boolean }[] = [
 
 const secret = loadKeys().OPENCODE_GO_API_KEY;
 if (!secret) throw new Error('OPENCODE_GO_API_KEY is not in .env.keys');
-if (labIsRunning()) throw new Error('The lab is using both OpenCode Go lanes. Try again later.');
-
-const site = 'http://127.0.0.1:4173';
-const server = spawn('pnpm exec vite preview', {
-	cwd: join(root, 'apps/web'),
-	shell: true,
-	windowsHide: true,
-	stdio: 'ignore'
+const giveBack = takeLanes();
+const preview = await startPreview().catch((error: unknown) => {
+	giveBack();
+	throw error;
 });
+const { site } = preview;
 try {
-	for (
-		let i = 0;
-		i < 60 &&
-		!(await fetch(site).then(
-			(r) => r.ok,
-			() => false
-		));
-		i++
-	)
-		await new Promise((r) => setTimeout(r, 500));
 	const client = new Client({ name: 'quiet-loss-a8', version: '1.0.0' });
 	await client.connect(new StreamableHTTPClientTransport(new URL(`${site}/mcp`)));
 	const tools = (await client.listTools()).tools.map((t) => ({
@@ -135,9 +122,8 @@ try {
 	);
 	process.exitCode = bad.length ? 1 : 0;
 } finally {
-	if (process.platform === 'win32')
-		spawn('taskkill', ['/pid', String(server.pid), '/t', '/f'], { windowsHide: true });
-	else server.kill();
+	preview.stop();
+	giveBack();
 }
 
 /** Numbers in the answer that appear nowhere the model could have read them, allowing for rounding. */

@@ -3,6 +3,7 @@ import { ACCOUNT_COOKIE_SECRET } from '$app/env/private';
 import type { Cookies } from '@sveltejs/kit';
 import {
 	AiError,
+	checkAccount,
 	defaultModel,
 	failure,
 	listModels,
@@ -53,17 +54,27 @@ export async function chosenModel(account: StoredAccount): Promise<Choice> {
 	return { model, replaced: account.model };
 }
 
+/** The refresh token was used up. Here or by another copy of this server, nobody can tell. */
+export const REFRESH_REFUSED = 'refresh_refused';
 const refreshing = new Map<string, Promise<TokenSet>>();
 
-const needsRefresh = (account: StoredAccount, now: number) => {
-	if (!account.expiresAt) return false;
+/** When a sign-in should be renewed: five minutes early, or halfway for a very short one. */
+const renewAt = (account: StoredAccount): number | null => {
+	if (account.kind !== 'sso' || !account.expiresAt || !account.refresh) return null;
 	const life = account.expiresAt - account.createdAt;
-	return account.expiresAt - now < Math.min(5 * 60_000, Math.max(life, 0) / 2);
+	return account.expiresAt - Math.min(5 * 60_000, Math.max(life, 0) / 2);
 };
+const needsRefresh = (account: StoredAccount, now: number) =>
+	account.expiresAt !== undefined && now > (renewAt(account) ?? account.expiresAt - 1);
+/** How long a renewed sign-in is still handed to requests that carry the old cookie. In memory only. */
+const REMEMBER_MS = 10 * 60_000;
 
 /**
  * Hands back an account whose token still works, and saves a new one in the cookie. A refresh
- * token works only once, so two requests at the same moment share one refresh.
+ * token works only once, so two requests at the same moment share one refresh. Another copy of this
+ * server knows nothing of that. When the provider says the refresh token is used up, the new sign-in
+ * may therefore be on its way in another reply: nothing here deletes the cookie, and the old token
+ * goes on being used while it lasts. GET /api/accounts is what ends a dead account.
  */
 export async function freshAccount(
 	account: StoredAccount,
@@ -84,10 +95,11 @@ export async function freshAccount(
 				? refreshChatGpt(refresh, account.clientId ?? '')
 				: refreshOpenCode(refresh);
 		refreshing.set(refresh, job);
-		// Kept for a moment, so a request that still carries the old cookie gets the same answer.
+		// Kept for a while: when Stop or a lost connection swallows the reply with the new cookie, the
+		// next request still carries the old one and must get the same answer.
 		const forget = () => refreshing.delete(refresh);
-		const later = () => setTimeout(forget, 30_000).unref();
-		// A provider that did not answer is asked again by the next request, not in 30 seconds.
+		const later = () => setTimeout(forget, REMEMBER_MS).unref();
+		// A provider that did not answer is asked again by the next request, not minutes later.
 		job.then(later, (error: unknown) =>
 			error instanceof SignInError && error.code === 'unreachable' ? forget() : later()
 		);
@@ -97,11 +109,9 @@ export async function freshAccount(
 		writeAccount(cookies, url, next, now);
 		return next;
 	} catch (error) {
-		if (error instanceof SignInError && error.code === 'signed_out') {
-			writeAccount(cookies, url, null);
-			throw failure(401, 'account_signed_out');
-		}
 		if ((account.expiresAt ?? 0) > now) return account;
+		if (error instanceof SignInError && error.code === 'signed_out')
+			throw failure(401, 'account_signed_out', { reason: REFRESH_REFUSED });
 		throw failure(502, 'provider_unreachable');
 	}
 }
@@ -129,8 +139,14 @@ export const newAccount = (
 	...input
 });
 
+/** Asks the provider itself. Go shows its model list to anyone, so that proves nothing. */
+export const stillWorks = (account: StoredAccount): Promise<void> =>
+	checkAccount(asAccount(account), { fetch: providerFetch });
+
 export async function forgetAccount(account: StoredAccount): Promise<void> {
 	if (account.kind !== 'sso' || !account.refresh) return;
+	for (const [old, job] of refreshing)
+		if ((await job.catch(() => null))?.refresh === account.refresh) refreshing.delete(old);
 	if (account.provider === 'chatgpt') await revokeChatGpt(account.refresh, account.clientId ?? '');
 	else await revokeOpenCode(account.refresh);
 }
@@ -141,6 +157,7 @@ export interface AccountView {
 	kind: 'key' | 'sso';
 	model: { id: string; name: string } | null;
 	replaced: string | null;
+	renewAt: number | null;
 }
 
 /** What the page may know. Never the key, the token or the id. */
@@ -149,7 +166,8 @@ export const viewOf = (account: StoredAccount, choice: Choice | null): AccountVi
 	providerName: PROVIDERS[account.provider].name,
 	kind: account.kind,
 	model: choice && { id: choice.model.id, name: choice.model.name },
-	replaced: choice?.replaced ?? null
+	replaced: choice?.replaced ?? null,
+	renewAt: renewAt(account)
 });
 
 export const errorResponse = (error: unknown): Response => {

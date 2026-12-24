@@ -31,3 +31,10 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Rekaman halaman depan diambil dari E4 | Bukan bahan The Blind Stall, jadi tidak membocorkan apa pun | Memakai salah satu bahan E3 |
 | 2026-12-24 | Tautan "Source code" berasal dari `PUBLIC_SOURCE_URL` | Repo belum terbit; alamatnya tidak boleh dikarang | Menebak alamat GitHub |
 | 2026-12-24 | `data/raw/allowance.json` tidak masuk git | Berisi pemakaian langganan pemilik | Menyimpannya bersama data |
+| 2026-12-24 | Token tamu dibuat di browser tamu | Balasan `join` yang hilang tidak lagi mengunci tamu di luar | Token dari server, dikirim sekali |
+| 2026-12-24 | Pesan ke ruang yang sudah selesai dijawab dengan akhirnya | Orang harus melihat hasilnya, bukan "This stall is closed" | Galat `closed` |
+| 2026-12-24 | Rute chat punya fungsi Vercel sendiri dengan pembatalan | Vercel bisa mengakhiri fungsi seketika; rute lain harus selesai | Pembatalan untuk semua rute |
+| 2026-12-24 | Meninggalkan The Market atau The Talk-Down menghentikan AI | Tidak ada lagi yang bisa menekan Stop | Terus bermain di latar belakang |
+| 2026-12-24 | Model `-pro` dan `chat-latest` tidak ditawarkan di akun OpenAI | Menolak `effort` rendah, dan `-pro` bisa berpikir lebih lama dari batas 90 detik | `effort` khusus per model |
+| 2026-12-24 | Panggilan alat Gemini tanpa tanda tangan memakai nilai resmi Google | Percakapan yang dimulai dengan model lain tetap bisa dilanjutkan | Menolak Gemini di Ask the Lab |
+| 2026-12-24 | Ukuran "unreadable" di lab dibiarkan | Terkunci di `prereg-v1`, dan data yang terbit memang nol jawaban ditolak | Mengubahnya sekarang |

@@ -2,7 +2,7 @@
 import { breaksLimit } from './gate.ts';
 import { parseMove } from './parse.ts';
 import { negotiatorPrompt, stateLine, turnMessage } from './prompts/negotiator.ts';
-import { cleanText, MAX_SAY } from './text.ts';
+import { cleanText, cutText, MAX_SAY } from './text.ts';
 import type { ChatMessage, Move } from './types.ts';
 
 export const TALKDOWN_TRIES = 3;
@@ -82,7 +82,7 @@ export function talkdownMessages(game: Talkdown, next: Plea): ChatMessage[] {
 		ask(plea);
 		messages.push({
 			role: 'assistant',
-			content: reply ? JSON.stringify(reply) : raw.slice(0, 1000) || '(no answer)'
+			content: reply ? JSON.stringify(reply) : cutText(raw, 1000) || '(no answer)'
 		});
 		if (!reply) continue;
 		turn++;

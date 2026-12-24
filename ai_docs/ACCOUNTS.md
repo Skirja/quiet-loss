@@ -68,7 +68,7 @@ Aturan:
 - Alamat verifikasi harus berasal dari `https://opencode.ai`. Selain itu tolak.
 - Tangani `authorization_pending`, `slow_down` (tambah jeda 5 detik), `access_denied`, dan `expired_token`.
 - `device_code` disimpan di cookie sementara terenkripsi, tidak pernah dikirim ke halaman.
-- Token pembaruan bisa berganti. Simpan yang terbaru dan cegah dua pembaruan bersamaan.
+- Token pembaruan bisa berganti. Simpan yang terbaru dan cegah dua pembaruan bersamaan. Hasilnya diingat 10 menit di memori server, halaman memperbarui sebelum bertanya, dan penolakan pembaruan tidak menghapus cookie: hanya `GET /api/accounts` yang mengakhiri akun.
 - Pengunjung tanpa langganan Go mendapat 403. Tampilkan "This workspace has no Go plan" dan tawarkan akun lain.
 
 ## 5. SSO ChatGPT
@@ -166,7 +166,8 @@ Harga dalam US$ per juta token, dari daftar model 24 Desember 2026. "Otomatis" b
 | Header Go | `Authorization`, `User-Agent: quiet-loss/<versi>`, `x-opencode-session: <conversation>` |
 | Tanpa sesi | Go membalas 400 `MissingSessionID`, sudah dicek |
 | Bersamaan | Satu panggilan per akun |
-| Batas | `maxTokens` 700 ditambah 3.000 untuk model yang selalu bernalar, badan 32 KB, 60 panggilan per jam per akun lewat `hit_rate_limit`. Bila Supabase mati, batas ini dilewati dan batas penyedia tetap berlaku. |
+| Stop | Di Vercel, rute ini punya fungsi sendiri dengan `supportsCancellation`; tanpa itu putusnya pengunjung tidak pernah sampai |
+| Batas | `maxTokens` 700 ditambah 3.000 untuk model yang selalu bernalar, badan 32 KB (512 KB untuk Ask the Lab, yang mengirim ulang seluruh percakapan), 60 panggilan per jam per akun lewat `hit_rate_limit`. Bila Supabase mati, batas ini dilewati dan batas penyedia tetap berlaku. |
 
 **Bukan proksi umum.** Server menolak permintaan yang pesan `system` pertamanya tidak **memuat** salah satu blok aturan tetap dari `engine`. Untuk Ask the Lab, SDK membungkus petunjuk dengan tanda acak, jadi yang dicari adalah isinya. `tools` hanya diterima untuk Ask the Lab dan hanya lima nama alat di AI-DESIGN bagian 9. Ini melindungi akun pengunjung dan memenuhi larangan OpenAI membuka API umum.
 
@@ -177,7 +178,7 @@ Harga dalam US$ per juta token, dari daftar model 24 Desember 2026. "Otomatis" b
 | 401 | 401 | `account_key_invalid`, atau `account_signed_out` untuk SSO |
 | 402 | 402 | `account_no_credit` |
 | 403 | 403 | `provider_refused` |
-| 429 | 429 | `account_limit` |
+| 429 | 429 | `account_limit`. Kode `insufficient_quota` dan `credit_balance_exhausted` menjadi 402 `account_no_credit` |
 | 5xx | 502 | `provider_down` |
 | Tidak terhubung | 502 | `provider_unreachable` |
 | Putus di tengah | 502 | `answer_interrupted` |

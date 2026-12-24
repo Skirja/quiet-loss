@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(28);
 
 -- 1. Closed to the browser's roles
 select ok((select relrowsecurity from pg_class where oid = format('public.%I', t)::regclass), t || ' has RLS on')
@@ -64,8 +64,10 @@ select is(public.trial_session_count('v'), 1::bigint, 'one session counted');
 
 -- 6. Sweep
 update public.rooms set expires_at = now() - interval '1 minute' where id = repeat('a', 32);
+update public.rate_limits set resets_at = now() - interval '1 second' where key = 'k';
 select lives_ok('select public.sweep_expired()', 'the sweep runs');
-select is_empty('select 1 from public.rooms', 'expired rooms are gone');
+select is_empty('select 1 from public.rooms where id = repeat(''a'', 32)', 'expired rooms are gone');
+select is_empty('select 1 from public.rate_limits where key = ''k''', 'address codes go as soon as their window has ended');
 
 select * from finish();
 rollback;

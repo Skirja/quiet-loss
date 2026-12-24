@@ -16,6 +16,8 @@ Terakhir diperbarui: 24 Desember 2026. Semua milestone selesai. Yang tersisa han
 | M8 | selesai | The Lab, MCP, Ask the Lab, jawaban E3, Privacy, Terms. A8: 20 pertanyaan, nol angka tanpa sumber. |
 | M9 | selesai | Tinjauan dari tiga sudut dan perbaikannya, papan ketik, axe, kecepatan, README akar, `DEPLOY.md`. |
 
+**Setelah M9:** seluruh kode ditinjau sub agent. 25 temuan yang dilaporkan sudah diperbaiki, lalu perbaikannya ditinjau sekali lagi. Rinciannya di akhir [QA_LOG.md](QA_LOG.md).
+
 **Berikutnya:** pemilik mengikuti [DEPLOY.md](DEPLOY.md).
 
 **Dipotong menurut ROADMAP bagian 5:** pasangan model kedua di E1 (F-12).
@@ -46,5 +48,6 @@ Sumbernya `data/published/findings.json`; situs menghitung semuanya dari sana. P
 - Karena hasil E1 berbalik, The Reckoning sering menampilkan agen kecil yang lebih baik. Kalimat pembuka situs tetap "Your AI just lost you money", sesuai CONTENT. Pertimbangkan apakah masih cocok.
 - Syarat OpenCode melarang pengambilan Output secara terprogram dan membatasi pemakaian untuk keperluan internal, sementara dokumentasinya menyediakan API untuk aplikasi. Mintalah kejelasan sebelum menerbitkan rekaman.
 - SSO OpenCode dan ChatGPT belum pernah dicoba dengan akun asli.
+- **Jangan menerbitkan dari versi sebelum `.vercelignore` ada.** `vercel deploy` tidak membaca `.gitignore`, jadi `.env.keys` ikut terunggah.
 - E2 terputus sekali karena prosesnya dihentikan dari luar, lalu dilanjutkan tanpa kehilangan data.
 - `ISSUES.md` berisi empat perilaku pustaka lain yang bisa dilaporkan. Belum ada yang dikirim.

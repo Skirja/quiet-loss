@@ -32,7 +32,8 @@ export const CreateBody = v.strictObject({
 export const ActBody = v.strictObject({
 	version: v.pipe(v.number(), v.integer(), v.minValue(0)),
 	message: v.variant('type', [
-		v.strictObject({ type: v.literal('join'), codeHash: hash64 }),
+		// The guest's browser makes its own token, so a lost reply can be asked for again.
+		v.strictObject({ type: v.literal('join'), codeHash: hash64, tokenHash: hash64 }),
 		v.strictObject({
 			type: v.literal('seal'),
 			seal: hash64,
@@ -173,21 +174,24 @@ export async function actInRoom(
 		// Whoever joins gets the seat the host left free.
 		const side = message.type === 'join' ? otherSide(state.host) : sideOf(state, token);
 		if (!side) return refuse('wrong_code');
-		const fresh = message.type === 'join' ? newToken() : null;
 		const engineMessage: RoomMessage =
-			message.type === 'join'
-				? { ...message, tokenHash: hashToken(fresh ?? '') }
-				: message.type === 'reveal'
-					? {
-							...message,
-							matches:
-								(await sealLimit(id, side, message.limit, message.nonce)) === state.seals[side]
-						}
-					: message;
+			message.type === 'reveal'
+				? {
+						...message,
+						matches: (await sealLimit(id, side, message.limit, message.nonce)) === state.seals[side]
+					}
+				: message;
 
 		const at = now();
 		const result = act(state, message.type === 'join' ? null : side, engineMessage, at);
 		if (!result.ok) return refuse(result.error);
+		// Already over, or a repeated join: there is something to show and nothing to write.
+		if (result.state === state)
+			return Response.json({
+				version: room.version,
+				topic: room.topic,
+				view: viewFor(state, side, at)
+			});
 		const { data, error } = await db
 			.from('rooms')
 			.update({ state: result.state as unknown as StoredState, version: room.version + 1 })
@@ -200,8 +204,7 @@ export async function actInRoom(
 			return Response.json({
 				version: data.version,
 				topic: room.topic,
-				view: viewFor(result.state, side, at),
-				...(fresh ? { token: fresh } : {})
+				view: viewFor(result.state, side, at)
 			});
 	}
 	return refuse('busy');

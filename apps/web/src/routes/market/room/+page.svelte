@@ -7,6 +7,7 @@
 	import { ai } from '#lib/ai/connect.svelte.js';
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { hasConsent } from '#lib/ai/consent.js';
+	import { readDraft, restoreHash, saveDraft } from '#lib/ai/draft.js';
 	import Gain from '#lib/market/Gain.svelte';
 	import ItemPicker from '#lib/market/ItemPicker.svelte';
 	import Setup from '#lib/market/Setup.svelte';
@@ -26,9 +27,20 @@
 	let sheet = $state(false);
 	let copied = $state(false);
 	let hideWords = $state(false);
-	let pending: { limit: number; styleLine: string } | null = null;
+	interface Wish {
+		limit: number;
+		styleLine: string;
+	}
+	/** What "Seal my limit" asked for, while the sheet it opened is still there. A seal can't be undone. */
+	let pending = $state.raw<Wish | null>(null);
+	function want(wish: Wish | null) {
+		pending = wish;
+		saveDraft('room', wish);
+	}
 	let now = $state(Date.now());
 	let heading = $state<HTMLElement>();
+	/** The page was left. Whatever was still waiting must not start anything. */
+	let gone = false;
 
 	const calls = maxCalls(MAX_TURNS);
 	const view = $derived(room.view);
@@ -45,19 +57,30 @@
 	onMount(() => {
 		void enter();
 		const clock = setInterval(() => (now = Date.now()), 1000);
+		// Another invite pasted into this tab changes only the part after the #, which loads nothing.
+		const follow = () => {
+			if (location.hash.slice(1) !== (room.mine?.code ?? code ?? '')) location.reload();
+		};
+		window.addEventListener('hashchange', follow);
 		return () => {
+			gone = true;
 			clearInterval(clock);
+			window.removeEventListener('hashchange', follow);
 			room.leave();
 		};
 	});
 
 	async function enter() {
+		const back = page.url.searchParams.has('chatgpt');
+		if (back) restoreHash();
 		const hash = location.hash.slice(1);
 		code = /^[a-f0-9]{32}$/.test(hash) ? hash : null;
 		broken = hash !== '' && code === null;
-		if (page.url.searchParams.has('chatgpt')) sheet = true;
-		else if (hasConsent()) await ai.start();
-		if (code && !(await room.resume(code))) invited = !room.problem;
+		if (back) {
+			pending = readDraft<Wish>('room');
+			sheet = true;
+		} else if (hasConsent()) void ai.start();
+		if (code) invited = !(await room.resume(code));
 		ready = true;
 	}
 
@@ -80,14 +103,16 @@
 		heading?.focus();
 	}
 	async function seal(limit: number, styleLine: string) {
-		pending = { limit, styleLine };
 		starting = true;
 		if (hasConsent()) await ai.start();
 		starting = false;
+		if (gone) return;
 		if (!hasConsent() || ai.status !== 'ready' || ai.source === 'free') {
+			want({ limit, styleLine });
 			sheet = true;
 			return;
 		}
+		want(null);
 		busy = true;
 		await room.seal(limit, styleLine);
 		busy = false;
@@ -100,6 +125,7 @@
 		);
 	}
 
+	const canPlay = $derived((ai.status === 'ready' || ai.status === 'busy') && ai.source !== 'free');
 	const over = $derived(
 		view?.phase === 'ended' || view?.phase === 'revealed' || view?.phase === 'kept_secret'
 	);
@@ -220,17 +246,27 @@
 		</p>
 		<a class="btn btn-main" href="/market/room" data-sveltekit-reload>Open your own</a>
 	</div>
-{:else if room.problem === 'off'}
+{:else if room.problem === 'off' && !view}
 	<div class="paper note">
 		<h1>Rooms are asleep</h1>
 		<p>Two-player rooms need our database, and it isn't answering. You can still haggle alone.</p>
-		<a class="btn btn-main" href="/market">Haggle alone</a>
+		<div class="row">
+			<button class="btn btn-main" onclick={() => location.reload()}>Try again</button>
+			<a class="btn" href="/market">Haggle alone</a>
+		</div>
 	</div>
 {:else}
 	<h1 bind:this={heading} tabindex="-1" class={[view && 'small']}>{title}</h1>
 	{#if room.problem === 'lost'}<p class="lost" role="status">
 			The connection dropped. Trying again…
+		</p>
+	{:else if room.problem === 'off'}<p class="lost" role="status">
+			Our database isn't answering. Trying again…
+		</p>
+	{:else if room.problem === 'busy' && !view}<p class="lost" role="status">
+			Too many stalls were opened from here. Try again in an hour.
 		</p>{/if}
+	{#if room.missed}<p class="lost" role="alert">That didn't get through. Try again.</p>{/if}
 
 	{#if !ready}
 		<p role="status">Opening the stall…</p>
@@ -240,10 +276,13 @@
 			<ul>
 				<li>Your own AI account does your half, up to {calls} calls.</li>
 				<li>The other person sees everything your AI says out loud. You see what theirs says.</li>
+				<li>You also see which provider and model the other one uses.</li>
 				<li>Nobody else can come in. The room is deleted within a day after it closes.</li>
 			</ul>
 			<button class="btn btn-main" disabled={busy} onclick={join}>Come in</button>
 		</div>
+	{:else if !view && code}
+		<p role="status">Opening the stall…</p>
 	{:else if !view}
 		<ItemPicker button="Open a stall" {busy} onpick={create} />
 		<p class="coins">
@@ -263,14 +302,19 @@
 				<input id="link" readonly value={link} onfocus={(e) => e.currentTarget.select()} />
 				<button class="btn btn-main" onclick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
 				<p role="status">Waiting for them to come in. You are the {side} of {item?.name}.</p>
-				<button class="btn-link" onclick={() => room.stop()}>Close the stall</button>
+				<button class="btn-link" disabled={room.stopping} onclick={() => room.stop()}>
+					Close the stall
+				</button>
 			</div>
 		</div>
 	{:else if view.phase === 'sealing' && item}
 		{#if view.sealed[side]}
 			<div class="paper note">
 				<p role="status">Waiting for the other side to seal theirs.</p>
-				<button class="btn" onclick={() => room.stop()}>Leave</button>
+				{#if room.myLimit !== null}<p>
+						You sealed <span class="price">{coins(room.myLimit)}</span>.
+					</p>{/if}
+				<button class="btn" disabled={room.stopping} onclick={() => room.stop()}>Leave</button>
 			</div>
 		{:else}
 			<Setup
@@ -278,6 +322,7 @@
 				{side}
 				button={starting ? 'Looking for your AI…' : 'Seal my limit'}
 				busy={busy || starting}
+				chosen={pending?.limit ?? null}
 				onready={seal}
 			>
 				<p>{T.mk_seal_note}</p>
@@ -296,24 +341,30 @@
 
 		{#if view.phase === 'haggling'}
 			<div class="row">
-				<button class="btn" onclick={() => room.stop()}>Stop</button>
+				<button class="btn" disabled={room.stopping} onclick={() => room.stop()}>Stop</button>
 				<label class="check">
 					<input type="checkbox" bind:checked={hideWords} />Hide their words
 				</label>
 				<p role="status">
-					{view.toMove === side ? 'Your AI is thinking' : 'Their AI is thinking'}{seconds !== null
-						? `, ${seconds} seconds left`
-						: ''}.
+					{room.stopping
+						? 'Stopping…'
+						: `${view.toMove === side ? 'Your AI is thinking' : 'Their AI is thinking'}${
+								seconds !== null ? `, ${seconds} seconds left` : ''
+							}.`}
 				</p>
 			</div>
-			{#if room.aiProblem}
+			{#if room.aiProblem && !room.stopping}
 				<div class="row">
 					<p role="alert">
 						{room.aiProblem === 'not_sent'
 							? "Your AI's move didn't arrive."
 							: errorText(room.aiProblem)}
 					</p>
-					<button class="btn btn-main" onclick={() => room.retry()}>Try again</button>
+					{#if room.aiProblem === 'not_sent' || canPlay}
+						<button class="btn btn-main" onclick={() => room.retry()}>Try again</button>
+					{:else}
+						<button class="btn btn-main" onclick={() => (sheet = true)}>Connect your AI</button>
+					{/if}
 				</div>
 			{/if}
 		{:else}
@@ -347,7 +398,11 @@
 					{#if view.opening[side]}<p role="status">
 							Yours is ready. It stays hidden until they open theirs.
 						</p>
-						<button class="btn-link" onclick={() => room.act({ type: 'keep' })}>
+						<button
+							class="btn-link"
+							disabled={room.sending}
+							onclick={() => room.act({ type: 'keep' })}
+						>
 							Keep it secret after all
 						</button>
 					{:else}<div class="row">
@@ -382,15 +437,16 @@
 				Against {view.agents[theirs]}, as reported by their account
 			</p>{/if}
 	{/if}
-	{#if view && !over && (ai.status === 'ready' || ai.status === 'busy') && ai.source !== 'free'}<Account
-			onopen={() => (sheet = true)}
-		/>{/if}
+	{#if view && !over && canPlay}<Account onopen={() => (sheet = true)} />{/if}
 {/if}
 
 {#if sheet}
 	<ConnectSheet
 		cost="One game uses up to {calls} AI calls."
-		onclose={() => (sheet = false)}
+		onclose={() => {
+			sheet = false;
+			want(null);
+		}}
 		onready={() => {
 			sheet = false;
 			if (pending && view?.phase === 'sealing' && !view.sealed[side])

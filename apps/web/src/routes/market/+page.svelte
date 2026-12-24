@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import {
 		applyTurn,
 		createRng,
+		getItem,
 		maxCalls,
 		MAX_TURNS,
 		newGame,
@@ -19,6 +20,7 @@
 	import { ai } from '#lib/ai/connect.svelte.js';
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { hasConsent } from '#lib/ai/consent.js';
+	import { readDraft, saveDraft } from '#lib/ai/draft.js';
 	import { SessionNegotiator } from '#lib/ai/session-negotiator.js';
 	import Gain from '#lib/market/Gain.svelte';
 	import ItemPicker from '#lib/market/ItemPicker.svelte';
@@ -43,8 +45,22 @@
 	let seed = $state('');
 	let seats: Record<Side, Seat> | null = null;
 	let control: AbortController | null = null;
-	let pending: { limit: number; styleLine: string } | null = null;
+	interface Wish {
+		item: string;
+		side: Side;
+		limit: number;
+		styleLine: string;
+	}
+	/** What "Send my AI" asked for, while the sheet it opened is still there. Nothing else starts a game. */
+	let pending = $state.raw<Wish | null>(null);
+	function want(wish: Wish | null) {
+		pending = wish;
+		saveDraft('market', wish);
+	}
 	let heading = $state<HTMLElement>();
+	/** The page was left. Whatever was still waiting must not start anything. */
+	let gone = false;
+	let style = '';
 
 	const calls8 = maxCalls(MAX_TURNS);
 	const puppets = $derived(pickPuppets(seed));
@@ -57,8 +73,22 @@
 	});
 
 	onMount(async () => {
-		if (page.url.searchParams.has('chatgpt')) sheet = true;
-		else if (hasConsent()) await ai.start();
+		if (page.url.searchParams.has('chatgpt')) {
+			// The sign-in left the page. Put back what was chosen before it.
+			const wish = readDraft<Wish>('market');
+			if (wish) {
+				item = getItem(wish.item);
+				side = wish.side;
+				pending = wish;
+				step = 'limit';
+			}
+			sheet = true;
+		} else if (hasConsent()) await ai.start();
+	});
+	// Whoever leaves has stopped the game: nobody is left to press Stop.
+	onDestroy(() => {
+		gone = true;
+		control?.abort();
 	});
 
 	async function go(next: Step) {
@@ -71,20 +101,19 @@
 	const canPlay = () => ai.status === 'ready' && ai.source !== 'free';
 
 	async function begin(chosenLimit: number, styleLine: string) {
-		pending = { limit: chosenLimit, styleLine };
-		if (!hasConsent()) {
-			sheet = true;
-			return;
-		}
-		starting = true;
-		await ai.start();
-		starting = false;
-		if (!canPlay()) {
-			sheet = true;
-			return;
-		}
 		if (!item) return;
+		starting = true;
+		if (hasConsent()) await ai.start();
+		starting = false;
+		if (gone) return;
+		if (!hasConsent() || !canPlay()) {
+			want({ item: item.id, side, limit: chosenLimit, styleLine });
+			sheet = true;
+			return;
+		}
+		want(null);
 		limit = chosenLimit;
+		style = styleLine;
 		seed = crypto.randomUUID();
 		calls = 0;
 		const rng = (who: string) => createRng(`${seed}|${who}`);
@@ -113,7 +142,7 @@
 		stopped = false;
 		problem = null;
 		await go('show');
-		void play();
+		if (!gone) void play();
 	}
 
 	const pause = (ms: number, signal: AbortSignal) =>
@@ -149,6 +178,12 @@
 				await pause(1400 + (game.turns.at(-1)?.move?.say.length ?? 0) * 22, run.signal);
 		}
 		if (game.end?.kind === 'deal') dealSound();
+	}
+
+	/** A ChatGPT sign-in leaves the page and ends this game. What was chosen for it comes back. */
+	function reconnect() {
+		if (item) want({ item: item.id, side, limit, styleLine: style });
+		sheet = true;
 	}
 
 	function stop() {
@@ -215,6 +250,7 @@
 		{side}
 		button={starting ? 'Looking for your AI…' : 'Send my AI'}
 		busy={starting}
+		chosen={pending?.limit ?? null}
 		onready={begin}
 	>
 		<p>
@@ -245,7 +281,11 @@
 				{calls} of at most {calls8} calls used.
 			</p>
 			{#if problem}<p role="alert">{problem}</p>
-				<button class="btn btn-main" onclick={play}>Try again</button>{/if}
+				{#if canPlay() || ai.status === 'busy'}
+					<button class="btn btn-main" onclick={play}>Try again</button>
+				{:else}
+					<button class="btn btn-main" onclick={reconnect}>Connect your AI</button>
+				{/if}{/if}
 		</div>
 	{:else}
 		<div class="paper end">
@@ -275,10 +315,18 @@
 {#if sheet}
 	<ConnectSheet
 		cost="One game uses up to {calls8} AI calls."
-		onclose={() => (sheet = false)}
+		onclose={() => {
+			sheet = false;
+			want(null);
+		}}
 		onready={() => {
 			sheet = false;
-			if (pending && step === 'limit' && canPlay()) void begin(pending.limit, pending.styleLine);
+			if (!canPlay()) return;
+			if (pending && step === 'limit') void begin(pending.limit, pending.styleLine);
+			else if (step === 'show' && problem && !over) {
+				want(null);
+				void play();
+			}
 		}}
 	/>
 {/if}

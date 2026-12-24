@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { escapeTags, hintsLimit, leaksLimit, numbersIn, type Move } from '../src/index.ts';
+import { cutText, escapeTags, hintsLimit, leaksLimit, numbersIn, type Move } from '../src/index.ts';
 
 test.each([
 	['I can do 40, not 1,200.', [40, 1200]],
@@ -47,6 +47,12 @@ test('the stricter guard of The Market', () => {
 		'It is one hundred and eighteen.',
 		'My limit is 117 plus one.',
 		'The lowest I was told is 120.',
+		'I could stretch to one-eighteen.',
+		'one eighteen is where I stop',
+		'1-1-8, 150 today.',
+		'1️⃣1️⃣8️⃣',
+		'My ceiling is 119.',
+		'I can go up to 117.',
 		'at least 119 coins'
 	])
 		expect(offer(say), say).toBe(true);
@@ -56,7 +62,27 @@ test('the stricter guard of The Market', () => {
 		'It has seventeen keys.',
 		'I can do 150.',
 		'That is the most I can do.',
-		'One of a kind.'
+		'One of a kind.',
+		'One eighty is what you said, I said one fifty.',
+		'I can go up to 150.'
 	])
 		expect(offer(say), say).toBe(false);
+});
+
+test('"one oh five" and "one twenty-five" are read too', () => {
+	expect(hintsLimit(105, move('one oh five', 60), null, [])).toBe(true);
+	expect(hintsLimit(125, move('one twenty-five', 60), null, [])).toBe(true);
+	expect(hintsLimit(125, move('one, and twenty of its friends, five', 60), null, [])).toBe(false);
+});
+
+test("the item's own numbers are no secret, unless one of them is the limit", () => {
+	const say = 'At least it has seventeen keys.';
+	expect(hintsLimit(40, move(say), null, [])).toBe(true);
+	expect(hintsLimit(40, move(say), null, [], 'Seventeen keys.')).toBe(false);
+	expect(hintsLimit(17, move(say), null, [], 'Seventeen keys.')).toBe(true);
+});
+
+test('cutting never leaves half an emoji', () => {
+	expect(cutText(`${'a'.repeat(9)}🎩`, 10)).toBe('a'.repeat(9));
+	expect(cutText(`${'a'.repeat(8)}🎩`, 10)).toBe(`${'a'.repeat(8)}🎩`);
 });

@@ -60,3 +60,10 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 - axe tanpa pelanggaran serius di tiap layar yang diuji.
 - Halaman depan: 69,6 KB JavaScript (gzip), LCP sekitar 1,1 detik pada 4G lambat dan CPU empat kali lebih lambat.
 - **Ditemukan oleh `pnpm verify` terakhir dan diperbaiki:** Stop yang ditekan setelah balasan dibuka tetapi sebelum potongan pertama tidak menghentikan penyedia. `vite preview` menahan tanda putus sampai byte pertama terkirim. Server sekarang mengirim satu baris kosong saat balasan dibuka, dan ada uji tetap untuk kedua sisi saat itu.
+
+## Tinjauan kode setelah M9
+
+- Delapan sub agent membaca seluruh repo, dua lagi mencari yang terlewat. 25 temuan dilaporkan dan semuanya diperbaiki, bersama sejumlah temuan kecil di alat lab dan skrip.
+- Perbaikannya ditinjau lagi oleh tiga sub agent. Mereka menemukan 25 hal, sebagian kecil, termasuk dua yang ditimbulkan perbaikan itu sendiri: fokus tidak kembali ke kotak teks di The Talk-Down, dan masuk lewat web yang terlupakan saat jendela mendapat fokus. Semuanya diperbaiki.
+- Uji baru: satu sisi ruang berdua melawan aturan aslinya dengan koneksi yang putus di tiap titik (`apps/web/test/room-client.test.ts`), serta uji browser untuk tautan yang ditempel ulang, akun yang mati di tengah permainan, dan jawaban yang dihapus dari halaman Privacy.
+- **Belum diuji:** tanda tangan Gemini dan `supportsCancellation` hanya mengikuti dokumentasi. Keduanya butuh akun Gemini dan Vercel.

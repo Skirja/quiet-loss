@@ -104,6 +104,10 @@ test('The Market with someone, from the invite to both limits', async ({ browser
 	const link = await host.getByLabel('Send this link to one person').inputValue();
 	await tabTo(host, 'Copy link');
 	await guest.goto(link);
+	// The skip link moves the focus and leaves the invite code in the address alone.
+	await press(guest, 'Skip to content');
+	await expect(guest.locator('#main')).toBeFocused();
+	expect(guest.url()).toBe(link);
 	await press(guest, 'Come in');
 	for (const page of [host, guest]) {
 		await expect(page.getByRole('button', { name: 'Seal my limit' })).toBeVisible({

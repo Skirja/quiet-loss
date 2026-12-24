@@ -4,18 +4,29 @@ import type { ChatRequest, ChatResult, Message, ToolCall } from '../types.ts';
 import { chatUsage } from '../usage.ts';
 import type { Wire } from './wire.ts';
 
-const toWire = (message: Message) => {
+/**
+ * Gemini refuses a conversation in which its tool calls came back without their signature. This value
+ * is Google's own way to say that there is none, for a chat that began with another model.
+ */
+const UNSIGNED = { google: { thought_signature: 'skip_thought_signature_validator' } };
+
+const toWire = (message: Message, gemini: boolean) => {
 	if (message.role === 'tool')
 		return { role: 'tool', tool_call_id: message.toolCallId, content: message.content };
 	if (message.role === 'assistant' && message.toolCalls?.length)
 		return {
 			role: 'assistant',
 			content: message.content || null,
-			tool_calls: message.toolCalls.map((call) => ({
-				id: call.id,
-				type: 'function',
-				function: { name: call.name, arguments: JSON.stringify(call.arguments) }
-			}))
+			tool_calls: message.toolCalls.map((call, i) => {
+				// Of several calls at once, only the first one is signed.
+				const extra = gemini ? (call.extraContent ?? (i ? null : UNSIGNED)) : null;
+				return {
+					id: call.id,
+					type: 'function',
+					function: { name: call.name, arguments: JSON.stringify(call.arguments) },
+					...(extra ? { extra_content: extra } : {})
+				};
+			})
 		};
 	return { role: message.role, content: message.content };
 };
@@ -23,7 +34,12 @@ const toWire = (message: Message) => {
 interface Delta {
 	content?: string | null;
 	refusal?: string | null;
-	tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[];
+	tool_calls?: {
+		index?: number;
+		id?: string;
+		function?: { name?: string; arguments?: string };
+		extra_content?: Record<string, unknown>;
+	}[];
 }
 
 const FINISH: Record<string, ChatResult['finishReason']> = {
@@ -37,7 +53,7 @@ export const chatCompletions: Wire = {
 	path: '/chat/completions',
 	body: (request: ChatRequest, room: number) => ({
 		model: request.model,
-		messages: request.messages.map(toWire),
+		messages: request.messages.map((m) => toWire(m, /^gemini-/.test(request.model))),
 		max_tokens: request.maxTokens + room,
 		...(request.effort ? { reasoning_effort: request.effort } : {}),
 		...(request.jsonSchema
@@ -66,7 +82,10 @@ export const chatCompletions: Wire = {
 	async read(body, sink) {
 		let usage: Record<string, unknown> | null = null;
 		let finish: string | null = null;
-		const calls = new Map<number, { id: string; name: string; args: string }>();
+		const calls = new Map<
+			number,
+			{ id: string; name: string; args: string; extra?: Record<string, unknown> }
+		>();
 		for await (const { data } of readEvents(body)) {
 			if (data === '[DONE]') break;
 			const chunk = parseJson(data);
@@ -85,20 +104,30 @@ export const chatCompletions: Wire = {
 			if (choice.delta?.content) sink.text(choice.delta.content);
 			for (const part of choice.delta?.tool_calls ?? []) {
 				const index = part.index ?? 0;
-				const call = calls.get(index) ?? { id: '', name: '', args: '' };
+				const call: NonNullable<ReturnType<typeof calls.get>> = calls.get(index) ?? {
+					id: '',
+					name: '',
+					args: ''
+				};
 				call.id ||= part.id ?? '';
 				call.name ||= part.function?.name ?? '';
 				call.args += part.function?.arguments ?? '';
+				if (part.extra_content) call.extra = part.extra_content;
 				calls.set(index, call);
 			}
 			if (choice.finish_reason) finish = choice.finish_reason;
 		}
 		if (!finish) throw failure(502, 'answer_interrupted');
-		const toolCalls: ToolCall[] = [...calls.values()].map((call, i) => ({
+		const read = [...calls.values()].map((call, i) => ({
 			id: call.id || `call_${i}`,
 			name: call.name,
-			arguments: parseJson(call.args || '{}') ?? {}
+			arguments: parseJson(call.args || '{}'),
+			...(call.extra ? { extraContent: call.extra } : {})
 		}));
+		// Cut off in the middle, a call would run with other arguments than the model was writing.
+		if (calls.size && (finish === 'length' || read.some((c) => c.arguments === null)))
+			throw failure(502, 'answer_interrupted');
+		const toolCalls = read as ToolCall[];
 		return {
 			toolCalls,
 			finishReason: toolCalls.length ? 'toolCalls' : (FINISH[finish] ?? 'stop'),

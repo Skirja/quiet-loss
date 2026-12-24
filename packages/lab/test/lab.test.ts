@@ -1,11 +1,12 @@
-import { mkdtempSync, readFileSync, appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { AiError, failure, type Allowance } from '@quiet-loss/ai';
 import { getItem } from '@quiet-loss/engine';
 import { analyze, twinsOf } from '../src/analysis/findings.ts';
-import { judge, peakWait, updateLedger } from '../src/allowance.ts';
+import { labIsRunning, takeLanes } from '../../../scripts/lib/lab-lock.ts';
+import { judge, limitPause, parseLimit, peakWait, updateLedger } from '../src/allowance.ts';
 import { jobsOf, makePlans, type Plan } from '../src/plans/index.ts';
 import { ProviderNegotiator, StopLab, type ProviderOptions } from '../src/provider.ts';
 import { makeStimuli } from '../src/publish.ts';
@@ -134,6 +135,33 @@ describe('runner', () => {
 		expect((await runFake(plans.pilot, make, file)).summary.done).toBe(1);
 	});
 
+	test('a stop after a 429 ends the run, although one lane is only waiting', async () => {
+		const file = join(mkdtempSync(join(tmpdir(), 'ql-')), 'rows.jsonl');
+		const run = (signal: AbortSignal, checkpoint: () => Promise<void>) =>
+			runPlan({
+				plan: plans.pilot,
+				jobs: jobsOf(plans.pilot),
+				file,
+				errorFile: `${file}.errors`,
+				make: fakeModels({ strong: 0, small: 0 }),
+				git: 'test',
+				signal,
+				lanes: () => 1,
+				every: 4,
+				checkpoint
+			});
+		let checks = 0;
+		await expect(
+			run(never, () => (++checks > 1 ? Promise.reject(new StopLab('used up')) : Promise.resolve()))
+		).rejects.toThrow('used up');
+		// Ctrl-C during a pause is not a finished run.
+		const stop = new AbortController();
+		await expect(
+			run(stop.signal, () => Promise.resolve(stop.abort(new Error('Stopped by hand'))))
+		).rejects.toThrow('Stopped by hand');
+		expect(readRows(file).length).toBeLessThan(24);
+	});
+
 	test('the prompt hash is fixed', () => expect(promptHash()).toMatch(/^[a-f0-9]{16}$/));
 });
 
@@ -216,6 +244,26 @@ describe('allowance', () => {
 		let l = updateLedger(null, 10, '');
 		for (const m of [12, 15, 1, 3]) l = updateLedger(l, m, '');
 		expect(l.spent).toBe(5 + 1 + 2);
+	});
+	test('a limit that can not be read stops the lab instead of switching the limit off', () => {
+		expect([undefined, '', '10', ' 12.5 '].map(parseLimit)).toEqual([25, 25, 10, 12.5]);
+		for (const text of ['25%', '25,5', 'NaN', '-1', '101', 'Infinity'])
+			expect(() => parseLimit(text), text).toThrow('plain number');
+	});
+	test('a 429 always costs a pause', () => {
+		expect([null, 0, 9000, 9e9].map(limitPause)).toEqual([20_000, 5000, 9000, 900_000]);
+	});
+	test('only one program at a time has the lanes', () => {
+		const lock = join(mkdtempSync(join(tmpdir(), 'ql-')), 'sub', 'lab.pid');
+		const giveBack = takeLanes(lock);
+		expect(labIsRunning(lock)).toBe(true);
+		expect(() => takeLanes(lock)).toThrow('in use');
+		giveBack();
+		expect(existsSync(lock)).toBe(false);
+		// Left behind by a process that no longer exists.
+		writeFileSync(lock, '999999999');
+		takeLanes(lock)();
+		expect(existsSync(lock)).toBe(false);
 	});
 	test('knows the busy hours', () => {
 		expect(peakWait(new Date('2026-12-24T08:30:00Z'))).toBe(90 * 60_000);

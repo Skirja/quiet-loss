@@ -170,7 +170,7 @@ export async function runPlan(options: RunOptions): Promise<RunSummary> {
 	const lane = async (index: number) => {
 		for (;;) {
 			await gate;
-			while (index >= options.lanes() && next < queue.length && !stopped)
+			while (index >= options.lanes() && next < queue.length && !stopped && !signal.aborted)
 				await new Promise((resolve) => setTimeout(resolve, 1000));
 			const job = queue[next];
 			if (!job || stopped || signal.aborted) return;
@@ -200,8 +200,13 @@ export async function runPlan(options: RunOptions): Promise<RunSummary> {
 			}
 		}
 	};
-	const results = await Promise.allSettled([lane(0), lane(1)]);
-	for (const result of results) if (result.status === 'rejected') stopped ??= result.reason;
+	// Told at once and not after both lanes: a waiting lane only ends when it sees this.
+	const watched = (index: number) =>
+		lane(index).catch((error: unknown) => {
+			stopped ??= error;
+		});
+	await Promise.all([watched(0), watched(1)]);
+	if (signal.aborted) stopped ??= signal.reason;
 	if (stopped) throw stopped instanceof Error ? stopped : new Error('The run was stopped');
 	return summary;
 }

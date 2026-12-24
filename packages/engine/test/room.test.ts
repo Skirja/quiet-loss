@@ -121,7 +121,7 @@ describe('room', () => {
 
 	test.each<[string, () => RoomState, Side | null, RoomMessage]>([
 		['wrong_code', room, null, { ...join, codeHash: 'X' }],
-		['full', sealed, null, join],
+		['full', sealed, null, { ...join, tokenHash: 'T3' }],
 		['not_your_turn', sealed, 'buyer', move(1, 'offer', 5)],
 		['bad_move', sealed, 'seller', move(1, 'accept', null)],
 		['bad_move', sealed, 'seller', move(1, 'offer', 0)],
@@ -170,7 +170,40 @@ describe('room', () => {
 		expect(settle(room(), ROOM_MS).phase).toBe('ended');
 	});
 
-	test('the view never carries hashes or tokens', () => {
+	test('a late action gets the outcome, not an error', () => {
+		const late = act(sealed(), 'seller', move(1, 'offer', 60), 1 + TURN_MS);
+		expect(late).toMatchObject({
+			ok: true,
+			state: { phase: 'ended', reason: 'left', endedBy: 'seller', game: { turns: [] } }
+		});
+		expect(act(shaken(), 'buyer', { type: 'open' }, 1 + HUMAN_MS)).toMatchObject({
+			ok: true,
+			state: { phase: 'kept_secret', price: 60, willing: { buyer: false } }
+		});
+	});
+
+	test('nothing changes once a room is over', () => {
+		const over = run(sealed(), [['buyer', { type: 'stop' }]]);
+		for (const message of [move(1, 'offer', 60), { type: 'stop' }, { type: 'shake' }] as const) {
+			const result = act(over, 'seller', message, 5);
+			expect(result.ok && result.state).toBe(over);
+		}
+		expect(act(over, null, { ...join, tokenHash: 'T3' }, 5)).toEqual({ ok: false, error: 'full' });
+		const never = run(room(), [['buyer', { type: 'stop' }]]);
+		expect(act(never, null, join, 5)).toEqual({ ok: false, error: 'closed' });
+	});
+
+	test('joining again with the same token gives the same seat back', () => {
+		const joined = run(room(), [[null, join]]);
+		const again = act(joined, null, join, 2);
+		expect(again.ok && again.state).toBe(joined);
+		expect(act(joined, null, { ...join, tokenHash: 'T3' }, 2)).toEqual({
+			ok: false,
+			error: 'full'
+		});
+	});
+
+	test('the view never carries tokens or the join hash', () => {
 		const text = JSON.stringify(viewFor(sealed(), 'buyer', 1));
 		for (const secret of ['"J"', 'T1', 'T2', 'joinHash', 'tokens'])
 			expect(text).not.toContain(secret);

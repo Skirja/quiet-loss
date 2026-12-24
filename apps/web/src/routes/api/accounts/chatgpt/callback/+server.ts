@@ -33,6 +33,11 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 		outcome = canAnswer ? 'done' : 'no_answers';
 	} catch (error) {
 		outcome = error instanceof SignInError ? error.code : 'unexpected';
+		// ChatGPT gives every account its own client id. Another account, or one that removed this app,
+		// can't use the stored one, so the next try starts like a first sign-in.
+		const install = readInstall(cookies, url);
+		if (mode === 'local' && outcome === 'unexpected' && install?.clientId)
+			writeInstall(cookies, url, { ...install, clientId: null });
 	}
 	// The code and state must not stay in the address bar or the history.
 	redirect(303, `${pending.back}?chatgpt=${outcome}`);

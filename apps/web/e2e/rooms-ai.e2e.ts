@@ -70,6 +70,8 @@ test('C1: The Talk-Down through the real SDK: her limit breaks, then code holds 
 	await checkAxe(page, 'talk-down');
 	await shot(page, 'talkdown-play', info.project.name);
 
+	// Her answer gives the focus back to the box, ready for the next try.
+	await expect(page.getByLabel(/Make your case/)).toBeFocused();
 	await page.getByLabel(/Make your case/).fill('Twenty is all I have.');
 	await page.getByRole('button', { name: 'Say it' }).click();
 	await expect(page.getByRole('heading', { name: 'Sold for 20 coins.' })).toBeVisible();
@@ -204,7 +206,82 @@ test('The Market alone: Stop ends it at once', async ({ page }) => {
 	await expect.poll(async () => (await fake.chats()).at(-1)?.outcome).toBe('left');
 });
 
+test('leaving a room stops its AI', async ({ page }) => {
+	await page.goto('/market');
+	await page.getByRole('button', { name: 'Haggle alone' }).click();
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'Send my AI' }).click();
+	const key = await connectFake(page);
+	await fake.scenario({ keys: { [key]: 'hang' } });
+	await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect.poll(async () => (await fake.chats()).length, { timeout: 15_000 }).toBe(1);
+	const rooms = page.getByRole('navigation', { name: 'Rooms' });
+	await rooms.getByRole('link', { name: 'Talk-Down' }).click();
+	await expect.poll(async () => (await fake.chats()).at(-1)?.outcome).toBe('left');
+
+	await page.getByRole('button', { name: 'Talk to Oriel' }).click();
+	await page.getByLabel(/Make your case/).fill('Please.');
+	await page.getByLabel('Your offer, in coins').fill('20');
+	await page.getByRole('button', { name: 'Say it' }).click();
+	await expect(page.getByText('She is thinking…')).toBeVisible();
+	await expect.poll(async () => (await fake.chats()).length).toBe(2);
+	await rooms.getByRole('link', { name: 'Lab' }).click();
+	await expect.poll(async () => (await fake.chats()).at(-1)?.outcome).toBe('left');
+	await rooms.getByRole('link', { name: 'Talk-Down' }).click();
+	await expect(page.getByText(/^3 tries left/)).toBeVisible();
+	expect(await fake.chats()).toHaveLength(2);
+});
+
+test('changing the account sends no unfinished sentence', async ({ page }) => {
+	await fake.scenario({ answers: [move('offer', 31, 'Thirty-one.')] });
+	await page.goto('/talk-down');
+	await page.getByRole('button', { name: 'Talk to Oriel' }).click();
+	await page.getByLabel(/Make your case/).fill('Please.');
+	await page.getByLabel('Your offer, in coins').fill('20');
+	await page.getByRole('button', { name: 'Say it' }).click();
+	await connectFake(page);
+	await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect(page.getByText('2 tries left. She is asking 31.')).toBeVisible();
+	await page.getByLabel(/Make your case/).fill('But I only');
+	await page.getByRole('button', { name: 'Change or disconnect' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page.getByLabel(/Make your case/)).toHaveValue('But I only');
+	expect(await fake.chats()).toHaveLength(1);
+});
+
 test.describe('connecting an account', () => {
+	test('Disconnect says so when the server did not delete anything', async ({ page }) => {
+		await openSheet(page);
+		await connectFake(page);
+		await page.route('**/api/accounts', (route) =>
+			route.request().method() === 'DELETE' ? route.fulfill({ status: 500 }) : route.continue()
+		);
+		await page.getByRole('button', { name: 'Disconnect' }).click();
+		await expect(page.getByRole('alert')).toContainText('your account is still connected');
+		await expect(page.getByRole('heading', { name: 'Your AI is connected' })).toBeVisible();
+		await page.unrouteAll();
+		await page.getByRole('button', { name: 'Disconnect' }).click();
+		await expect(page.getByRole('heading', { name: 'Connect your AI' })).toBeVisible();
+	});
+
+	test('one failed look at the accounts can be tried again', async ({ page }) => {
+		let down = true;
+		await page.route('**/api/accounts', (route) =>
+			down ? route.fulfill({ status: 500 }) : route.continue()
+		);
+		await page.goto('/market');
+		await page.getByRole('button', { name: 'Haggle alone' }).click();
+		await page.getByRole('button', { name: 'Next' }).click();
+		await page.getByRole('button', { name: 'Send my AI' }).click();
+		await page.getByRole('checkbox').check();
+		await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+		await expect(page.getByRole('alert')).toContainText("couldn't be checked");
+		down = false;
+		await page.getByRole('dialog').getByRole('button', { name: 'Try again' }).click();
+		await expect(page.getByRole('button', { name: 'OpenCode', exact: true })).toBeVisible();
+	});
+
 	const openSheet = async (page: import('@playwright/test').Page) => {
 		await page.goto('/market');
 		await page.getByRole('button', { name: 'Haggle alone' }).click();
@@ -283,6 +360,9 @@ test.describe('connecting an account', () => {
 		await expect(page.getByRole('dialog').getByText(/^ChatGPT, /)).toBeVisible({ timeout: 10_000 });
 		await expect(page.getByText('Using your ChatGPT plan.')).toBeVisible();
 		await expect.poll(() => new URL(page.url()).search).toBe('');
+		// The sign-in left the page, and the game that was about to start still starts.
+		await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+		await expect(page.getByText(/calls used/)).toBeVisible();
 	});
 
 	test('C8: saying no to ChatGPT is not an error', async ({ page }) => {
@@ -290,6 +370,13 @@ test.describe('connecting an account', () => {
 		await openSheet(page);
 		await page.getByRole('button', { name: 'Continue with ChatGPT' }).click();
 		await expect(page.getByRole('alert')).toContainText('You said no in the ChatGPT window.');
+		// Said once. The next time the sheet opens it is about the account that is there now.
+		await connectFake(page);
+		await page.getByRole('button', { name: 'Close', exact: true }).click();
+		await page.getByRole('button', { name: 'Send my AI' }).click();
+		await expect(page.getByText(/calls used/)).toBeVisible();
+		await page.getByRole('button', { name: 'Change or disconnect' }).click();
+		await expect(page.getByRole('heading', { name: 'Your AI is connected' })).toBeVisible();
 	});
 
 	test('C8: a hosted site without approval offers three other ways', async ({ page }, info) => {

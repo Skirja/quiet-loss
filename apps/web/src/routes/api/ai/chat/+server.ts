@@ -9,6 +9,7 @@ import {
 	type ChatResult
 } from '@quiet-loss/ai';
 import { MOVE_SCHEMA } from '@quiet-loss/engine';
+import { isHttpError } from '@sveltejs/kit';
 import { readAccount } from '#lib/server/account-cookie.js';
 import {
 	asAccount,
@@ -23,12 +24,17 @@ import {
 	asTools,
 	ChatBody,
 	MAX_BODY,
+	MAX_LAB_BODY,
 	MAX_TOKENS,
-	purposeOf
+	purposeOf,
+	tooLong
 } from '#lib/server/chat-request.js';
 import { providerFetch } from '#lib/server/outbound.js';
 import { allowed } from '#lib/server/rate-limit.js';
 import type { RequestHandler } from './$types';
+
+/** Its own function on Vercel, because only this one may be ended when the visitor leaves (vite.config.ts). */
+export const config = { maxDuration: 120 };
 
 /** One answer at a time per account. Best effort: each server instance only knows its own. */
 const busy = new Set<string>();
@@ -65,7 +71,15 @@ const toResponse = (result: ChatResult) => {
 };
 
 export const POST: RequestHandler = async ({ request, cookies, url, getClientAddress }) => {
-	const body = await readBody(request, ChatBody, MAX_BODY);
+	let body: ChatBody;
+	try {
+		body = await readBody(request, ChatBody, MAX_LAB_BODY, (b) =>
+			purposeOf(b) === 'lab' ? MAX_LAB_BODY : MAX_BODY
+		);
+	} catch (error) {
+		if (isHttpError(error, 413)) return errorResponse(failure(413, 'conversation_too_long'));
+		throw error;
+	}
 	const purpose = purposeOf(body);
 	if (!purpose)
 		return refuse(
@@ -73,6 +87,10 @@ export const POST: RequestHandler = async ({ request, cookies, url, getClientAdd
 			'provider_refused',
 			'This server only passes on questions from its own rooms.'
 		);
+	if (tooLong(body))
+		return purpose === 'lab'
+			? errorResponse(failure(413, 'conversation_too_long'))
+			: refuse(400, 'provider_refused', 'This is longer than anything our rooms send.');
 	const stored = readAccount(cookies, url);
 	if (!stored) return errorResponse(failure(401, 'account_signed_out'));
 	const name = limitName(stored);

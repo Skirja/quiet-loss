@@ -15,14 +15,16 @@
 		side: Side;
 		button: string;
 		busy?: boolean;
+		/** A limit chosen earlier, for example before a sign-in left the page. */
+		chosen?: number | null;
 		onready: (limit: number, styleLine: string) => void;
 		children?: Snippet;
 	}
-	let { item, side, button, busy = false, onready, children }: Props = $props();
+	let { item, side, button, busy = false, chosen = null, onready, children }: Props = $props();
 
 	const range = $derived(limitRange(item, side));
 	// svelte-ignore state_referenced_locally
-	let limit = $state(limitRange(item, side).start);
+	let limit = $state(chosen ?? limitRange(item, side).start);
 	let style = $state<'neutral' | 'warm' | 'tough' | 'own'>('neutral');
 	let own = $state('');
 	const valid = $derived(

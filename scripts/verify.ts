@@ -3,7 +3,7 @@
 //   node scripts/verify.ts --only check   types, lint, unit, secrets, fixtures
 //   node scripts/verify.ts --only db      migrations and pgTAP
 //   node scripts/verify.ts --only e2e     build, then Playwright and axe
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { labIsRunning } from './lib/lab-lock.ts';
 import { keyPresence, root } from './lib/keys.ts';
@@ -57,7 +57,8 @@ function report(findings: Finding[], ok: string): Outcome {
 		: { status: 'PASS', detail: ok };
 }
 
-const dockerUp = async () => (await run('docker info --format ok')).code === 0;
+const dockerUp = async () =>
+	(await run('docker info --format ok', { timeoutMs: 30_000 })).code === 0;
 const supabaseUp = () =>
 	fetch('http://127.0.0.1:54321/rest/v1/', { signal: AbortSignal.timeout(4000) }).then(
 		(r) => r.status < 500,
@@ -110,18 +111,26 @@ const steps: Step[] = [
 		name: 'Secret scan',
 		group: 'check',
 		go: async () => {
-			const listed = await run('git ls-files --cached --others --exclude-standard');
+			// -z: git quotes unusual names otherwise, and a quoted name is not found on disk.
+			const listed = await run('git ls-files -z --cached --others --exclude-standard');
 			const files = listed.output
-				.split(/\r?\n/)
+				.split('\0')
 				.filter(Boolean)
 				.map((f) => join(root, f))
 				.filter(existsSync);
 			const owner = ownerSecrets();
 			const findings = scanFiles(files, (text, where) => findSecrets(text, where, owner));
 			const history = await run('git log -p --all --no-color');
+			// A scan that could not read anything has found nothing, which is not the same as clean.
+			if (listed.code !== 0 || history.code !== 0 || !files.length || !history.output)
+				return { status: 'FAIL', detail: 'git did not answer, so nothing was scanned' };
 			findings.push(...findSecrets(history.output, 'git history', owner));
 			if ((await run('git ls-files .env.keys apps/web/.env.local')).output.trim())
 				findings.push({ where: 'git', what: 'a key file is tracked' });
+			// `vercel deploy` does not read .gitignore.
+			const ignore = join(root, '.vercelignore');
+			if (!existsSync(ignore) || !/^\.env\*$/m.test(readFileSync(ignore, 'utf8')))
+				findings.push({ where: '.vercelignore', what: 'the key file would be uploaded' });
 			return report(findings, `${files.length} files and the git history are clean`);
 		}
 	},

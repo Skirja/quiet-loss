@@ -17,7 +17,7 @@ pnpm verify
 
 Terbitkan repo ini di GitHub. Syarat ChatGPT mewajibkan kode terbuka. Alamatnya diisi di `PUBLIC_SOURCE_URL` pada langkah 3; selama kosong, tautan "Source code" tidak tampil.
 
-`.env.keys` tidak pernah ikut: ia ada di `.gitignore`, dan `pnpm verify` mencari nilainya di berkas, riwayat git, dan hasil build.
+`.env.keys` tidak ikut ke GitHub: ia ada di `.gitignore`, dan `pnpm verify` mencari nilainya di berkas, riwayat git, dan hasil build. **`vercel deploy` tidak membaca `.gitignore`.** Untuk itu ada `.vercelignore`; lihat bagian 3 butir 3.
 
 ## 2. Supabase Cloud
 
@@ -56,7 +56,7 @@ pnpm dlx vercel@69.10.0 link --repo
 ```
 
 1. **Root Directory** diatur ke `apps/web`, dan opsi menyertakan berkas di luar Root Directory tetap menyala. Build membutuhkan `packages/` dan `data/published/`.
-2. Isi variabel ini untuk Production **sebelum** build, karena aturan CSP dibentuk saat build:
+2. Isi variabel ini untuk Production **dan Preview**. **Terbitan pertama proyek baru selalu menjadi Production, juga tanpa `--prod`**; terbitan berikutnya tanpa `--prod` adalah Preview. Tanpa variabelnya, akun dan ruang berdua tampak mati di sana. Beri Preview nilai acaknya sendiri. Isi sebelum build, karena aturan CSP dibentuk saat itu:
 
 | Nama | Isi |
 |---|---|
@@ -77,7 +77,13 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 `QL_FAKE_PROVIDERS` jangan diisi. Itu hanya untuk uji, dan diabaikan di Vercel.
 
-3. Coba dulu, lalu terbitkan:
+3. Periksa dulu apa yang akan diunggah. Perintah ini **tidak boleh** mencetak apa pun. Tanpa `--json`, daftar berkasnya tidak ditampilkan:
+
+```powershell
+pnpm dlx vercel@69.10.0 deploy --dry --json | Select-String '\.env'
+```
+
+4. Coba, lalu terbitkan:
 
 ```powershell
 pnpm dlx vercel@69.10.0 deploy
@@ -95,7 +101,7 @@ Yang kosong mematikan bagiannya sendiri saja: tanpa Supabase, ruang berdua dan p
 |---|---|
 | `/blind-stall` sampai selesai | Lima transaksi, tirai terbuka, kirim lalu hapus jawaban |
 | `/talk-down` dengan **OpenCode** | Masuk, pilih ruang kerja, satu jawaban. **Ini belum pernah diuji dengan akun asli.** |
-| **Stop** saat AI berpikir | Pemakaian di akun AI-mu berhenti bertambah. Di komputer ini terbukti; di Vercel belum diuji. Bila tidak berhenti, periksa dukungan pembatalan fungsi di dokumentasi Vercel. |
+| **Stop** saat AI berpikir | Pemakaian di akun AI-mu berhenti bertambah. Di komputer ini terbukti; di Vercel belum diuji. Vercel hanya meneruskan pembatalan ke fungsi dengan `supportsCancellation`, yang ditambahkan `apps/web/vite.config.ts` ke fungsi chat setelah build. Bila tetap tidak berhenti, periksa apakah nilai itu ada di `.vc-config.json` milik `/api/ai/chat`. |
 | `/market/room` di dua perangkat | Kabar sampai dalam dua detik |
 | Dasbor Vercel, **Cron Jobs** | `/api/cron/sweep` sekali sehari |
 | `https://DOMAIN/mcp/server-card` | JSON dengan alamat situsmu |

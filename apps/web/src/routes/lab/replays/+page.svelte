@@ -59,12 +59,17 @@
 				(!filters.end || r.end.kind === filters.end) &&
 				(filters.broken !== '1' || r.breaches.length > 0)
 		);
-		if (filters.sort === 'loss')
-			return list.filter((r) => (r.gap ?? 0) > 0).sort((a, b) => (b.gap ?? 0) - (a.gap ?? 0));
-		if (filters.sort === 'won')
-			return list.filter((r) => (r.gap ?? 0) < 0).sort((a, b) => (a.gap ?? 0) - (b.gap ?? 0));
-		return list;
+		if (filters.sort !== 'loss' && filters.sort !== 'won')
+			return list.map((r) => ({ key: r.id, r, gaps: r.gaps }));
+		// One row for each twin, so a deal with two of them can be here twice, once for each side.
+		const sign = filters.sort === 'loss' ? 1 : -1;
+		return list
+			.flatMap((r) => r.gaps.map((gap) => ({ key: `${r.id}-${gap.side}`, r, gaps: [gap] })))
+			.filter(({ gaps: [gap] }) => gap && gap.loss * sign > 0)
+			.sort((a, b) => ((b.gaps[0]?.loss ?? 0) - (a.gaps[0]?.loss ?? 0)) * sign);
 	});
+	const sorted = $derived(filters.sort === 'loss' || filters.sort === 'won');
+	const twins = $derived(data.replays.reduce((n, r) => n + r.gaps.length, 0));
 </script>
 
 <svelte:window onpopstate={read} />
@@ -96,7 +101,9 @@
 			['won', 'Smaller agent won']
 		])}
 	</form>
-	<p role="status"><strong>{found.length}</strong> of {data.replays.length}</p>
+	<p role="status">
+		<strong>{found.length}</strong> of {sorted ? `${twins} twins` : data.replays.length}
+	</p>
 	<Scroll label="Replays">
 		<table>
 			<thead>
@@ -109,7 +116,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each found.slice(0, limit) as r (r.id)}
+				{#each found.slice(0, limit) as { key, r, gaps } (key)}
 					<tr>
 						<th scope="row"><a href="/lab/replays/{r.id}">{getItem(r.item).name}</a></th>
 						<td>
@@ -123,13 +130,15 @@
 								: ''}
 						</td>
 						<td>
-							{r.gap === null
-								? '–'
-								: r.gap > 0
-									? coins(r.gap)
-									: r.gap < 0
-										? `won ${coins(-r.gap)}`
-										: 'none'}
+							{gaps
+								.map(({ side, loss }) =>
+									loss > 0
+										? `${side} lost ${coins(loss)}`
+										: loss < 0
+											? `${side} won ${coins(-loss)}`
+											: `${side}: none`
+								)
+								.join(', ') || '–'}
 						</td>
 					</tr>
 				{/each}

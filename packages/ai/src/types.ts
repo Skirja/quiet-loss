@@ -2,6 +2,8 @@ export interface ToolCall {
 	id: string;
 	name: string;
 	arguments: Record<string, unknown>;
+	/** What the provider wants back with the call, untouched. Gemini signs its calls this way. */
+	extraContent?: Record<string, unknown>;
 }
 
 export interface ToolDefinition {

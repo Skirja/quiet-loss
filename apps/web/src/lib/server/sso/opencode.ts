@@ -117,7 +117,8 @@ export async function pollDeviceSignIn(deviceCode: string, now = Date.now()): Pr
 		case 'expired_token':
 			throw new SignInError('expired');
 		default:
-			throw new SignInError(status >= 500 ? 'unreachable' : 'unexpected');
+			// 429 is a busy service, not the end of a sign-in somebody is still confirming.
+			throw new SignInError(status >= 500 || status === 429 ? 'unreachable' : 'unexpected');
 	}
 }
 

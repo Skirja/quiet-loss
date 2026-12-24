@@ -269,7 +269,7 @@ browser lawan ◄─ GET /api/rooms/:id ◄─ "changed" ◄─ Realtime ◄─�
 - **Tulisan ganda** dicegah dengan `update … where id = ? and version = ?`. Bila tidak ada baris yang berubah, baca ulang lalu coba lagi, paling banyak tiga kali, kemudian 409.
 - **Realtime hanya bel.** Isinya cuma nomor versi. Browser selalu mengambil keadaan lewat `GET` dengan tokennya. Kanal publik bisa dikirimi siapa saja yang tahu topiknya, jadi isi pesannya tidak pernah dipercaya.
 - **Cadangan:** browser bertanya tiap 4 detik sampai Realtime memberi tanda siap (`replication_ready`), dan lagi saat sambungannya putus. Status `SUBSCRIBED` saja belum cukup.
-- **Batas waktu** disimpan sebagai `deadline` di dalam `state` dan dinilai saat permintaan berikutnya datang. Ruang yang lewat 2 jam ditolak saat dibaca, walau barisnya baru dihapus oleh pembersihan berikutnya.
+- **Batas waktu** disimpan sebagai `deadline` di dalam `state` dan dinilai saat permintaan berikutnya datang. Karena itu tiap browser bertanya sendiri begitu waktunya habis. Pesan yang datang terlambat dijawab dengan akhir permainannya, bukan galat. Ruang yang lewat 2 jam ditolak saat dibaca, walau barisnya baru dihapus oleh pembersihan berikutnya.
 
 | Rute | Isi |
 |---|---|
@@ -279,7 +279,7 @@ browser lawan ◄─ GET /api/rooms/:id ◄─ "changed" ◄─ Realtime ◄─�
 
 | Pesan | Isi |
 |---|---|
-| `join` | kode undangan; balasannya token pihak |
+| `join` | hash kode undangan dan hash token yang dibuat browser tamu. `join` ulang dengan token yang sama mengembalikan kursi yang sama |
 | `seal` | hash |
 | `move` | nomor giliran, `say`, `action`, `price` |
 | `shake` / `decline` | persetujuan manusia |
@@ -300,7 +300,7 @@ Server memeriksa giliran, bentuk, panjang, dan rentang harga. Server **tidak** m
 
 ## 8. Jawaban E3
 
-Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [reference/0001_init.sql](reference/0001_init.sql). RLS menyala tanpa kebijakan, jadi hanya kunci rahasia server yang bisa membacanya.
+Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [reference/0001_init.sql](reference/0001_init.sql). Migrasi kedua mengganti `sweep_expired()`: kode alamat dihapus begitu jendelanya berakhir, dan jendelanya tidak pernah melewati hari UTC itu. RLS menyala tanpa kebijakan, jadi hanya kunci rahasia server yang bisa membacanya.
 
 | Rute | Isi |
 |---|---|

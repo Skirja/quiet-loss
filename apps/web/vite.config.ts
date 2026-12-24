@@ -1,4 +1,6 @@
-import adapter from '@sveltejs/adapter-vercel';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import vercel from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { LOCAL_CONNECT_SOURCES } from '@tensorpass/aiconnect/local-connection';
 import { loadEnv } from 'vite';
@@ -14,6 +16,27 @@ const CHAT_STYLES: Source[] = [
 	'sha256-DcR+Smkcdskv0j4oo5Yk4NEFTV1vHWACL5F9Z/vwXCA=',
 	'sha256-ZR5McFNaYwfknfU5PBHSxz3Lrpp7sC2QiFvKjl+5VQc='
 ];
+
+/**
+ * Vercel tells a function that the visitor left only when the function asks for it, and it may then end
+ * the function at once. Without this, Stop would leave the provider writing on the visitor's account.
+ * The adapter has no option for it, so the setting is added to the finished build, for the chat route
+ * alone: the other routes must finish what they began.
+ */
+function adapter(options: Parameters<typeof vercel>[0]): ReturnType<typeof vercel> {
+	const base = vercel(options);
+	return {
+		...base,
+		async adapt(builder) {
+			await base.adapt(builder);
+			const file = join('.vercel/output/functions/api/ai/chat.func', '.vc-config.json');
+			const config = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+			if (config.maxDuration !== 120)
+				throw new Error('The chat route no longer has a function of its own');
+			writeFileSync(file, JSON.stringify({ ...config, supportsCancellation: true }, null, '\t'));
+		}
+	};
+}
 
 export default defineConfig(({ mode }) => {
 	// Vite does not put .env files on process.env while this file is evaluated.

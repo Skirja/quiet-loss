@@ -58,7 +58,14 @@ test('other lists are filtered to models that can chat', () => {
 	).toHaveLength(1);
 	expect(
 		parseModels('openai', {
-			data: [{ id: 'gpt-6-mini' }, { id: 'gpt-6-audio' }, { id: 'whisper-1' }]
+			data: [
+				'gpt-6-mini',
+				'gpt-6-audio',
+				'whisper-1',
+				'gpt-6-pro',
+				'gpt-5.5-pro-2026-04-23',
+				'gpt-5-chat-latest'
+			].map((id) => ({ id }))
 		}).map((m) => m.id)
 	).toEqual(['gpt-6-mini']);
 	expect(

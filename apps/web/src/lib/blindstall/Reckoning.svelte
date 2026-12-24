@@ -5,7 +5,8 @@
 	import { coin, curtain } from '#lib/stage/sound.js';
 	import Stage from '#lib/stage/Stage.svelte';
 	import { coins, T } from '#lib/text.js';
-	import type { BlindStall } from './game.svelte.js';
+	import DeleteShared from './DeleteShared.svelte';
+	import type { BlindStall, Shared } from './game.svelte.js';
 	import { saveCard } from './card.js';
 
 	let {
@@ -110,15 +111,16 @@
 	});
 	const other = (side: string) => (side === 'seller' ? 'buyer' : 'seller');
 
-	let sharing = $state<'idle' | 'busy' | 'failed'>('idle');
+	let sharing = $state<'idle' | 'sending' | Shared>('idle');
+	const REFUSED: Partial<Record<typeof sharing, string>> = {
+		failed: "That didn't work. The experiment's database may be asleep. Nothing else is affected.",
+		changed: "The recordings have changed since you played, so these answers can't be added.",
+		busy: 'Too many answers came from here. Try again later.'
+	};
 	let agreed = $state(false);
 	async function share() {
-		sharing = 'busy';
-		sharing = (await game.share()) ? 'idle' : 'failed';
-	}
-	async function unshare() {
-		sharing = 'busy';
-		sharing = (await game.unshare()) ? 'idle' : 'failed';
+		sharing = 'sending';
+		sharing = await game.share();
 		agreed = false;
 	}
 </script>
@@ -259,26 +261,21 @@
 				<button class="btn" onclick={onagain}>Play five more</button>
 			</div>
 
-			{#if game.complete}
+			{#if game.canShare}
 				<div class="share">
 					{#if game.isShared}
-						<p role="status">
-							Added. <button class="btn-link" onclick={unshare} disabled={sharing === 'busy'}>
-								Delete my answers
-							</button>
-						</p>
+						<p role="status">Added.</p>
 					{:else}
 						<label><input type="checkbox" bind:checked={agreed} /> {T.rk_share}</label>
 						<p>{T.rk_share_note}</p>
-						<button class="btn" disabled={!agreed || sharing === 'busy'} onclick={share}>
+						<button class="btn" disabled={!agreed || sharing === 'sending'} onclick={share}>
 							Send
 						</button>
 					{/if}
-					{#if sharing === 'failed'}<p role="alert">
-							That didn't work. The experiment's database may be asleep. Nothing else is affected.
-						</p>{/if}
+					{#if REFUSED[sharing]}<p role="alert">{REFUSED[sharing]}</p>{/if}
 				</div>
 			{/if}
+			<DeleteShared {game} />
 		</section>
 
 		<nav class="next" aria-label="What next">

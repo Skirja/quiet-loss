@@ -245,7 +245,8 @@ describe('connecting with an API key', () => {
 				providerName,
 				kind: 'key',
 				model: { id: modelId, name: modelName },
-				replaced: null
+				replaced: null,
+				renewAt: null
 			};
 			expect(reply.json).toEqual({ account });
 			expect((await site.accounts()).account).toEqual(account);
@@ -446,6 +447,60 @@ describe('C3: requests that must be refused', () => {
 
 		expect((await site.chat({ ...body, padding: 'x'.repeat(28 * 1024) })).status).toBe(200);
 		expect(await fake.chats()).toHaveLength(1);
+	});
+
+	test('Ask the Lab has room for a long chat, and says when it is too long', async () => {
+		const { site } = await visitor();
+		const { messages, ...rest } = labBody();
+		const [system, question] = messages as [object, object];
+		// A model may also ask for a tool that does not exist. It then reads that it does not.
+		const step = (name: string) => [
+			question,
+			{ role: 'assistant', content: '', toolCalls: [{ id: 'c', name, arguments: {} }] },
+			{ role: 'tool', toolCallId: 'c', name, content: 'x'.repeat(9000) }
+		];
+		const chat = (n: number) => ({
+			...rest,
+			messages: [
+				system,
+				...Array.from({ length: n }, (_, i) => step(i ? 'get_finding' : 'invented')).flat(),
+				question
+			]
+		});
+		expect((await site.chat(chat(20))).status).toBe(200);
+		const long = { status: 413, code: 'conversation_too_long' };
+		expect((await site.chat(chat(80))).error).toMatchObject(long);
+		const essay = { role: 'user', content: 'x'.repeat(8001) };
+		expect((await site.chat({ ...rest, messages: [system, essay] })).error).toMatchObject(long);
+		// The chat runs eight calls of one answer and refuses the others, and sends all of them back.
+		const ids = Array.from({ length: 10 }, (_, i) => `c${i}`);
+		const many = [
+			system,
+			question,
+			{
+				role: 'assistant',
+				content: '',
+				toolCalls: ids.map((id) => ({ id, name: 'get_replay', arguments: {} }))
+			},
+			...ids.map((toolCallId) => ({ role: 'tool', toolCallId, name: 'get_replay', content: '{}' }))
+		];
+		expect((await site.chat({ ...rest, messages: many })).status).toBe(200);
+		expect(await fake.chats()).toHaveLength(2);
+	});
+
+	test('?check asks the provider, because Go shows its list to dead keys too', async () => {
+		const { site } = await visitor({ secret: fakeKey('401') });
+		expect((await site.chat()).error?.code).toBe('account_key_invalid');
+		expect((await site.accounts()).account).not.toBeNull();
+		expect((await site.call('GET', '/api/accounts?check=1')).json).toMatchObject({
+			account: null,
+			ended: 'account_key_invalid'
+		});
+		expect(accountCookies(site)).toEqual([]);
+		const alive = await visitor();
+		expect((await alive.site.call('GET', '/api/accounts?check=1')).json).toMatchObject({
+			account: { provider: 'opencode-go' }
+		});
 	});
 
 	const system = (content: string) => ({
@@ -884,7 +939,8 @@ describe('C7: sign in with OpenCode', () => {
 				providerName: 'OpenCode Go',
 				kind: 'sso',
 				model: { id: 'hy4-flash', name: 'Hy4.1 flash' },
-				replaced: null
+				replaced: null,
+				renewAt: expect.any(Number) as number
 			}
 		});
 		expect([...site.jar.keys()].filter((name) => name.includes('pending'))).toEqual([]);
@@ -931,6 +987,15 @@ describe('C7: sign in with OpenCode', () => {
 		expect(await poll(site)).toEqual({ status: 'no_plan' });
 		expect(site.jar.size).toBe(0);
 		expect((await site.accounts()).account).toBeNull();
+	});
+
+	test('Go does not take the sign-in: it is not called connected', async () => {
+		const { site } = await serve();
+		await begin(site);
+		await fake.scenario({ tokenKind: '401' });
+		expect(await poll(site)).toEqual({ status: 'unexpected' });
+		expect(await fake.calls('/auth/oauth/revoke')).toHaveLength(1);
+		expect(site.jar.size).toBe(0);
 	});
 
 	test('a code that ran out is not asked about any more', async () => {
@@ -1028,11 +1093,53 @@ describe('C7: sign in with OpenCode', () => {
 			setClock(start + 61 * MIN);
 			await fake.scenario({ refresh: 'invalid_grant' });
 			const tab = site.copy();
-			expect(await site.accounts()).toMatchObject({ account: null, ended: 'account_signed_out' });
+			const sure = async (who: Site) =>
+				(await who.call('GET', '/api/accounts?sure=1')).json as object;
+			// Another tab may have renewed it a moment ago, so the first answer deletes nothing.
+			expect(await site.accounts()).toMatchObject({ account: null, unsure: true });
+			expect(accountCookies(site)).toHaveLength(1);
+			expect(await sure(site)).toMatchObject({ account: null, ended: 'account_signed_out' });
 			expect(accountCookies(site)).toEqual([]);
+			// A question says so too, but leaves the cookie: a newer one may be on its way in another reply.
 			const answer = await tab.chat();
 			expect(answer.error).toMatchObject({ status: 401, code: 'account_signed_out' });
+			expect(accountCookies(tab)).toHaveLength(1);
+			// The page then asks who is connected, and that ends the account.
+			expect(await sure(tab)).toMatchObject({ account: null, ended: 'account_signed_out' });
 			expect(accountCookies(tab)).toEqual([]);
+		});
+
+		test('a refused refresh changes nothing while the old token still works', async () => {
+			setClock(start + 56 * MIN);
+			await fake.scenario({ refresh: 'invalid_grant' });
+			expect((await site.chat()).status).toBe(200);
+			expect((await site.accounts()).account).toMatchObject({ provider: 'opencode-go' });
+			expect(accountCookies(site)).toHaveLength(1);
+		});
+
+		test('Stop during a refresh does not sign the visitor out', async () => {
+			setClock(start + 56 * MIN);
+			await fake.scenario({ refreshDelayMs: 150 });
+			const stop = new AbortController();
+			const asking = site.send('POST', '/api/ai/chat', { json: haggleBody(), signal: stop.signal });
+			const failed = expect(asking).rejects.toMatchObject({ name: 'AbortError' });
+			await until('the refresh to start', async () => (await refreshes()).length === 1);
+			stop.abort();
+			await failed;
+			// The cookie is still the old one, and its token has died meanwhile.
+			setClock(start + 65 * MIN);
+			expect((await site.accounts()).account).not.toBeNull();
+			expect((await site.chat()).status).toBe(200);
+			expect(await refreshes()).toHaveLength(1);
+		});
+
+		test('the page is told when to renew, so that no question has to', async () => {
+			const at = async () =>
+				((await site.accounts()).account as unknown as { renewAt: number }).renewAt;
+			expect(Math.abs((await at()) - (start + 55 * MIN))).toBeLessThan(5000);
+			setClock((await at()) + 1);
+			expect(await at()).toBeGreaterThan(start + 100 * MIN);
+			expect(await refreshes()).toHaveLength(1);
 		});
 
 		test('an outage during refresh keeps the account', async () => {
@@ -1252,6 +1359,11 @@ describe('C8: sign in with ChatGPT', () => {
 		await fake.scenario({ chatgpt: { clientId: 'oaiapp_someone_else' } });
 		expect((await signIn(site)).location).toBe('/market?chatgpt=unexpected');
 		expect(accountCookies(site)).toEqual([]);
+		// The other account is not locked out: the next try starts like a first sign-in.
+		await fake.scenario({ chatgpt: {} });
+		const again = await signIn(site);
+		expect(again.authorize.client_id).toBe('dynamic_agent_client');
+		expect(again.location).toBe('/market?chatgpt=done');
 	});
 
 	test('a callback works once, for ten minutes, and only in the browser that started it', async () => {

@@ -1,0 +1,12 @@
+# `vercel deploy` uploads the whole folder and does not read .gitignore. Everything that must stay on
+# this machine is named here again. scripts/verify.ts checks that the key file is.
+.env*
+**/.env*
+.tmp
+data/raw/allowance.json
+supabase/.temp
+supabase/.branches
+**/test-results
+**/playwright-report
+**/coverage
+*.log

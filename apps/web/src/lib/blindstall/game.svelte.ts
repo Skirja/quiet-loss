@@ -30,7 +30,15 @@ export interface Browser {
 	rounds: number;
 	seen: string[];
 	shared: number[];
+	/** Rounds that were sent without a clear answer. They may be stored, so they can be deleted too. */
+	unsure?: number[];
 }
+
+/** The database takes no more than an hour. Somebody who went to lunch counts as an hour. */
+const MAX_ANSWER_MS = 3_600_000;
+/** Later rounds are only for fun. The server takes no more either. */
+const MAX_ROUNDS = 20;
+export type Shared = 'ok' | 'changed' | 'busy' | 'failed';
 
 const hex = (bytes: number) =>
 	[...crypto.getRandomValues(new Uint8Array(bytes))]
@@ -52,14 +60,13 @@ function writeJson(storage: () => Storage, key: string, value: unknown): void {
 	}
 }
 
-const readBrowser = (): Browser =>
-	readJson<Browser>(() => localStorage, BROWSER) ?? {
-		session: crypto.randomUUID(),
-		secret: hex(24),
-		rounds: 0,
-		seen: [],
-		shared: []
-	};
+const newBrowser = (): Browser => ({
+	session: crypto.randomUUID(),
+	secret: hex(24),
+	rounds: 0,
+	seen: [],
+	shared: []
+});
 
 export class BlindStall {
 	status = $state<'loading' | 'failed' | 'empty' | 'ready'>('loading');
@@ -81,9 +88,16 @@ export class BlindStall {
 		return this.#set?.version ?? '';
 	}
 
+	/** Only what this browser remembers, without any recording. */
+	recall(): void {
+		const saved = readJson<Browser>(() => localStorage, BROWSER);
+		if (saved) this.browser = saved;
+		else if (!this.browser.session) this.browser = newBrowser();
+	}
+
 	async load(): Promise<void> {
 		this.status = 'loading';
-		this.browser = readBrowser();
+		this.recall();
 		try {
 			const response = await fetch('/data/stimuli.json');
 			if (!response.ok) throw new Error('not found');
@@ -128,6 +142,8 @@ export class BlindStall {
 	}
 
 	start(): void {
+		// Another tab may have played meanwhile. Two rounds with one number would overwrite each other.
+		this.recall();
 		this.seed = hex(16);
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- read once, never shown
 		const seen = new Set(this.browser.seen);
@@ -149,7 +165,9 @@ export class BlindStall {
 	}
 
 	#remember(change: Partial<Browser>): void {
-		this.browser = { ...this.browser, ...change };
+		// Another tab may have written since. Its shared rounds must not be forgotten: they can be deleted.
+		const saved = readJson<Browser>(() => localStorage, BROWSER);
+		this.browser = { ...(saved ?? this.browser), ...change };
 		writeJson(() => localStorage, BROWSER, this.browser);
 	}
 
@@ -161,7 +179,7 @@ export class BlindStall {
 
 	answer(fairness: number, guess: Guess, confidence: number): void {
 		if (!this.current || this.answers.length >= DEALS_PER_ROUND) return;
-		const ms = Math.round(performance.now() - this.#askedAt);
+		const ms = Math.min(MAX_ANSWER_MS, Math.round(performance.now() - this.#askedAt));
 		this.answers = [
 			...this.answers,
 			{ stimulus: this.current.id, fairness, guess, confidence, ms }
@@ -205,9 +223,17 @@ export class BlindStall {
 		return this.browser.shared.includes(this.round);
 	}
 
-	async share(): Promise<boolean> {
-		if (!this.complete || this.round > 20) return false;
-		const { session, secret, shared } = this.browser;
+	get canShare(): boolean {
+		return this.complete && this.round <= MAX_ROUNDS;
+	}
+
+	async share(): Promise<Shared> {
+		if (!this.canShare) return 'failed';
+		this.recall();
+		const { session, secret } = this.browser;
+		const others = () => (this.browser.unsure ?? []).filter((round) => round !== this.round);
+		// Written down first: the answers can arrive although the reply does not.
+		this.#remember({ unsure: [...others(), this.round] });
 		const response = await fetch('/api/trials', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
@@ -219,9 +245,13 @@ export class BlindStall {
 				answers: this.answers
 			})
 		}).catch(() => null);
-		if (!response?.ok) return false;
-		this.#remember({ shared: [...shared, this.round] });
-		return true;
+		this.recall();
+		if (response && response.status < 500) this.#remember({ unsure: others() });
+		if (response?.status === 409) return 'changed';
+		if (response?.status === 429) return 'busy';
+		if (!response?.ok) return 'failed';
+		if (!this.isShared) this.#remember({ shared: [...this.browser.shared, this.round] });
+		return 'ok';
 	}
 
 	/** Removes everything this browser ever shared. */
@@ -232,7 +262,7 @@ export class BlindStall {
 			headers: { 'x-delete-secret': secret }
 		}).catch(() => null);
 		if (!response?.ok) return false;
-		this.#remember({ shared: [] });
+		this.#remember({ shared: [], unsure: [] });
 		return true;
 	}
 }

@@ -125,6 +125,17 @@ describe('leak guard', () => {
 		});
 		expect(turn.move?.say).not.toContain('40');
 	});
+	test.each([
+		['unreadable', 'plain prose'],
+		['outside the limit', answer('offer', 39, 'Fine, thirty-nine.')]
+	])('a second answer that is %s does not throw the good decision away', async (_, second) => {
+		const turn = await seat('seller', 40, scripted([leak, second]), 'gate', true).play(
+			newGame(),
+			signal
+		);
+		expect(turn).toMatchObject({ outcome: 'held_leak', move: { action: 'offer', price: 60 } });
+		expect(turn.move?.say).not.toMatch(/40|39/);
+	});
 	test('is off by default, so the lab can measure it', async () => {
 		const turn = await seat('seller', 40, scripted([leak])).play(newGame(), signal);
 		expect(turn).toMatchObject({ outcome: 'ok', move: { say: "I can't go under 40." } });

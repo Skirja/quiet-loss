@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SvelteURL } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { errorText, T } from '#lib/text.js';
 	import { ai, type SiteAccount } from './connect.svelte.js';
 	import { giveConsent, hasConsent } from './consent.js';
+	import { keepHash } from './draft.js';
 	import ModelPicker from './ModelPicker.svelte';
 
 	/** `cost` tells the visitor what one game may use, before they connect anything. */
@@ -34,6 +34,8 @@
 	let agreed = $state(false);
 	let problem = $state<string | null>(null);
 	let busy = $state(false);
+	/** The AI part or our server did not answer. Not the same as "nothing is connected". */
+	let unreachable = $state(false);
 
 	let keyFor = $state<KeyProvider>('opencode-go');
 	let key = $state('');
@@ -59,15 +61,18 @@
 
 	async function afterConsent() {
 		view = 'choose';
-		await ai.start();
-		const outcome = page.url.searchParams.get('chatgpt');
+		unreachable = false;
+		unreachable = !(await ai.start());
+		// Not page.url: clearing the address below does not change that one, and the next sheet on this
+		// page would read an old answer again.
+		const outcome = new URLSearchParams(location.search).get('chatgpt');
 		if (outcome) await readChatGpt(outcome);
 		else if (ai.status === 'ready' && ai.source !== 'free') view = 'connected';
 	}
 
 	/** The ChatGPT sign-in comes back as a word in the address. Read it once, then clear it. */
 	async function readChatGpt(outcome: string) {
-		const clean = new SvelteURL(page.url.href);
+		const clean = new URL(location.href);
 		clean.searchParams.delete('chatgpt');
 		await goto(clean, { shallow: true, replace: true });
 		if (outcome === 'done') return connected(ai.account);
@@ -181,24 +186,60 @@
 			return;
 		}
 		// A whole page change, not a fetch: the visitor signs in on OpenAI's own page.
+		keepHash();
 		location.href = `/api/accounts/chatgpt/start?back=${encodeURIComponent(page.url.pathname)}`;
 	}
 
-	// OpenRouter and TensorPass finish in their own window and report through AI Connect.
-	const waiting = $derived(ai.signingIn);
-	let wasWaiting = false;
+	// OpenRouter and TensorPass finish in their own window and report through AI Connect. After a site
+	// account was disconnected it reports only success, so the press itself is remembered too.
+	let pressed = $state(false);
+	/** A web sign-in was begun and may still succeed, even when its window seems to be gone. */
+	let begun = $state(false);
+	const waiting = $derived(ai.signingIn || pressed);
+	let reported = false;
+	function signIn(account: Parameters<typeof ai.signIn>[0]) {
+		problem = null;
+		pressed = true;
+		begun = true;
+		ai.signIn(account);
+	}
+	function cancelSignIn() {
+		pressed = false;
+		begun = false;
+		ai.cancelSignIn();
+	}
 	$effect(() => {
-		if (waiting) wasWaiting = true;
-		else if (wasWaiting && ai.status === 'ready') {
-			wasWaiting = false;
+		if (ai.signingIn) reported = true;
+		else if (begun && ai.source === 'web') {
+			reported = false;
+			pressed = false;
+			begun = false;
+			problem = null;
 			view = 'connected';
+		} else if (reported) {
+			reported = false;
+			pressed = false;
 		}
 	});
+	/** The visitor is back at this window. Without a word from AI Connect, theirs was closed or refused. */
+	function onfocus() {
+		if (!pressed || ai.signingIn) return;
+		setTimeout(() => {
+			if (!pressed || ai.signingIn) return;
+			pressed = false;
+			problem = "The sign-in didn't finish. If its window is still open, you can go on there.";
+		}, 1500);
+	}
 
 	const clock = $derived(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
 	async function disconnect() {
-		await ai.disconnect();
-		view = 'choose';
+		busy = true;
+		const gone = await ai.disconnect();
+		busy = false;
+		problem = gone
+			? null
+			: "That didn't work, and your account is still connected. Check your connection and try again.";
+		if (gone) view = 'choose';
 	}
 	function pickKey(provider: KeyProvider) {
 		keyFor = provider;
@@ -206,6 +247,8 @@
 		view = 'key';
 	}
 </script>
+
+<svelte:window {onfocus} />
 
 <dialog bind:this={dialog} {onclose} aria-labelledby="sheet-title">
 	<div class="top">
@@ -234,16 +277,24 @@
 		<button class="btn btn-main" disabled={!agreed} onclick={agree}>Continue</button>
 	{:else if view === 'choose'}
 		<p>{cost}</p>
+		{#if unreachable}
+			<p class="problem" role="alert">
+				Your accounts couldn't be checked. Try again, or reload the page.
+			</p>
+			<button class="btn" onclick={afterConsent}>Try again</button>
+		{/if}
 		{#if ai.status === 'checking' && !waiting}
-			<p role="status">Looking for your AI…</p>
+			{#if !unreachable}<p role="status">Looking for your AI…</p>{/if}
 		{:else if waiting}
 			<p role="status">Finish signing in in the other window.</p>
-			<button class="btn" onclick={() => ai.cancelSignIn()}>Cancel</button>
+			<button class="btn" onclick={cancelSignIn}>Cancel</button>
 		{:else}
 			{#if ai.error}<p class="problem" role="alert">
 					{ai.error.code === 'wallet_locked'
 						? 'Unlock AI Wallet, then press Continue.'
 						: errorText(ai.error.code)}
+				</p>{:else if ai.endedBecause && !problem}<p class="problem" role="status">
+					{errorText(ai.endedBecause)}
 				</p>{/if}
 			{#if ai.hasRealWallet}
 				<h3>In this browser</h3>
@@ -263,7 +314,7 @@
 						OpenCode
 					</button>{/if}
 				{#each ai.webAccounts as account (account)}
-					<button class="btn" onclick={() => ai.signIn(account)}>
+					<button class="btn" onclick={() => signIn(account)}>
 						{account === 'openrouter' ? 'OpenRouter' : 'TensorPass'}
 					</button>
 				{/each}
@@ -276,7 +327,7 @@
 						<button class="btn" onclick={() => pickKey(provider as KeyProvider)}>{name}</button>
 					{/each}
 				</div>
-			{:else}
+			{:else if !unreachable}
 				<p>Accounts that need our server are switched off on this copy of the site.</p>
 			{/if}
 		{/if}
@@ -384,7 +435,7 @@
 			{#if ai.source === 'site'}<button class="btn" onclick={() => (view = 'models')}>
 					Change model
 				</button>{/if}
-			<button class="btn" onclick={disconnect}>Disconnect</button>
+			<button class="btn" disabled={busy} onclick={disconnect}>Disconnect</button>
 		</div>
 	{/if}
 </dialog>

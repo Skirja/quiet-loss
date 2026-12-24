@@ -25,6 +25,27 @@ interface Failure {
 }
 type Line = { event: ChatEvent } | { result: SiteAnswer } | { error: Failure };
 
+/** Finds out whether the account is really gone, and tells this wallet. Set by connect.svelte.ts. */
+let recheck: () => Promise<void> = () => Promise.resolve(setLink({ connected: false }));
+export const onRefused = (check: () => Promise<void>): void => void (recheck = check);
+
+/** Renews a sign-in that is about to end. Answers with a code when it has ended instead. */
+let renew: () => Promise<string | null> = () => Promise.resolve(null);
+export const beforeAsking = (hook: () => Promise<string | null>): void => void (renew = hook);
+
+/** Rejects as soon as the visitor presses Stop, while the work itself goes on. */
+const unlessStopped = <T>(work: Promise<T>, signal?: AbortSignal): Promise<T> =>
+	!signal
+		? work
+		: Promise.race([
+				work,
+				new Promise<never>((_, reject) => {
+					const stop = () => reject(signal.reason as Error);
+					if (signal.aborted) stop();
+					else signal.addEventListener('abort', stop, { once: true });
+				})
+			]);
+
 let link: WalletLink = { connected: false };
 const listeners = new Set<(link: WalletLink) => void>();
 
@@ -76,6 +97,10 @@ async function chat(
 	signal?: AbortSignal
 ): Promise<SiteAnswer> {
 	const { messages, tools, options } = params;
+	// In a request of its own, which Stop does not end. During the question, Stop could lose the new
+	// sign-in on its way back, and the old one can't be renewed twice.
+	const ended = await unlessStopped(renew(), signal);
+	if (ended) throw failure({ message: 'The sign-in has ended', status: 401, code: ended });
 	let started = false;
 	try {
 		const body = JSON.stringify({
@@ -119,7 +144,7 @@ async function chat(
 		// A stopped request rejects with the signal's own reason, as the protocol asks.
 		signal?.throwIfAborted();
 		if (error instanceof WalletRequestError) {
-			if (error.status === 401) setLink({ connected: false });
+			if (error.status === 401) await recheck();
 			throw error;
 		}
 		throw failure({
@@ -129,6 +154,10 @@ async function chat(
 		});
 	}
 }
+
+/** Only the server can delete the cookie. False means it is still there. */
+export const forgetAccount = async (): Promise<boolean> =>
+	(await fetch('/api/accounts', { method: 'DELETE' }).catch(() => null))?.ok === true;
 
 export const siteWallet: WalletProvider = Object.freeze<WalletProvider>({
 	isAIWallet: true,
@@ -141,7 +170,8 @@ export const siteWallet: WalletProvider = Object.freeze<WalletProvider>({
 					throw failure({ message: 'Choose an account first', status: 403, code: 'no_account' });
 				return link;
 			case 'disconnect':
-				await fetch('/api/accounts', { method: 'DELETE' });
+				if (!(await forgetAccount()))
+					throw failure({ message: 'The account is still connected', status: 502 });
 				setLink({ connected: false });
 				return link;
 			case 'chat':
