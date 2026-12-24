@@ -26,5 +26,10 @@ export const variables = defineEnvVars({
 	QL_FAKE_PROVIDERS: { schema: text },
 	PUBLIC_SUPABASE_URL: { public: true, schema: text },
 	PUBLIC_SUPABASE_PUBLISHABLE_KEY: { public: true, schema: startsWith('sb_publishable_') },
+	// Where the code lives, once the owner has published it. Without it the link is left out.
+	PUBLIC_SOURCE_URL: {
+		public: true,
+		schema: v.optional(v.union([v.literal(''), v.pipe(v.string(), v.startsWith('https://'))]), '')
+	},
 	PUBLIC_TENSORPASS_SITE_KEY: { public: true, schema: text }
 });

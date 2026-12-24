@@ -14,7 +14,8 @@ const Body = v.strictObject({
 });
 
 export const POST: RequestHandler = async ({ request, cookies, url, getClientAddress }) => {
-	if (!accountsEnabled) return Response.json({ message: 'Accounts are switched off here' }, { status: 503 });
+	if (!accountsEnabled)
+		return Response.json({ message: 'Accounts are switched off here' }, { status: 503 });
 	const { provider, key } = await readBody(request, Body, 2048);
 	if (!(await allowed('key', getClientAddress(), 20, 3600)))
 		return Response.json({ message: 'Too many attempts. Try again later.' }, { status: 429 });

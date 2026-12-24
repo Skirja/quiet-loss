@@ -24,7 +24,16 @@ export interface StoredAccount {
 
 export type Pending =
 	| { kind: 'opencode'; deviceCode: string; interval: number; expiresAt: number }
-	| { kind: 'chatgpt'; state: string; nonce: string; verifier: string; clientId: string; redirectUri: string; back: string; expiresAt: number };
+	| {
+			kind: 'chatgpt';
+			state: string;
+			nonce: string;
+			verifier: string;
+			clientId: string;
+			redirectUri: string;
+			back: string;
+			expiresAt: number;
+	  };
 
 /** Not secret, but it must outlive the account: ChatGPT ties a sign-in to this install and client. */
 export interface ChatGptInstall {
@@ -53,7 +62,14 @@ function read(cookies: Cookies, url: URL, name: string, purpose: string): unknow
 	return text ? sealer(purpose).open(text) : null;
 }
 
-function write(cookies: Cookies, url: URL, name: string, purpose: string, value: unknown, seconds: number): void {
+function write(
+	cookies: Cookies,
+	url: URL,
+	name: string,
+	purpose: string,
+	value: unknown,
+	seconds: number
+): void {
 	const secure = isSecure(url);
 	const base = named(name, secure);
 	const text = value === null ? '' : sealer(purpose).seal(value);
@@ -72,8 +88,15 @@ export function readAccount(cookies: Cookies, url: URL, now = Date.now()): Store
 	return account;
 }
 
-export function writeAccount(cookies: Cookies, url: URL, account: StoredAccount | null, now = Date.now()): void {
-	const left = account ? Math.max(1, Math.floor((account.createdAt - now) / 1000) + ACCOUNT_HOURS * 3600) : 0;
+export function writeAccount(
+	cookies: Cookies,
+	url: URL,
+	account: StoredAccount | null,
+	now = Date.now()
+): void {
+	const left = account
+		? Math.max(1, Math.floor((account.createdAt - now) / 1000) + ACCOUNT_HOURS * 3600)
+		: 0;
 	write(cookies, url, 'ql_account', 'account', account, left);
 }
 

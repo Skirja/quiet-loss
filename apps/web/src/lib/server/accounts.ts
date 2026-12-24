@@ -1,7 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import {
-	AiError, defaultModel, failure, listModels, PROVIDERS, type Account, type ModelInfo, type ProviderId
+	AiError,
+	defaultModel,
+	failure,
+	listModels,
+	PROVIDERS,
+	type Account,
+	type ModelInfo,
+	type ProviderId
 } from '@quiet-loss/ai';
 import { writeAccount, type StoredAccount } from './account-cookie.js';
 import { providerFetch } from './outbound.js';
@@ -12,7 +19,8 @@ const MODELS_MS = 10 * 60_000;
 const modelCache = new Map<string, { at: number; models: ModelInfo[] }>();
 
 /** OpenCode publishes one list for everyone. Other lists can differ per account. */
-const cacheKey = (account: StoredAccount) => (account.provider === 'opencode-go' ? 'opencode-go' : account.id);
+const cacheKey = (account: StoredAccount) =>
+	account.provider === 'opencode-go' ? 'opencode-go' : account.id;
 
 export async function modelsFor(account: StoredAccount, now = Date.now()): Promise<ModelInfo[]> {
 	const hit = modelCache.get(cacheKey(account));
@@ -52,7 +60,12 @@ const needsRefresh = (account: StoredAccount, now: number) => {
  * Hands back an account whose token still works, and saves a new one in the cookie. A refresh
  * token works only once, so two requests at the same moment share one refresh.
  */
-export async function freshAccount(account: StoredAccount, cookies: Cookies, url: URL, now = Date.now()): Promise<StoredAccount> {
+export async function freshAccount(
+	account: StoredAccount,
+	cookies: Cookies,
+	url: URL,
+	now = Date.now()
+): Promise<StoredAccount> {
 	if (account.kind !== 'sso' || !needsRefresh(account, now)) return account;
 	const { refresh } = account;
 	if (!refresh) {
@@ -61,7 +74,10 @@ export async function freshAccount(account: StoredAccount, cookies: Cookies, url
 	}
 	let job = refreshing.get(refresh);
 	if (!job) {
-		job = account.provider === 'chatgpt' ? refreshChatGpt(refresh, account.clientId ?? '') : refreshOpenCode(refresh);
+		job =
+			account.provider === 'chatgpt'
+				? refreshChatGpt(refresh, account.clientId ?? '')
+				: refreshOpenCode(refresh);
 		refreshing.set(refresh, job);
 		// Kept for a moment, so a request that still carries the old cookie gets the same answer.
 		const forget = () => setTimeout(() => refreshing.delete(refresh), 30_000).unref();
@@ -81,8 +97,16 @@ export async function freshAccount(account: StoredAccount, cookies: Cookies, url
 	}
 }
 
-export const newAccount = (input: { provider: ProviderId; kind: 'key' | 'sso'; clientId?: string } & Partial<TokenSet> & { secret: string }, now = Date.now()): StoredAccount => ({
-	id: randomUUID(), model: null, createdAt: now, ...input
+export const newAccount = (
+	input: { provider: ProviderId; kind: 'key' | 'sso'; clientId?: string } & Partial<TokenSet> & {
+			secret: string;
+		},
+	now = Date.now()
+): StoredAccount => ({
+	id: randomUUID(),
+	model: null,
+	createdAt: now,
+	...input
 });
 
 export async function forgetAccount(account: StoredAccount): Promise<void> {
@@ -109,6 +133,7 @@ export const viewOf = (account: StoredAccount, choice: Choice | null): AccountVi
 });
 
 export const errorResponse = (error: unknown): Response => {
-	const { status, code, message } = error instanceof AiError ? error : failure(502, 'provider_down');
+	const { status, code, message } =
+		error instanceof AiError ? error : failure(502, 'provider_down');
 	return Response.json({ error: { status, code, message } }, { status });
 };

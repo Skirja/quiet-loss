@@ -1,0 +1,16 @@
+.prose {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.9rem;
+	max-width: 42rem;
+	margin: 1rem auto 0;
+}
+.prose h2 {
+	padding-top: 1rem;
+	font-size: 1.75rem;
+}
+.prose ul {
+	display: grid;
+	gap: 0.4rem;
+	padding-left: 1.3rem;
+}

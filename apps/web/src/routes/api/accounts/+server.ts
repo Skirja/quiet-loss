@@ -1,5 +1,10 @@
 import { AiError, PROVIDERS } from '@quiet-loss/ai';
-import { accountsEnabled, readAccount, writeAccount, writePending } from '#lib/server/account-cookie.js';
+import {
+	accountsEnabled,
+	readAccount,
+	writeAccount,
+	writePending
+} from '#lib/server/account-cookie.js';
 import { chosenModel, forgetAccount, freshAccount, viewOf } from '#lib/server/accounts.js';
 import { chatGptMode } from '#lib/server/sso/chatgpt.js';
 import type { RequestHandler } from './$types';
@@ -16,7 +21,8 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 	try {
 		const account = await freshAccount(stored, cookies, url);
 		const choice = await chosenModel(account);
-		if (account.model !== choice.model.id) writeAccount(cookies, url, { ...account, model: choice.model.id });
+		if (account.model !== choice.model.id)
+			writeAccount(cookies, url, { ...account, model: choice.model.id });
 		return Response.json({ account: viewOf(account, choice), ways });
 	} catch (error) {
 		if (error instanceof AiError && error.status === 401) {

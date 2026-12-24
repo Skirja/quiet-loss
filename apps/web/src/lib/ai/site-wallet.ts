@@ -2,7 +2,13 @@
 // https://tensorpass.app/docs/protocol/wallet-provider. The key stays in a cookie this page can not read.
 import { isFailureCode, WalletRequestError } from '@tensorpass/aiconnect';
 import type {
-	ChatEvent, ChatMessage, ChatResponse, ProviderSession, WalletChatParams, WalletLink, WalletProvider
+	ChatEvent,
+	ChatMessage,
+	ChatResponse,
+	ProviderSession,
+	WalletChatParams,
+	WalletLink,
+	WalletProvider
 } from '@tensorpass/aiconnect';
 
 export interface AnswerMeta {
@@ -64,7 +70,11 @@ export async function* readLines(body: ReadableStream<Uint8Array>): AsyncGenerat
 	}
 }
 
-async function chat(params: WalletChatParams, onEvent?: OnEvent, signal?: AbortSignal): Promise<SiteAnswer> {
+async function chat(
+	params: WalletChatParams,
+	onEvent?: OnEvent,
+	signal?: AbortSignal
+): Promise<SiteAnswer> {
 	const { messages, tools, options } = params;
 	let started = false;
 	try {
@@ -107,7 +117,8 @@ export const siteWallet: WalletProvider = Object.freeze<WalletProvider>({
 			case 'status':
 				return link;
 			case 'connect':
-				if (!link.connected) throw failure({ message: 'Choose an account first', status: 403, code: 'no_account' });
+				if (!link.connected)
+					throw failure({ message: 'Choose an account first', status: 403, code: 'no_account' });
 				return link;
 			case 'disconnect':
 				await fetch('/api/accounts', { method: 'DELETE' });
@@ -126,7 +137,8 @@ export const siteWallet: WalletProvider = Object.freeze<WalletProvider>({
 });
 
 const announce = () => {
-	if (link.connected) window.dispatchEvent(new CustomEvent('aiwallet:announce', { detail: siteWallet }));
+	if (link.connected)
+		window.dispatchEvent(new CustomEvent('aiwallet:announce', { detail: siteWallet }));
 };
 let listening = false;
 

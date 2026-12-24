@@ -1,0 +1,474 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { SvelteURL } from 'svelte/reactivity';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { errorText, T } from '#lib/text.js';
+	import { ai, type SiteAccount } from './connect.svelte.js';
+	import { giveConsent, hasConsent } from './consent.js';
+	import ModelPicker from './ModelPicker.svelte';
+
+	/** `calls` tells the visitor what one game may cost before they connect anything. */
+	let { calls, onclose, onready }: { calls: string; onclose: () => void; onready: () => void } =
+		$props();
+
+	type View = 'consent' | 'choose' | 'opencode' | 'key' | 'ways' | 'models' | 'connected';
+	type KeyProvider = 'opencode-go' | 'openai' | 'gemini' | 'anthropic';
+	const KEYS: Record<KeyProvider, string> = {
+		'opencode-go': 'OpenCode Go',
+		openai: 'OpenAI',
+		gemini: 'Gemini',
+		anthropic: 'Anthropic'
+	};
+
+	let dialog = $state<HTMLDialogElement>();
+	let view = $state<View>('consent');
+	let agreed = $state(false);
+	let problem = $state<string | null>(null);
+	let busy = $state(false);
+
+	let keyFor = $state<KeyProvider>('opencode-go');
+	let key = $state('');
+	let device = $state.raw<{ userCode: string; url: string } | null>(null);
+	let left = $state(0);
+	let polling = 0;
+
+	onMount(() => {
+		dialog?.showModal();
+		if (hasConsent()) void afterConsent();
+		return () => stopPolling();
+	});
+
+	async function afterConsent() {
+		view = 'choose';
+		await ai.start();
+		const outcome = page.url.searchParams.get('chatgpt');
+		if (outcome) await readChatGpt(outcome);
+		else if (ai.status === 'ready' && ai.source !== 'free') view = 'connected';
+	}
+
+	/** The ChatGPT sign-in comes back as a word in the address. Read it once, then clear it. */
+	async function readChatGpt(outcome: string) {
+		const clean = new SvelteURL(page.url.href);
+		clean.searchParams.delete('chatgpt');
+		await goto(clean, { shallow: true, replace: true });
+		if (outcome === 'done') return connected(ai.account);
+		if (outcome === 'ways') view = 'ways';
+		else
+			problem =
+				outcome === 'denied'
+					? 'You said no in the ChatGPT window. Nothing was connected.'
+					: outcome === 'no_answers'
+						? "You signed in, but ChatGPT didn't allow answers through this site."
+						: "The ChatGPT sign-in didn't finish. Try again.";
+	}
+
+	function connected(account: SiteAccount | null) {
+		if (!account) return;
+		ai.use(account);
+		problem = null;
+		view = 'connected';
+	}
+
+	function agree() {
+		giveConsent();
+		void afterConsent();
+	}
+
+	async function openCode() {
+		problem = null;
+		busy = true;
+		const response = await fetch('/api/accounts/opencode/start', { method: 'POST' }).catch(
+			() => null
+		);
+		busy = false;
+		if (!response?.ok) {
+			problem = "OpenCode isn't answering. Try again, or use an API key.";
+			return;
+		}
+		const start = (await response.json()) as {
+			userCode: string;
+			url: string;
+			interval: number;
+			secondsLeft: number;
+		};
+		device = start;
+		left = start.secondsLeft;
+		view = 'opencode';
+		poll(start.interval, ++polling);
+	}
+	function stopPolling() {
+		polling++;
+	}
+	function poll(seconds: number, run: number) {
+		const ask = async () => {
+			if (run !== polling) return;
+			const response = await fetch('/api/accounts/opencode/poll', { method: 'POST' }).catch(
+				() => null
+			);
+			if (run !== polling) return;
+			const body = (
+				response?.ok ? await response.json() : { status: 'pending', interval: seconds }
+			) as { status: string; interval?: number; account?: SiteAccount };
+			if (body.status === 'pending') return poll(body.interval ?? seconds, run);
+			stopPolling();
+			if (body.status === 'done') return connected(body.account ?? null);
+			view = 'choose';
+			problem =
+				body.status === 'no_plan'
+					? `${T.ac_no_go} Choose another account.`
+					: body.status === 'denied'
+						? 'You said no in OpenCode. Nothing was connected.'
+						: body.status === 'expired'
+							? 'The code ran out. Start again for a new one.'
+							: "The OpenCode sign-in didn't finish. Try again.";
+		};
+		setTimeout(() => void ask(), seconds * 1000);
+	}
+	$effect(() => {
+		if (view !== 'opencode') return;
+		const timer = setInterval(() => (left = Math.max(0, left - 1)), 1000);
+		return () => clearInterval(timer);
+	});
+
+	async function sendKey(event: SubmitEvent) {
+		event.preventDefault();
+		problem = null;
+		busy = true;
+		const body = JSON.stringify({ provider: keyFor, key });
+		// The field is emptied at once. From here on only our server's sealed cookie holds the key.
+		key = '';
+		const response = await fetch('/api/accounts/key', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body
+		}).catch(() => null);
+		busy = false;
+		const answer = (await response?.json().catch(() => null)) as {
+			account?: SiteAccount;
+			error?: { code: string };
+			message?: string;
+		} | null;
+		if (response?.ok && answer?.account) connected(answer.account);
+		else
+			problem =
+				response?.status === 400 && !answer?.error
+					? "That doesn't look like an API key."
+					: errorText(answer?.error?.code ?? null);
+	}
+
+	function chatGpt() {
+		if (ai.ways.chatgpt === 'ways') {
+			view = 'ways';
+			return;
+		}
+		// A whole page change, not a fetch: the visitor signs in on OpenAI's own page.
+		location.href = `/api/accounts/chatgpt/start?back=${encodeURIComponent(page.url.pathname)}`;
+	}
+
+	// OpenRouter and TensorPass finish in their own window and report through AI Connect.
+	const waiting = $derived(ai.signingIn);
+	let wasWaiting = false;
+	$effect(() => {
+		if (waiting) wasWaiting = true;
+		else if (wasWaiting && ai.status === 'ready') {
+			wasWaiting = false;
+			view = 'connected';
+		}
+	});
+
+	const clock = $derived(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
+	async function disconnect() {
+		await ai.disconnect();
+		view = 'choose';
+	}
+	function pickKey(provider: KeyProvider) {
+		keyFor = provider;
+		problem = null;
+		view = 'key';
+	}
+</script>
+
+<dialog bind:this={dialog} {onclose} aria-labelledby="sheet-title">
+	<div class="top">
+		<h2 id="sheet-title">
+			{view === 'ways'
+				? T.ac_chatgpt_ways
+				: view === 'models'
+					? 'Choose a model'
+					: 'Connect your AI'}
+		</h2>
+		<button class="btn-link" onclick={() => dialog?.close()}>Close</button>
+	</div>
+
+	{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+
+	{#if view === 'consent'}
+		<ul class="points">
+			<li>{T.ac_consent_1}</li>
+			<li>{T.ac_consent_2}</li>
+			<li>{T.ac_consent_3}</li>
+			<li>You can disconnect at any time. That deletes the cookie.</li>
+		</ul>
+		<label class="agree">
+			<input type="checkbox" bind:checked={agreed} />
+			<span>
+				I understand, and I accept the <a href="/terms" target="_blank">Terms</a> and the
+				<a href="/privacy" target="_blank">Privacy page</a>.
+			</span>
+		</label>
+		<button class="btn btn-main" disabled={!agreed} onclick={agree}>Continue</button>
+	{:else if view === 'choose'}
+		<p>One game uses {calls}.</p>
+		{#if ai.status === 'checking' && !waiting}
+			<p role="status">Looking for your AI…</p>
+		{:else if waiting}
+			<p role="status">Finish signing in in the other window.</p>
+			<button class="btn" onclick={() => ai.cancelSignIn()}>Cancel</button>
+		{:else}
+			{#if ai.error}<p class="problem" role="alert">
+					{ai.error.code === 'wallet_locked'
+						? 'Unlock AI Wallet, then press Continue.'
+						: errorText(ai.error.code)}
+				</p>{/if}
+			{#if ai.hasRealWallet}
+				<h3>In this browser</h3>
+				<div class="list">
+					<button
+						class="btn"
+						onclick={() =>
+							void ai.connectWallet().then(() => ai.status === 'ready' && (view = 'connected'))}
+					>
+						{ai.error?.code === 'wallet_locked' ? 'Continue' : 'Use AI Wallet'}
+					</button>
+				</div>
+			{/if}
+			<h3>Sign in</h3>
+			<div class="list">
+				{#if ai.ways.enabled}<button class="btn" disabled={busy} onclick={openCode}>
+						OpenCode
+					</button>{/if}
+				{#each ai.webAccounts as account (account)}
+					<button class="btn" onclick={() => ai.signIn(account)}>
+						{account === 'openrouter' ? 'OpenRouter' : 'TensorPass'}
+					</button>
+				{/each}
+				<button class="btn" onclick={chatGpt}>Continue with ChatGPT</button>
+			</div>
+			{#if ai.ways.enabled}
+				<h3>Use an API key</h3>
+				<div class="list">
+					{#each Object.entries(KEYS) as [provider, name] (provider)}
+						<button class="btn" onclick={() => pickKey(provider as KeyProvider)}>{name}</button>
+					{/each}
+				</div>
+			{:else}
+				<p>Accounts that need our server are switched off on this copy of the site.</p>
+			{/if}
+		{/if}
+	{:else if view === 'opencode' && device}
+		<p>{T.ac_opencode_code}</p>
+		<p class="code" aria-label="Your code">{device.userCode}</p>
+		<div class="row">
+			<a class="btn btn-main" href={device.url} target="_blank" rel="noopener noreferrer">
+				Open OpenCode
+			</a>
+			<button
+				class="btn"
+				onclick={() => {
+					stopPolling();
+					view = 'choose';
+				}}
+			>
+				Cancel
+			</button>
+		</div>
+		<p role="status">
+			Waiting for you to confirm. The code works for <span class="num">{clock}</span>.
+		</p>
+	{:else if view === 'key'}
+		<form onsubmit={sendKey}>
+			<label for="api-key">{KEYS[keyFor]} API key</label>
+			<input
+				id="api-key"
+				type="password"
+				autocomplete="off"
+				spellcheck="false"
+				required
+				minlength="8"
+				bind:value={key}
+			/>
+			{#if ai.ways.keyPages[keyFor]}<p>
+					<a href={ai.ways.keyPages[keyFor]} target="_blank" rel="noopener noreferrer">
+						Where to get one
+					</a>
+				</p>{/if}
+			<div class="row">
+				<button class="btn btn-main" disabled={busy || key.length < 8}>
+					{busy ? 'Checking…' : 'Connect'}
+				</button>
+				<button type="button" class="btn" onclick={() => (view = 'choose')}>Back</button>
+			</div>
+		</form>
+	{:else if view === 'ways'}
+		<p>{T.ac_chatgpt_why}</p>
+		<div class="list">
+			{#if ai.hasRealWallet}
+				<button
+					class="btn"
+					onclick={() =>
+						void ai.connectWallet().then(() => ai.status === 'ready' && (view = 'connected'))}
+				>
+					Use AI Wallet
+				</button>
+			{:else}
+				<a
+					class="btn"
+					href="https://tensorpass.app/wallet"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Use AI Wallet
+				</a>
+			{/if}
+			<button class="btn" onclick={() => pickKey('openai')}>Use an OpenAI API key</button>
+			<a class="btn" href="/privacy#self">Run Quiet Loss yourself</a>
+		</div>
+		<p>{T.ac_chatgpt_wallet}</p>
+		<button class="btn-link" onclick={() => (view = 'choose')}>Back to all accounts</button>
+	{:else if view === 'models'}
+		<ModelPicker onpick={(account: SiteAccount) => connected(account)} onback={() => (view = 'connected')} />
+	{:else if view === 'connected'}
+		<p class="on"><strong>{ai.name}</strong></p>
+		{#if ai.account?.replaced && ai.account.model}
+			<p>
+				{ai.account.replaced} is no longer available. We switched you to {ai.account.model.name}.
+			</p>
+		{/if}
+		{#if ai.account?.provider === 'chatgpt'}<p>
+				Using your ChatGPT plan. <a
+					href="https://chatgpt.com/settings/usage"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Manage usage
+				</a>
+			</p>{/if}
+		<div class="row">
+			<button
+				class="btn btn-main"
+				onclick={() => {
+					dialog?.close();
+					onready();
+				}}
+			>
+				Continue
+			</button>
+			{#if ai.source === 'site'}<button class="btn" onclick={() => (view = 'models')}>
+					Change model
+				</button>{/if}
+			<button class="btn" onclick={disconnect}>Disconnect</button>
+		</div>
+	{/if}
+</dialog>
+
+<style>
+	dialog {
+		--focus: var(--ink);
+		width: min(34rem, calc(100vw - 2rem));
+		max-height: min(46rem, calc(100dvh - 2rem));
+		padding: 1.25rem 1.5rem 1.75rem;
+		border: 0;
+		border-radius: 8px;
+		background: var(--bulb);
+		color: var(--ink);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	dialog[open] {
+		display: grid;
+		align-content: start;
+		gap: 1rem;
+	}
+	dialog::backdrop {
+		background: rgb(14 42 92 / 78%);
+	}
+	@media (max-width: 640px) {
+		dialog {
+			width: 100%;
+			max-width: 100%;
+			margin: auto 0 0;
+			border-radius: 14px 14px 0 0;
+		}
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.problem {
+		padding: 0.7rem 0.9rem;
+		border: 2px solid var(--loss);
+		border-radius: 6px;
+		font-weight: 600;
+	}
+	.points {
+		display: grid;
+		gap: 0.5rem;
+		padding-left: 1.2rem;
+	}
+	.agree {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.75rem;
+		align-items: start;
+		padding: 0.6rem 0;
+		cursor: pointer;
+	}
+	.agree input {
+		width: 26px;
+		height: 26px;
+		margin: 0;
+		accent-color: var(--ink);
+	}
+	.list {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		gap: 0.6rem;
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.code {
+		justify-self: start;
+		padding: 0.4rem 1rem;
+		background: var(--card);
+		border-radius: 4px;
+		font: 600 clamp(1.6rem, 8vw, 2.4rem)/1.3 var(--mono);
+		letter-spacing: 0.06em;
+	}
+	form {
+		display: grid;
+		gap: 0.75rem;
+	}
+	label {
+		font-weight: 650;
+	}
+	.agree {
+		font-weight: 400;
+	}
+	form input {
+		min-height: 48px;
+		padding: 0 0.8rem;
+		border: 2px solid var(--ink);
+		border-radius: 6px;
+		background: #fff;
+		font-family: var(--mono);
+	}
+	.on {
+		font-size: 1.1875rem;
+	}
+</style>

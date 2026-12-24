@@ -20,7 +20,11 @@ const post = async (path: string, body: object): Promise<{ status: number; json:
 	try {
 		const response = await providerFetch(new URL(path, BASE).href, {
 			method: 'POST',
-			headers: { accept: 'application/json', 'content-type': 'application/json', 'user-agent': 'quiet-loss/0.1.0' },
+			headers: {
+				accept: 'application/json',
+				'content-type': 'application/json',
+				'user-agent': 'quiet-loss/0.1.0'
+			},
 			body: JSON.stringify(body),
 			redirect: 'error',
 			signal: AbortSignal.timeout(15_000)
@@ -55,7 +59,11 @@ const toTokens = (json: unknown, now: number): TokenSet => {
 	const parsed = v.safeParse(Tokens, json);
 	if (!parsed.success) throw new SignInError('unexpected');
 	const { access_token, refresh_token, expires_in } = parsed.output;
-	return { secret: access_token, expiresAt: now + expires_in * 1000, ...(refresh_token ? { refresh: refresh_token } : {}) };
+	return {
+		secret: access_token,
+		expiresAt: now + expires_in * 1000,
+		...(refresh_token ? { refresh: refresh_token } : {})
+	};
 };
 
 /** Only a page on opencode.ai may be opened for the visitor. */
@@ -72,9 +80,13 @@ export function verificationUrl(raw: string | undefined): string {
 }
 
 export async function startDeviceSignIn(now = Date.now()) {
-	const { status, json } = await post('auth/device/code', { client_id: CLIENT_ID, supports_org_scope: true });
+	const { status, json } = await post('auth/device/code', {
+		client_id: CLIENT_ID,
+		supports_org_scope: true
+	});
 	const parsed = v.safeParse(DeviceCode, json);
-	if (status !== 200 || !parsed.success) throw new SignInError(status >= 500 ? 'unreachable' : 'unexpected');
+	if (status !== 200 || !parsed.success)
+		throw new SignInError(status >= 500 ? 'unreachable' : 'unexpected');
 	const code = parsed.output;
 	return {
 		deviceCode: code.device_code,
@@ -85,25 +97,35 @@ export async function startDeviceSignIn(now = Date.now()) {
 	};
 }
 
-export type PollResult = { kind: 'pending' } | { kind: 'slow_down' } | { kind: 'done'; tokens: TokenSet };
+export type PollResult =
+	{ kind: 'pending' } | { kind: 'slow_down' } | { kind: 'done'; tokens: TokenSet };
 
 export async function pollDeviceSignIn(deviceCode: string, now = Date.now()): Promise<PollResult> {
 	const { status, json } = await post('auth/device/token', {
-		client_id: CLIENT_ID, grant_type: DEVICE_GRANT, device_code: deviceCode
+		client_id: CLIENT_ID,
+		grant_type: DEVICE_GRANT,
+		device_code: deviceCode
 	});
 	if (status === 200) return { kind: 'done', tokens: toTokens(json, now) };
 	switch ((json as { error?: unknown } | null)?.error) {
-		case 'authorization_pending': return { kind: 'pending' };
-		case 'slow_down': return { kind: 'slow_down' };
-		case 'access_denied': throw new SignInError('denied');
-		case 'expired_token': throw new SignInError('expired');
-		default: throw new SignInError(status >= 500 ? 'unreachable' : 'unexpected');
+		case 'authorization_pending':
+			return { kind: 'pending' };
+		case 'slow_down':
+			return { kind: 'slow_down' };
+		case 'access_denied':
+			throw new SignInError('denied');
+		case 'expired_token':
+			throw new SignInError('expired');
+		default:
+			throw new SignInError(status >= 500 ? 'unreachable' : 'unexpected');
 	}
 }
 
 export async function refreshOpenCode(refresh: string, now = Date.now()): Promise<TokenSet> {
 	const { status, json } = await post('auth/device/token', {
-		client_id: CLIENT_ID, grant_type: 'refresh_token', refresh_token: refresh
+		client_id: CLIENT_ID,
+		grant_type: 'refresh_token',
+		refresh_token: refresh
 	});
 	if (status === 200) return toTokens(json, now);
 	throw new SignInError(status >= 500 ? 'unreachable' : 'signed_out');
@@ -111,4 +133,8 @@ export async function refreshOpenCode(refresh: string, now = Date.now()): Promis
 
 /** Best effort: the cookie is gone either way. */
 export const revokeOpenCode = (refresh: string): Promise<unknown> =>
-	post('auth/oauth/revoke', { client_id: CLIENT_ID, token: refresh, token_type_hint: 'refresh_token' }).catch(() => null);
+	post('auth/oauth/revoke', {
+		client_id: CLIENT_ID,
+		token: refresh,
+		token_type_hint: 'refresh_token'
+	}).catch(() => null);

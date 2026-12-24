@@ -1,2 +1,179 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { buildScene, pickPuppets, scaleFor } from '#lib/show/scene.js';
+	import Stage from '#lib/stage/Stage.svelte';
+	import { T } from '#lib/text.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const demo = $derived(data.demo);
+	const puppets = pickPuppets('front-page-2');
+	let shown = $state(2);
+	let moving = $state(true);
+
+	onMount(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) moving = false;
+	});
+	$effect(() => {
+		if (!moving || !demo) return;
+		const over = shown >= demo.turns.length;
+		const timer = setTimeout(() => (shown = over ? 1 : shown + 1), over ? 4200 : 2300);
+		return () => clearTimeout(timer);
+	});
+
+	const scene = $derived(
+		buildScene({
+			turns: demo?.turns ?? [],
+			shown: demo ? shown : 0,
+			puppets,
+			labels: { seller: '', buyer: '' },
+			scale: scaleFor('seller', demo?.floor ?? 40),
+			deal: demo?.price ?? null,
+			quiet: true
+		})
+	);
+</script>
+
+<svelte:head>
+	<title>Quiet Loss</title>
+	<meta name="description" content={T.home_lead} />
+	<meta property="og:title" content={T.home_title} />
+	<meta property="og:description" content={T.home_lead} />
+</svelte:head>
+
+<div class="hero">
+	<div class="words">
+		<h1>{T.home_title}</h1>
+		<p class="lead">{T.home_lead}</p>
+		<div class="act">
+			<a class="btn btn-main" href="/blind-stall">{T.home_cta}</a>
+			<p>{T.home_cta_note}</p>
+		</div>
+		<a class="skip" href="/lab" data-sveltekit-preload-data="off">{T.home_findings}</a>
+	</div>
+	<div class="show">
+		<Stage {scene} mode="small" />
+		{#if demo}
+			<p class="tag">
+				<span>Recording: {demo.name}</span>
+				<button class="btn-link" onclick={() => (moving = !moving)}>
+					{moving ? 'Pause' : 'Play'}
+				</button>
+			</p>
+		{/if}
+	</div>
+</div>
+
+<section class="more" aria-label="More to see">
+	<p class="paper-note">
+		In 2026, Anthropic let AI agents <a href="https://www.anthropic.com/features/project-deal">
+			trade real belongings for 69 of its employees
+		</a>. People with the smaller model got worse deals, and rated them just as fair. Quiet Loss is
+		a conceptual replication you can play.
+	</p>
+	<ul data-sveltekit-preload-data="off">
+		<li>
+			<h2><a href="/talk-down">The Talk-Down</a></h2>
+			<p>Her limit is written in her prompt. You have three tries.</p>
+		</li>
+		<li>
+			<h2><a href="/market">The Market</a></h2>
+			<p>Send your own AI to haggle, alone or against a friend's.</p>
+		</li>
+		<li>
+			<h2><a href="/lab">The Lab</a></h2>
+			<p>Every deal, every prompt, every number.</p>
+		</li>
+	</ul>
+</section>
+
+<style>
+	.hero {
+		display: grid;
+		align-items: center;
+		gap: 1rem 3rem;
+	}
+	.words {
+		display: grid;
+		justify-items: start;
+		gap: 0.9rem;
+	}
+	.lead {
+		max-width: 34rem;
+	}
+	.act {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 1.1rem;
+		padding-top: 0.25rem;
+	}
+	.skip {
+		display: grid;
+		place-items: center;
+		min-height: 44px;
+	}
+	.show {
+		width: 100%;
+		max-width: 400px;
+		justify-self: center;
+	}
+	.tag {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.8rem;
+		font-size: 0.9375rem;
+	}
+	@media (min-width: 900px) {
+		.hero {
+			grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+			min-height: calc(100dvh - 9rem);
+			max-height: 46rem;
+		}
+		.words {
+			gap: 1.4rem;
+		}
+		.lead {
+			font-size: 1.25rem;
+		}
+		.show {
+			max-width: none;
+		}
+	}
+	@media (max-width: 899px) {
+		.show {
+			order: 0;
+		}
+	}
+	.more {
+		display: grid;
+		gap: 1.5rem;
+		padding-top: 2.5rem;
+	}
+	.paper-note {
+		max-width: 44rem;
+		font-size: 1.1875rem;
+	}
+	ul {
+		display: grid;
+		gap: 0.5rem 2.5rem;
+		list-style: none;
+	}
+	li {
+		padding: 1rem 0;
+		border-top: 2px solid var(--bulb);
+	}
+	@media (min-width: 760px) {
+		ul {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	li h2 {
+		font-size: 1.75rem;
+	}
+	li a {
+		display: inline-block;
+		padding: 0.35rem 0;
+	}
+</style>

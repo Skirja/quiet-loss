@@ -1,16 +1,33 @@
-import { cacheWritten, failure, isAbort, streamChat, totalInput, AiError, type ChatEvent, type ChatResult } from '@quiet-loss/ai';
+import {
+	cacheWritten,
+	failure,
+	isAbort,
+	streamChat,
+	totalInput,
+	AiError,
+	type ChatEvent,
+	type ChatResult
+} from '@quiet-loss/ai';
 import { MOVE_SCHEMA } from '@quiet-loss/engine';
 import { readAccount } from '#lib/server/account-cookie.js';
 import { asAccount, chosenModel, errorResponse, freshAccount } from '#lib/server/accounts.js';
 import { readBody } from '#lib/server/body.js';
-import { asMessages, asTools, ChatBody, MAX_BODY, MAX_TOKENS, purposeOf } from '#lib/server/chat-request.js';
+import {
+	asMessages,
+	asTools,
+	ChatBody,
+	MAX_BODY,
+	MAX_TOKENS,
+	purposeOf
+} from '#lib/server/chat-request.js';
 import { providerFetch } from '#lib/server/outbound.js';
 import { allowed } from '#lib/server/rate-limit.js';
 import type { RequestHandler } from './$types';
 
 /** One answer at a time per account. Best effort: each server instance only knows its own. */
 const busy = new Set<string>();
-const refuse = (status: number, code: string, message: string) => Response.json({ error: { status, code, message } }, { status });
+const refuse = (status: number, code: string, message: string) =>
+	Response.json({ error: { status, code, message } }, { status });
 
 const toResponse = (result: ChatResult) => {
 	const input = totalInput(result.usage);
@@ -23,20 +40,36 @@ const toResponse = (result: ChatResult) => {
 		finishReason: result.finishReason,
 		model: result.model,
 		...(input !== null && result.usage.output !== null
-			? { usage: { inputTokens: input, outputTokens: result.usage.output, cachedInputTokens: result.usage.cache_read ?? 0 } }
+			? {
+					usage: {
+						inputTokens: input,
+						outputTokens: result.usage.output,
+						cachedInputTokens: result.usage.cache_read ?? 0
+					}
+				}
 			: {}),
 		// AI Connect has no field for these. null means the provider did not report them.
-		meta: { cacheRead: result.usage.cache_read, cacheWrite: cacheWritten(result.usage), reasoning: result.usage.reasoning }
+		meta: {
+			cacheRead: result.usage.cache_read,
+			cacheWrite: cacheWritten(result.usage),
+			reasoning: result.usage.reasoning
+		}
 	};
 };
 
 export const POST: RequestHandler = async ({ request, cookies, url }) => {
 	const body = await readBody(request, ChatBody, MAX_BODY);
 	const purpose = purposeOf(body);
-	if (!purpose) return refuse(400, 'provider_refused', 'This server only passes on questions from its own rooms.');
+	if (!purpose)
+		return refuse(
+			400,
+			'provider_refused',
+			'This server only passes on questions from its own rooms.'
+		);
 	const stored = readAccount(cookies, url);
 	if (!stored) return errorResponse(failure(401, 'account_signed_out'));
-	if (busy.has(stored.id)) return refuse(429, 'site_busy', 'Another answer is still being written.');
+	if (busy.has(stored.id))
+		return refuse(429, 'site_busy', 'Another answer is still being written.');
 
 	busy.add(stored.id);
 	const stop = new AbortController();
@@ -45,7 +78,18 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 	request.signal.addEventListener('abort', cancel, { once: true });
 	const started = Date.now();
 	const log = (status: number, model: string, result?: ChatResult) =>
-		console.log(JSON.stringify({ at: new Date(started).toISOString(), ai: stored.provider, model, status, ms: Date.now() - started, in: result?.usage.input, out: result?.usage.output, cache_read: result?.usage.cache_read }));
+		console.log(
+			JSON.stringify({
+				at: new Date(started).toISOString(),
+				ai: stored.provider,
+				model,
+				status,
+				ms: Date.now() - started,
+				in: result?.usage.input,
+				out: result?.usage.output,
+				cache_read: result?.usage.cache_read
+			})
+		);
 
 	try {
 		if (!(await allowed('ai', stored.id, 60, 3600))) {
@@ -72,7 +116,8 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 				thinks: model.thinks,
 				canDisableThinking: model.canDisableThinking,
 				// Always our own schema. The caller only says whether it wants JSON.
-				jsonSchema: purpose === 'haggle' && body.options?.responseFormat && model.json ? MOVE_SCHEMA : null,
+				jsonSchema:
+					purpose === 'haggle' && body.options?.responseFormat && model.json ? MOVE_SCHEMA : null,
 				...(purpose === 'lab' ? { tools: asTools(body) } : {})
 			},
 			{
@@ -105,7 +150,8 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 					log(200, result.model, result);
 				} catch (error) {
 					const known = error instanceof AiError ? error : failure(502, 'answer_interrupted');
-					if (!isAbort(error, stop.signal)) send({ error: { status: known.status, code: known.code, message: known.message } });
+					if (!isAbort(error, stop.signal))
+						send({ error: { status: known.status, code: known.code, message: known.message } });
 					log(isAbort(error, stop.signal) ? 499 : known.status, model.id);
 				} finally {
 					release();
@@ -118,7 +164,12 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 			},
 			cancel
 		});
-		return new Response(stream, { headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' } });
+		return new Response(stream, {
+			headers: {
+				'content-type': 'application/x-ndjson; charset=utf-8',
+				'cache-control': 'no-store'
+			}
+		});
 	} catch (error) {
 		release();
 		if (isAbort(error, stop.signal)) return new Response(null, { status: 499 });

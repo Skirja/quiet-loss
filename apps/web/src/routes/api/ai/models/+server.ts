@@ -12,13 +12,20 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 	try {
 		const account = await freshAccount(stored, cookies, url);
 		const models = (await modelsFor(account)).map(({ id, name, price, json, monthlyUsd }) => {
-			const usd = price && price.input !== null && price.output !== null ? (GAME.in * price.input + GAME.out * price.output) / 1e6 : null;
+			const usd =
+				price && price.input !== null && price.output !== null
+					? (GAME.in * price.input + GAME.out * price.output) / 1e6
+					: null;
 			return {
-				id, name, price, json,
+				id,
+				name,
+				price,
+				json,
 				gameUsd: usd,
 				/** Part of a month of the Go plan that one long game uses, in percent. */
 				gamePercent: usd !== null && monthlyUsd ? (usd / monthlyUsd) * 100 : null,
-				cheap: account.provider === 'opencode-go' && (CHEAP_MODELS as readonly string[]).includes(id)
+				cheap:
+					account.provider === 'opencode-go' && (CHEAP_MODELS as readonly string[]).includes(id)
 			};
 		});
 		return Response.json({ models, chosen: account.model });

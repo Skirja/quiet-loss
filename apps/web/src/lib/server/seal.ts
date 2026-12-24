@@ -20,7 +20,9 @@ export class Sealer {
 		const nonce = randomBytes(12);
 		const cipher = createCipheriv('aes-256-gcm', this.#key, nonce).setAAD(this.#purpose);
 		const body = Buffer.concat([cipher.update(JSON.stringify(value), 'utf8'), cipher.final()]);
-		return Buffer.concat([Buffer.from([VERSION]), nonce, cipher.getAuthTag(), body]).toString('base64url');
+		return Buffer.concat([Buffer.from([VERSION]), nonce, cipher.getAuthTag(), body]).toString(
+			'base64url'
+		);
 	}
 
 	/** null for anything that was not sealed by us, whatever is wrong with it. */
@@ -28,7 +30,9 @@ export class Sealer {
 		try {
 			const bytes = Buffer.from(text, 'base64url');
 			if (bytes[0] !== VERSION || bytes.length < 30) return null;
-			const decipher = createDecipheriv('aes-256-gcm', this.#key, bytes.subarray(1, 13), { authTagLength: 16 })
+			const decipher = createDecipheriv('aes-256-gcm', this.#key, bytes.subarray(1, 13), {
+				authTagLength: 16
+			})
 				.setAAD(this.#purpose)
 				.setAuthTag(bytes.subarray(13, 29));
 			const body = Buffer.concat([decipher.update(bytes.subarray(29)), decipher.final()]);

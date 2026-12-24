@@ -1,10 +1,16 @@
 import { redirect } from '@sveltejs/kit';
-import { accountsEnabled, readInstall, writeInstall, writePending } from '#lib/server/account-cookie.js';
+import {
+	accountsEnabled,
+	readInstall,
+	writeInstall,
+	writePending
+} from '#lib/server/account-cookie.js';
 import { beginChatGpt, chatGptMode } from '#lib/server/sso/chatgpt.js';
 import type { RequestHandler } from './$types';
 
 /** Only pages of this site that use an AI account. */
-const backTo = (path: string | null) => (path && /^\/(talk-down|market|market\/room|lab)$/.test(path) ? path : '/talk-down');
+const backTo = (path: string | null) =>
+	path && /^\/(talk-down|market|market\/room|lab)$/.test(path) ? path : '/talk-down';
 
 export const GET: RequestHandler = ({ cookies, url }) => {
 	const back = backTo(url.searchParams.get('back'));

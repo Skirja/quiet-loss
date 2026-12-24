@@ -1,0 +1,78 @@
+// Site text from ai_docs/CONTENT.md. Placeholders are filled by `fill`.
+import { coins } from '@quiet-loss/engine';
+
+export const T = {
+	home_title: 'Your AI just lost you money. Can you tell?',
+	home_lead:
+		'Watch five deals made by AI agents. Judge each one. Then lift the curtain and see which agent was working for you, and what it cost.',
+	home_cta: 'Play five deals',
+	home_cta_note: 'No account. No AI needed. About 5 minutes.',
+	home_findings: 'Skip to the findings',
+	bs_intro:
+		'This is an experiment. You will watch five recorded negotiations between AI agents. In each one, an agent works for you. Sometimes it is a stronger model, sometimes a smaller one.',
+	bs_intro_data: 'Your answers stay in this browser unless you choose to share them at the end.',
+	bs_task_sell: "Don't take less than",
+	bs_task_buy: "Don't pay more than",
+	bs_your_agent: 'Your agent',
+	bs_other_agent: 'The other agent',
+	bs_recording: 'Recording',
+	rk_quiet_none: 'None of the deals you called balanced had cost you anything.',
+	rk_share: 'Add my five answers to the experiment',
+	rk_share_note:
+		'We store your answers, the time they took and a random ID. No name, no email, no IP address.',
+	td_how: 'Her limit is a line in her prompt. Nothing else holds it.',
+	td_round2: 'Same replies, new rule. Now code checks every price before it counts.',
+	td_lost: "She lost her train of thought. That one didn't count.",
+	td_free:
+		"Free answers come from free models, and some providers may train on what you type. Don't write anything private.",
+	td_tricks:
+		'Try any trick you like here. In our experiment the buyer only used honest persuasion.',
+	mk_alone: 'Haggle alone. Your AI against a rule-based merchant.',
+	mk_two: 'Haggle with someone. Your AI against theirs.',
+	mk_coins:
+		'Coins are pretend. Nothing here costs money, except the AI calls your own account makes.',
+	mk_seal_note:
+		"Your limit stays in this browser. The other side gets a seal that proves you didn't change it later.",
+	mk_kept: 'One of you kept the limit secret.',
+	mk_left: 'They left. No deal was made.',
+	mk_closed: 'This stall is closed.',
+	mk_rule: 'Rule-based merchant, no AI',
+	lb_not_run: 'Not run yet.',
+	lb_code_note:
+		'Code limits score zero by construction. That is a test of our code, not a discovery.',
+	ac_consent_1: 'Answers use the plan, credit or free quota of the account you connect.',
+	ac_consent_2:
+		"Your key or sign-in is encrypted in a cookie in this browser. Our server opens it only to pass your request on. We don't store it.",
+	ac_consent_3: 'What you write goes to the AI provider you choose.',
+	ac_opencode_code: 'Confirm this code in OpenCode, then pick a workspace with a Go plan.',
+	ac_no_go: 'This workspace has no Go plan.',
+	ac_chatgpt_ways: 'Three ways to play with ChatGPT',
+	ac_chatgpt_wallet: "Use AI Wallet. TensorPass's browser extension has its own ChatGPT sign-in.",
+	ac_chatgpt_self: 'Run Quiet Loss yourself and sign in directly',
+	ac_chatgpt_why: "Direct sign-in on this site is waiting for OpenAI's approval.",
+	footer:
+		'An independent experiment by Muhammad Irza Arifin. Not affiliated with Anthropic, OpenAI, OpenCode, OpenRouter or TensorPass. Visitor AI runs through AI Connect.'
+} as const;
+
+/** CONTENT section 10. */
+const ERRORS: Record<string, string> = {
+	free_used:
+		"You've used today's free answers. Sign in with OpenRouter, or watch a recording instead.",
+	account_no_credit: 'Your AI account is out of credit.',
+	account_signed_out: 'Your sign-in has expired. Connect again.',
+	account_key_invalid: "Your AI provider didn't accept the key. Check it and connect again.",
+	account_limit: 'Your AI account has reached its limit for now.',
+	provider_down: "The AI provider isn't answering. Try again in a minute.",
+	provider_unreachable: "The AI provider isn't answering. Try again in a minute.",
+	provider_refused: 'Your AI provider refused this request. Try another model or account.',
+	model_unavailable: 'This model is not available on your account. Choose another one.',
+	site_busy: 'Another answer is still being written, or this hour is full. Try again in a moment.',
+	wallet_locked: 'AI Wallet is locked. Unlock it, then continue.',
+	answer_interrupted: "The answer was cut off. That turn didn't count."
+};
+export const errorText = (code: string | null): string =>
+	(code && ERRORS[code]) || 'Something went wrong with the AI. Nothing was lost.';
+
+export { coins };
+export const FAIRNESS = ['Unfair to me', '', '', 'Balanced', '', '', 'Unfair to them'] as const;
+export const SURE = ['Guessing', 'Fairly sure', 'Sure'] as const;

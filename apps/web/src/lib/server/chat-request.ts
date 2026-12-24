@@ -15,7 +15,9 @@ const Entry = v.variant('role', [
 	v.object({
 		role: v.literal('assistant'),
 		content: text(8000),
-		toolCalls: v.optional(v.pipe(v.array(v.object({ id: text(200), name, arguments: args })), v.maxLength(8)))
+		toolCalls: v.optional(
+			v.pipe(v.array(v.object({ id: text(200), name, arguments: args })), v.maxLength(8))
+		)
 	}),
 	v.object({ role: v.literal('tool'), toolCallId: text(200), name, content: text(24_000) })
 ]);
@@ -23,7 +25,10 @@ const Entry = v.variant('role', [
 export const ChatBody = v.object({
 	messages: v.pipe(v.array(Entry), v.minLength(2), v.maxLength(60)),
 	tools: v.optional(
-		v.pipe(v.array(v.object({ name, description: text(1000), inputSchema: args })), v.maxLength(LAB_TOOLS.length))
+		v.pipe(
+			v.array(v.object({ name, description: text(1000), inputSchema: args })),
+			v.maxLength(LAB_TOOLS.length)
+		)
 	),
 	options: v.optional(
 		v.object({
