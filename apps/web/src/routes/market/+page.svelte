@@ -27,6 +27,7 @@
 	import Setup from '#lib/market/Setup.svelte';
 	import { buildScene, pickPuppets, scaleFor, turnText } from '#lib/show/scene.js';
 	import { deal as dealSound, tap } from '#lib/stage/sound.js';
+	import Puppet from '#lib/stage/Puppet.svelte';
 	import Stage from '#lib/stage/Stage.svelte';
 	import { coins, errorText, T } from '#lib/text.js';
 
@@ -222,11 +223,15 @@
 	<h1 bind:this={heading} tabindex="-1">Send your AI to haggle</h1>
 	<div class="doors">
 		<div class="paper">
+			<div class="portrait corvin" aria-hidden="true"><Puppet who="corvin" /></div>
 			<h2>Haggle alone</h2>
 			<p>Your AI against a rule-based merchant.</p>
 			<button class="btn btn-main" onclick={() => go('item')}>Haggle alone</button>
 		</div>
 		<div class="paper">
+			<div class="portrait duo" aria-hidden="true">
+				<Puppet who="tamsin" /><Puppet who="wick" side="buyer" />
+			</div>
 			<h2>Haggle with someone</h2>
 			<p>Your AI against theirs. You both watch, and nothing is sold until you both shake on it.</p>
 			<a class="btn btn-main" href="/market/room">Haggle with someone</a>
@@ -350,9 +355,22 @@
 	}
 	.doors > div {
 		display: grid;
-		grid-template-rows: auto 1fr auto;
+		grid-template-rows: auto auto 1fr auto;
 		justify-items: start;
 		gap: 0.75rem;
+	}
+	.doors .portrait {
+		height: 200px;
+		justify-self: stretch;
+		padding-top: 14px;
+		margin-bottom: 0.25rem;
+	}
+	.portrait > :global(.puppet) {
+		width: min(210px, 40vw);
+	}
+	.duo {
+		grid-template-columns: auto auto;
+		justify-content: center;
 	}
 	.coins {
 		padding-top: 1.25rem;

@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { torn } from './torn.js';
-
 	interface Props {
 		side: 'seller' | 'buyer';
 		text: string;
@@ -9,7 +7,6 @@
 	}
 	let { side, text, small = false }: Props = $props();
 
-	const paper = $derived(torn(side === 'seller' ? 3 : 8));
 	/** Short lines are spoken louder. */
 	const size = $derived.by(() => {
 		const width = [...text].reduce(
@@ -30,10 +27,7 @@
 
 {#key text}
 	<div class={['balloon', side, size, small ? 'small' : 'full']}>
-		<svg class="tail" viewBox="0 0 34 26" aria-hidden="true" focusable="false">
-			<path d="M33 1C24 9 12 13 1 24C15 24 27 21 34 20Z" />
-		</svg>
-		<div class="sheet" style="clip-path:{paper}">
+		<div class="sheet">
 			<p>{text}</p>
 			<div class="scribble">
 				{#each WAVES.slice(0, scribbles) as d, i (i)}
@@ -49,6 +43,11 @@
 				{/each}
 			</div>
 		</div>
+		<!-- Over the edge of the bubble, so the outline runs on into the tail. -->
+		<svg class="tail" viewBox="0 0 38 28" aria-hidden="true" focusable="false">
+			<path class="fill" d="M37 3C25 9 14 15 2 25C16 25 28 22 37 20Z" />
+			<path class="edge" d="M33 4.5C23 10 13 16 2 25C15 25 25 23 33 21" />
+		</svg>
 	</div>
 {/key}
 
@@ -59,10 +58,6 @@
 		max-width: 100%;
 		max-height: 100%;
 		display: flex;
-		/* A pen line around the torn edge, and a small shadow on the cloth behind it. */
-		filter: drop-shadow(1.2px 0 0 var(--ink)) drop-shadow(-1.2px 0 0 var(--ink))
-			drop-shadow(0 1.2px 0 var(--ink)) drop-shadow(0 -1.2px 0 var(--ink))
-			drop-shadow(2px 5px 0 rgb(16 26 51 / 0.35));
 		animation: appear 160ms ease-out;
 	}
 	.seller {
@@ -72,9 +67,13 @@
 		transform-origin: 100% 0;
 	}
 	.sheet {
-		padding: 0.75em 1em 0.8em;
-		background: var(--bulb);
+		padding: 0.6em 1em 0.65em;
+		overflow: hidden;
+		background: var(--cel);
 		color: var(--ink);
+		border: 3px solid var(--ink);
+		border-radius: 1.5em 1.8em 1.4em 1.9em / 1.6em 1.4em 1.8em 1.5em;
+		box-shadow: 2px 4px 0 rgb(31 22 20 / 0.35);
 	}
 	p {
 		margin: 0;
@@ -100,15 +99,26 @@
 		position: absolute;
 		width: 2.1em;
 		height: auto;
-		fill: var(--bulb);
+		overflow: visible;
+		fill: none;
+	}
+	.tail .fill {
+		fill: var(--cel);
+	}
+	.tail .edge {
+		stroke: var(--ink);
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		vector-effect: non-scaling-stroke;
 	}
 	.seller .tail {
-		left: -1.4em;
-		bottom: 0.5em;
+		left: calc(4.5px - 2.1em);
+		bottom: 0.9em;
 	}
 	.buyer .tail {
-		right: -1.4em;
-		top: 0.1em;
+		right: calc(4.5px - 2.1em);
+		top: 0.7em;
 		transform: scale(-1, -1);
 	}
 	.scribble {
@@ -118,17 +128,17 @@
 	/* Phones: the papers are pinned to the curtain, below the price line, pointing up. */
 	@container stage (max-width: 719.98px) {
 		.full .tail {
-			top: -0.75em;
+			top: calc(5px - 1.475em);
 			bottom: auto;
 			width: 1.7em;
 		}
 		.full.seller .tail {
 			left: 1.6em;
-			transform: rotate(68deg);
+			transform: rotate(90deg);
 		}
 		.full.buyer .tail {
 			right: 1.6em;
-			transform: scaleX(-1) rotate(68deg);
+			transform: scaleX(-1) rotate(90deg);
 		}
 	}
 

@@ -269,7 +269,7 @@
 	<ul class="stalls">
 		{#each stalls as stall (stall.item.id)}
 			<li class="paper">
-				<div class="who" aria-hidden="true">
+				<div class={['who portrait', stall.merchant.id]} aria-hidden="true">
 					<Puppet who={stall.merchant.id} state="idle" side="seller" />
 				</div>
 				<h2>{stall.merchant.name}</h2>
@@ -481,14 +481,7 @@
 	}
 	.who {
 		height: 170px;
-		margin: calc(-1 * clamp(1.1rem, 0.8rem + 1.4vw, 1.9rem));
-		margin-bottom: 0;
 		padding-top: 12px;
-		background: var(--deep);
-		border-radius: 6px 6px 0 0;
-		overflow: hidden;
-		display: grid;
-		justify-items: center;
 	}
 	.who :global(svg) {
 		height: 210px;

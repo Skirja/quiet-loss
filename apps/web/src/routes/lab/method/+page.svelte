@@ -181,7 +181,7 @@
 	}
 	pre {
 		padding: 1rem;
-		background: #fffaea;
+		background: #fff7e4;
 		border: 1px solid var(--ink);
 		border-radius: 6px;
 		font: 0.875rem/1.55 var(--mono);

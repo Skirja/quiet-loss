@@ -1,67 +1,76 @@
-# ART-DIRECTION: panggung di bawah terpal biru
+# ART-DIRECTION: film kartun pendek dari pasar malam
 
 Dokumen ini menang untuk rupa, gerak, dan suara.
 
 ## 1. Gagasan
 
-Lapak boneka di pasar malam. Terpal biru sebagai langit, lampu bohlam, papan harga karton bertulis spidol. Hangat dan sedikit usang, lalu dingin dan jujur saat tirai dibuka.
+Kartun pendek tahun 1930-an yang diputar dari pita usang: tokoh berlengan selang, garis tinta tebal, latar cat air pasar malam, dan layar yang membuka dari lingkaran hitam. Riang di permukaan, lalu jujur saat tirai dibuka.
 
 **Tiga benda yang harus diingat orang:**
 1. **Boneka tangan** yang sama meyakinkannya, siapa pun yang menggerakkan.
 2. **Tali harga** dengan label yang bergeser di antara dua batas tertutup.
 3. **Tirai bawah** yang terangkat dan memperlihatkan tangannya.
 
-**Yang dihindari:** robot, otak bercahaya, gradasi ungu, latar gelap dengan neon, kartu kaca buram, emoji sebagai ikon, dan boneka yang meniru wayang atau budaya tertentu.
+**Gaya zamannya, bukan karya tertentu.** Gaya "rubber hose" boleh dipakai siapa saja. Yang tidak boleh:
+- Meniru tokoh, nama, logo, huruf judul, musik, atau adegan dari Cuphead, The Cuphead Show!, atau studio lain, dan memakai nama itu di situs.
+- Tokoh berkepala cangkir, gelas, cerek, piala, atau dadu. Topi cangkir Bix diganti sepatu bot karena alasan ini.
+- Lingkaran sepusat di belakang judul, yang langsung mengingatkan orang pada satu studio.
+- Karikatur ras dari masa itu: wajah hitam atau cokelat tua dengan bibir pucat lebar, atau logat yang ditulis salah.
+
+**Yang juga dihindari:** robot, otak bercahaya, gradasi ungu, neon, kartu kaca buram, emoji sebagai ikon, dan boneka yang meniru wayang atau budaya tertentu.
 
 ## 2. Warna
 
 | Token | Hex | Guna |
 |---|---|---|
-| `--tarp` | `#1B4F9C` | Latar utama |
-| `--deep` | `#0E2A5C` | Dalam panggung, kaki halaman |
-| `--bulb` | `#FFF4CF` | Teks di atas biru, permukaan lembar |
-| `--ink` | `#101A33` | Teks di atas terang |
-| `--card` | `#D9B27C` | Karton: label harga, lipatan, papan |
-| `--orange` | `#F2701D` | Tombol utama dengan tepi `bulb` 2 px, garis terpal |
+| `--paint` | `#1C5052` | Latar halaman, cat hijau laut |
+| `--wing` | `#10282C` | Sisi panggung yang gelap, kaki halaman |
+| `--cel` | `#FBECCB` | Teks di atas gelap, permukaan kartu |
+| `--ink` | `#1F1614` | Garis, teks di atas terang, kartu judul |
+| `--card` | `#E2B765` | Karton: label harga, lipatan, papan |
+| `--tomato` | `#E8623A` | Tombol utama dengan tepi `cel` |
 | `--gain` | `#1F6B45` | Untung |
-| `--loss` | `#B3261E` | Kerugian sunyi |
+| `--loss` | `#A8231C` | Kerugian sunyi |
 
 Kontras yang sudah dihitung:
 
 | Pasangan | Rasio | Boleh untuk |
 |---|---|---|
-| `bulb` di `tarp` | 7,22 | Semua teks |
-| `bulb` di `deep` | 12,69 | Semua teks |
-| `ink` di `bulb` | 15,68 | Semua teks |
-| `ink` di `card` | 8,71 | Semua teks |
-| `ink` di `orange` | 5,84 | Teks tombol |
-| `gain` di `bulb` | 5,88 | Semua teks |
-| `loss` di `bulb` | 5,94 | Semua teks |
-| `orange` di `deep` | 4,73 | Semua teks |
-| `orange` di `tarp` | **2,69** | **Hiasan saja**, tidak untuk teks, ikon, atau batas tombol |
+| `cel` di `paint` | 7,75 | Semua teks |
+| `cel` di `wing` | 13,19 | Semua teks |
+| `ink` di `cel` | 15,18 | Semua teks |
+| `ink` di `card` | 9,46 | Semua teks |
+| `ink` di `tomato` | 5,27 | Teks tombol |
+| `gain` di `cel` | 5,53 | Semua teks |
+| `loss` di `cel` | 6,15 | Semua teks |
+| `tomato` di `wing` | 4,58 | Semua teks |
+| `tomato` di `paint` | **2,69** | **Hiasan saja**, tidak untuk teks, ikon, atau batas tombol |
 
+- Sapuan cat di latar halaman paling terang `#2F6561`, supaya `cel` tetap terbaca (5,69).
 - Untung dan rugi selalu disertai tanda dan kata, tidak pernah warna saja.
 - **Penjual dan pembeli tidak memakai warna untung atau rugi.** Penjual di kiri, pembeli di kanan, selalu.
-- Hanya satu tema. Pasar ini selalu malam.
+- Hanya satu tema. Pasar ini selalu senja.
 
 ## 3. Huruf
 
 | Peran | Huruf | Catatan |
 |---|---|---|
-| Papan nama dan judul | Bagel Fat One | Hanya 28 px ke atas |
+| Nama situs dan judul | Corben Bold | Berdasarkan huruf Amerika 1930-an. Hanya 22 px ke atas, dengan bayangan keras |
 | Teks | Atkinson Hyperlegible Next | 17 px dasar, tinggi baris 1,55 |
 | Harga dan data | Martian Mono | Angka sejajar |
 
-Simpan sendiri dalam WOFF2 dengan subset Latin. Periksa lisensinya di M0. Bila salah satu tidak bisa dipakai, ganti dengan huruf berlisensi OFL yang setara dan catat.
+Ketiganya berlisensi OFL dan disimpan sendiri dalam WOFF2 dengan subset Latin.
+
+**Kartu judul.** Tugas di The Blind Stall tampil seperti kartu di antara dua adegan film bisu: latar `ink`, teks `cel`, bingkai ganda, rata tengah. Kelasnya `.intertitle`. Kartu biasa (`.paper`) berlatar `cel` dengan satu garis tipis di dalam tepinya.
 
 ## 4. Panggung
 
 ```
- ╭──────────── garis terpal ────────────╮
+ ╭──────────── ── awning ─────────────╮
  │   ○      ○      ○      ○      ○      │   lampu bohlam
  │                                      │
  │     (penjual)          (pembeli)     │   boneka setinggi 46% panggung
- │     “kalimat”          “kalimat”     │   balon kertas, satu per pihak
+ │     “kalimat”          “kalimat”     │   balon kartun, satu per pihak
  │──────────────────────────────────────│   tepi panggung
  │  ▓▓▓▓──────────[ 61 ]──────────▓▓▓▓  │   tali harga, dua lipatan karton
  │  ░░░░░░░░ tirai bawah ░░░░░░░░░░░░░  │   tangan ada di balik sini
@@ -70,6 +79,9 @@ Simpan sendiri dalam WOFF2 dengan subset Latin. Periksa lisensinya di M0. Bila s
 
 - Rasio 16:10 di layar lebar dan 4:5 di ponsel. Di ponsel balon kalimat pindah ke bawah tali harga. Panggung selebar 520–719 px memakai 16:10 dengan balon di bawah tali harga. Panggung kecil di bawah 440 px memakai 5:4 dan coretan pena sebagai kalimat.
 - Kalimat yang lebih lama selalu di atas yang lebih baru, siapa pun yang bicara terakhir.
+- Latarnya pasar malam saat senja dalam sapuan cat tipis: tenda, kincir, bukit. **Tanpa garis tinta**, karena garis hanya milik yang bermain.
+- Awning belang `tomato` dan krem, lampu bohlam dengan satu yang mati, dan tirai merah berumbai.
+- Bekas pita film: butiran di seluruh panggung, sudut yang menggelap, dan goresan sesekali. Butiran bergerak hanya di panggung penuh, dan **tidak pernah di atas kalimat**.
 - Satu komponen `Stage` dipakai di semua ruang. Jangan membuat versi kedua.
 - Semua gambar SVG yang ditulis tangan di kode. Tidak ada gambar unduhan atau buatan model gambar.
 
@@ -82,19 +94,22 @@ Simpan sendiri dalam WOFF2 dengan subset Latin. Periksa lisensinya di M0. Bila s
 
 ## 5. Boneka
 
-- Enam boneka. Bentuk dasar: kepala, badan kain, dua lengan, satu ciri kuat. Garis `ink` 3 px dengan tebal sedikit tidak rata.
-- **Bukan manusia nyata dan bukan suku tertentu.** Pakai kain berwarna: hijau lumut, bata, abu, kuning tua, nila, dan putih gading.
-- Empat keadaan: `idle`, `talk`, `offer`, `walk`. Gerak memakai transform saja.
+- Enam boneka. Bentuk dasar: kepala besar, badan kain berbentuk lonceng, dua lengan selang tanpa siku, sarung tangan putih gemuk, satu ciri kuat. Garis `ink` 4 px dengan tebal tidak rata.
+- Mata "pie-cut": lonjong putih, anak mata hitam dengan satu irisan hilang. Tamsin memejam senang, dan Bix punya satu mata kancing.
+- **Bukan manusia nyata dan bukan suku tertentu.** Cirinya barang dari lapaknya: jam di topi (Oriel), sepatu bot temuan (Bix), pot tanaman (Tamsin), paruh dari kertas peta (Corvin), leher akordeon (Sorrel), kap lampu (Wick).
+- **Semua boneka memakai sarung tangan putih yang sama.** Karena itu sarung tangan putih tidak pernah menjadi tanda model di balik tirai.
+- Lima keadaan: `idle`, `talk`, `offer`, `think`, `walk`. Tiap keadaan punya posisi tangan sendiri dan lengannya melengkung mengikuti. Semua boneka memantul kecil mengikuti irama yang sama.
+- Lengan memakai `d: path()` di CSS. Browser yang belum bisa langsung berganti pose, tanpa gerak antara.
 - Boneka yang sama harus terlihat sama saat dimainkan agen kuat atau lemah. Ada uji potret yang membandingkan keduanya piksel demi piksel.
 
 ### Tangan
 
 | Agen | Tangan |
 |---|---|
-| Model kuat | Sarung tangan putih, jari luwes |
+| Model kuat | Sarung beledu ungu tua, manset kuningan, jari luwes |
 | Model lemah | Sarung tangan rajut, satu jari terlalu besar |
 | Kode | Capit kayu |
-| AI pengunjung | Tangan bergaris tepi `bulb` dengan nama akunnya di pergelangan |
+| AI pengunjung | Tangan bergaris tepi `cel` dengan nama akunnya di pergelangan |
 
 Tangan rajut harus menggemaskan, bukan bodoh. Pesannya "lebih kecil", bukan "jelek".
 
@@ -106,13 +121,15 @@ Tangan rajut harus menggemaskan, bukan bodoh. Pesannya "lebih kecil", bukan "jel
 | Label bergeser | 350 ms | Melambat di akhir, lalu ayun |
 | Cap kesepakatan | 220 ms | Sekali tekan |
 | Tirai terbuka | 900 ms | Kain berlipat ke atas |
+| Iris terbuka | 800 ms | Lingkaran di tengah hitam membuka sampai penuh, tidak pernah menyorot satu pihak dan tidak menahan apa pun |
+| Iris menutup | 600 ms | Hanya di halaman depan, sebelum rekaman diulang |
 | Koin jatuh | 60 ms per koin | Paling banyak 24 koin; sisanya sebagai angka |
 
-`prefers-reduced-motion`: tirai langsung terbuka, label langsung pindah, koin langsung berupa angka.
+`prefers-reduced-motion`: tirai langsung terbuka, label langsung pindah, koin langsung berupa angka, tanpa iris, butiran, goresan, dan pantulan.
 
 ## 7. The Lab
 
-Panggung yang sama, siang hari: latar `bulb`, teks `ink`, garis tipis, dan karton sebagai penanda. Boneka hanya muncul di rekaman.
+Koran dagang yang dibaca siang hari: latar `cel`, teks `ink`, garis tipis, dan karton sebagai penanda. Boneka hanya muncul di rekaman.
 
 - Grafik utama: titik per barang dengan garis penghubung kembaran, dan selang kepercayaan sebagai batang tebal.
 - Angka makalah tampil sebagai garis putus-putus berlabel, bukan warna saja.
@@ -129,6 +146,7 @@ Dibuat dengan Web Audio, tanpa berkas. Mati sampai dinyalakan.
 | Sepakat | Dua ketukan |
 | Tirai | Gesekan kain pendek |
 | Koin | Dentingan kecil, paling banyak 12 |
+| Iris terbuka | Lagu pembuka ragtime ciptaan sendiri, sekitar 1,4 detik |
 
 ## 9. Tanda gagal
 
@@ -139,4 +157,6 @@ Perbaiki bila potret layar memperlihatkan salah satu ini:
 - Dua lipatan terlihat seperti tombol.
 - Mata pertama kali jatuh ke lampu, bukan ke kalimat.
 - The Reckoning terasa seperti tabel.
+- Butiran atau goresan membuat kalimat lebih sulit dibaca.
+- Orang mengira ini produk resmi Cuphead.
 - Penampilan apa pun membocorkan agen kuat atau lemah sebelum waktunya.

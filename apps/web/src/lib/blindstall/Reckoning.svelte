@@ -231,8 +231,8 @@
 			{/each}
 			<path
 				d="M18 58q92 20 184 0c-2 34-34 54-92 54S20 92 18 58z"
-				fill="var(--deep)"
-				stroke="var(--bulb)"
+				fill="var(--wing)"
+				stroke="var(--cel)"
 				stroke-width="4"
 				stroke-linejoin="round"
 			/>
@@ -344,9 +344,11 @@
 		display: grid;
 		gap: 0.6rem;
 		padding: 0.9rem 1.1rem;
-		background: var(--bulb);
+		background: var(--cel);
 		color: var(--ink);
-		border-radius: 6px;
+		border: 3px solid var(--ink);
+		border-radius: 9px 7px 10px 6px;
+		box-shadow: 4px 5px 0 rgb(31 22 20 / 0.55);
 		--focus: var(--ink);
 		animation: land 260ms ease-out 700ms backwards;
 	}
@@ -396,7 +398,7 @@
 		z-index: 2;
 		margin-inline: -1.25rem;
 		padding: 0.6rem 1.25rem;
-		background: var(--deep);
+		background: var(--wing);
 		font-size: 1rem;
 	}
 	.bowl svg {

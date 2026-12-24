@@ -134,12 +134,12 @@
 		--aic-font: var(--text);
 		--aic-mono: var(--mono);
 		--aic-ink: var(--ink);
-		--aic-muted: #46506b;
-		--aic-surface: #fffaea;
-		--aic-ground: var(--bulb);
+		--aic-muted: #5a4a42;
+		--aic-surface: #fff7e4;
+		--aic-ground: var(--cel);
 		--aic-border: var(--ink);
 		--aic-accent: var(--ink);
-		--aic-accent-ink: var(--bulb);
+		--aic-accent-ink: var(--cel);
 		--aic-focus: var(--ink);
 		--aic-radius: 6px;
 		--aic-inline-height: 32rem;

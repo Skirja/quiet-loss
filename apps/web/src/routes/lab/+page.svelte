@@ -348,7 +348,7 @@
 	}
 	.verdict.disagrees {
 		background: var(--ink);
-		color: var(--bulb);
+		color: var(--cel);
 	}
 	.verdict.unclear {
 		border-style: dashed;

@@ -160,7 +160,7 @@
 							focusable="false"
 						>
 							<path d="M5 7L59 4L61 33L4 36Z" />
-							<text x="32" y="28" text-anchor="middle">DEAL</text>
+							<text x="32" y="26" text-anchor="middle">DEAL</text>
 						</svg>
 					{/if}
 				</div>
@@ -190,7 +190,7 @@
 		top: var(--rope);
 		height: 36%;
 		border: 2px solid var(--ink);
-		background: repeating-linear-gradient(55deg, transparent 0 6px, rgb(16 26 51 / 0.42) 6px 7.5px)
+		background: repeating-linear-gradient(55deg, transparent 0 6px, rgb(31 22 20 / 0.42) 6px 7.5px)
 			var(--card);
 		transform-origin: 100% 50%;
 		animation: spread 350ms ease-out;
@@ -200,9 +200,9 @@
 		background: repeating-linear-gradient(
 				-55deg,
 				transparent 0 6px,
-				rgb(255 244 207 / 0.45) 6px 7.5px
+				rgb(251 236 203 / 0.45) 6px 7.5px
 			)
-			#8f6236;
+			#a3532f;
 		transform-origin: 0 50%;
 	}
 
@@ -212,7 +212,7 @@
 		width: calc(var(--mark) * 0.78);
 		height: var(--mark);
 		fill: none;
-		stroke: var(--bulb);
+		stroke: var(--cel);
 		stroke-width: 2.2;
 		stroke-linecap: round;
 		filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink));
@@ -235,7 +235,7 @@
 		content: '';
 		position: absolute;
 		inset: var(--rope) auto calc(5% + var(--note) * 1.2) -1px;
-		border-left: 2px dotted rgb(255 244 207 / 0.6);
+		border-left: 2px dotted rgb(251 236 203 / 0.6);
 	}
 	.limit svg:first-child {
 		position: absolute;
@@ -246,7 +246,7 @@
 		overflow: visible;
 	}
 	.peg {
-		fill: #e0c08c;
+		fill: #eec987;
 		stroke: var(--ink);
 		stroke-width: 1.5;
 	}
@@ -264,7 +264,7 @@
 		font-size: var(--note);
 		line-height: 1;
 		font-weight: 600;
-		color: var(--bulb);
+		color: var(--cel);
 	}
 	.low span {
 		right: -1.1em;
@@ -285,11 +285,11 @@
 	}
 	.end {
 		position: absolute;
-		top: calc(var(--rope) - 0.45em);
-		translate: 0 -100%;
+		top: calc(var(--rope) + var(--end-at, -0.45em));
+		translate: 0 var(--end-by, -100%);
 		font-size: var(--note);
 		line-height: 1;
-		color: var(--bulb);
+		color: var(--cel);
 		opacity: 0.85;
 	}
 	.end.seller {
@@ -330,11 +330,11 @@
 		stroke-linecap: round;
 	}
 	.fold .sheet {
-		fill: #c39a63;
+		fill: #cf9f5b;
 		stroke-width: 2.6;
 	}
 	.fold .under {
-		fill: rgb(16 26 51 / 0.14);
+		fill: rgb(31 22 20 / 0.14);
 		stroke: none;
 	}
 	.crease {
@@ -346,7 +346,7 @@
 		opacity: 0.35;
 	}
 	.fold .tape {
-		fill: rgb(239 228 198 / 0.75);
+		fill: rgb(247 234 208 / 0.75);
 		stroke-width: 1.2;
 	}
 
@@ -378,8 +378,8 @@
 		translate: -50% 0;
 		transform-origin: 50% 0;
 		animation: swing 500ms ease-out 350ms;
-		filter: drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink))
-			drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1.5px 0 var(--ink));
+		filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink))
+			drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink));
 	}
 	.stopped .swing {
 		animation: bump 500ms ease-out 330ms;
@@ -396,7 +396,7 @@
 		line-height: 1.05;
 		color: var(--ink);
 		background: radial-gradient(circle at 50% 0.3em, var(--ink) 0 0.13em, transparent 0.15em)
-			#ecca95;
+			#ffe2a6;
 		clip-path: polygon(0 34%, 14% 2%, 87% 0, 100% 31%, 98% 97%, 52% 100%, 2% 96%);
 	}
 	.card b {
@@ -426,15 +426,14 @@
 		transform: rotate(9deg);
 	}
 	.stamp path {
-		fill: var(--bulb);
-		stroke: var(--tarp);
+		fill: var(--cel);
+		stroke: var(--loss);
 		stroke-width: 3.5;
 		stroke-linejoin: round;
 	}
 	.stamp text {
-		font: 400 20px var(--sign);
-		letter-spacing: 1px;
-		fill: var(--tarp);
+		font: 700 15.5px var(--sign);
+		fill: var(--loss);
 	}
 
 	.bar {
@@ -458,7 +457,7 @@
 		stroke-linejoin: round;
 	}
 	.post {
-		fill: #9a6a40;
+		fill: #9c6237;
 	}
 	.bar .grain {
 		fill: none;
@@ -473,8 +472,8 @@
 		font-size: calc(var(--note) * 1.1);
 		line-height: 1.1;
 		font-weight: 700;
-		color: var(--bulb);
-		background: #6d4a30;
+		color: var(--cel);
+		background: #7a4526;
 		border: 2px solid var(--ink);
 	}
 

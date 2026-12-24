@@ -181,7 +181,7 @@
 		padding: 0 0.5rem;
 		border: 2px solid var(--ink);
 		border-radius: 6px;
-		background: #fffaea;
+		background: #fff7e4;
 	}
 	table {
 		min-width: 44rem;

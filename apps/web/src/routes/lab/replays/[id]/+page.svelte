@@ -180,10 +180,10 @@
 	}
 	.night :global(.pace.on) {
 		background: var(--ink);
-		color: var(--bulb);
+		color: var(--cel);
 	}
 	.night :global(.pace.on:has(:focus-visible)) {
-		outline-color: var(--bulb);
+		outline-color: var(--cel);
 	}
 	.turns {
 		display: grid;

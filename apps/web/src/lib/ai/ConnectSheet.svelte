@@ -443,12 +443,13 @@
 <style>
 	dialog {
 		--focus: var(--ink);
+		--drop: 0.04em 0.05em 0 var(--card);
 		width: min(34rem, calc(100vw - 2rem));
 		max-height: min(46rem, calc(100dvh - 2rem));
 		padding: 1.25rem 1.5rem 1.75rem;
-		border: 0;
-		border-radius: 8px;
-		background: var(--bulb);
+		border: 3px solid var(--ink);
+		border-radius: 9px 7px 10px 6px;
+		background: var(--cel);
 		color: var(--ink);
 		overflow-y: auto;
 		overscroll-behavior: contain;
@@ -459,7 +460,7 @@
 		gap: 1rem;
 	}
 	dialog::backdrop {
-		background: rgb(14 42 92 / 78%);
+		background: rgb(31 22 20 / 76%);
 	}
 	@media (max-width: 640px) {
 		dialog {

@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { Side } from '@quiet-loss/engine';
 	import type { HandKind, PuppetId } from '#lib/stage/types.js';
 	import Stage from '#lib/stage/Stage.svelte';
-	import { deal as dealSound, tap } from '#lib/stage/sound.js';
+	import { deal as dealSound, overture, tap } from '#lib/stage/sound.js';
 	import { buildScene, turnText, type ShownTurn } from './scene.js';
 
 	interface Props {
@@ -55,6 +56,10 @@
 			...(hands ? { hands } : {})
 		})
 	);
+
+	onMount(() => {
+		if (!finished) overture();
+	});
 
 	/** Long enough to read the line that is on stage, about 15 characters a second at 1x. */
 	const readingTime = (turn: ShownTurn | undefined) =>
@@ -188,7 +193,7 @@
 	}
 	fieldset {
 		display: flex;
-		border: 2px solid var(--bulb);
+		border: 2px solid var(--cel);
 		border-radius: 10px;
 		overflow: clip;
 	}
@@ -208,11 +213,11 @@
 		height: 1px;
 	}
 	.pace.on {
-		background: var(--bulb);
+		background: var(--cel);
 		color: var(--ink);
 	}
 	.pace:has(:focus-visible) {
-		outline: 3px solid var(--bulb);
+		outline: 3px solid var(--cel);
 		outline-offset: -7px;
 	}
 	.pace.on:has(:focus-visible) {
@@ -220,7 +225,7 @@
 	}
 	.words {
 		margin-top: 0.75rem;
-		background: var(--deep);
+		background: var(--wing);
 		border-radius: 6px;
 		padding: 0.25rem 1rem;
 	}

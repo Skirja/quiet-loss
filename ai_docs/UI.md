@@ -6,7 +6,7 @@ Teks lengkap ada di [CONTENT.md](CONTENT.md). Rupa ada di [ART-DIRECTION.md](ART
 
 - Atas: nama situs di kiri; `Blind Stall`, `Talk-Down`, `Market`, `Lab` di kanan. Di ponsel berupa satu baris yang bisa digeser, tanpa menu tersembunyi.
 - Kaki: metode, privasi, kode sumber, dan catatan tidak berafiliasi.
-- Tautan lompat ke isi. Fokus terlihat: garis `bulb` 3 px di atas biru, `ink` di atas terang.
+- Tautan lompat ke isi. Fokus terlihat: garis `cel` 3 px di atas gelap, `ink` di atas terang.
 - Lebar isi paling besar 1120 px. Panggung paling besar 880 px.
 
 ## 2. Halaman depan `/`

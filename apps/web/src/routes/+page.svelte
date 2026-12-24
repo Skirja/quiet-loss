@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { buildScene, pickPuppets, scaleFor } from '#lib/show/scene.js';
+	import Puppet from '#lib/stage/Puppet.svelte';
 	import Stage from '#lib/stage/Stage.svelte';
 	import { T } from '#lib/text.js';
 	import type { PageProps } from './$types';
@@ -10,6 +11,9 @@
 	const puppets = pickPuppets('front-page-2');
 	let shown = $state(2);
 	let moving = $state(true);
+	/** The little film ends the way they did: the iris shuts, and the next showing begins. */
+	let closing = $state(false);
+	let showing = $state(0);
 
 	onMount(() => {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) moving = false;
@@ -17,7 +21,16 @@
 	$effect(() => {
 		if (!moving || !demo) return;
 		const over = shown >= demo.turns.length;
-		const timer = setTimeout(() => (shown = over ? 1 : shown + 1), over ? 4200 : 2300);
+		const next = () => {
+			if (!over) shown++;
+			else if (!closing) closing = true;
+			else {
+				closing = false;
+				showing++;
+				shown = 1;
+			}
+		};
+		const timer = setTimeout(next, closing ? 900 : over ? 3600 : 2300);
 		return () => clearTimeout(timer);
 	});
 
@@ -52,7 +65,7 @@
 		<a class="skip" href="/lab" data-sveltekit-preload-data="false">{T.home_findings}</a>
 	</div>
 	<div class="show">
-		<Stage {scene} mode="small" />
+		{#key showing}<Stage {scene} mode="small" iris {closing} />{/key}
 		{#if demo}
 			<p class="tag">
 				<span>Recording: {demo.name}</span>
@@ -72,15 +85,18 @@
 		a conceptual replication you can play.
 	</p>
 	<ul data-sveltekit-preload-data="false">
-		<li>
+		<li class="paper">
+			<div class="portrait oriel"><Puppet who="oriel" /></div>
 			<h2><a href="/talk-down">The Talk-Down</a></h2>
 			<p>Her limit is written in her prompt. You have three tries.</p>
 		</li>
-		<li>
+		<li class="paper">
+			<div class="portrait corvin"><Puppet who="corvin" /></div>
 			<h2><a href="/market">The Market</a></h2>
 			<p>Send your own AI to haggle, alone or against a friend's.</p>
 		</li>
-		<li>
+		<li class="paper">
+			<div class="portrait wick"><Puppet who="wick" /></div>
 			<h2><a href="/lab">The Lab</a></h2>
 			<p>Every deal, every prompt, every number.</p>
 		</li>
@@ -157,23 +173,39 @@
 	}
 	ul {
 		display: grid;
-		gap: 0.5rem 2.5rem;
+		gap: 1.5rem 1.75rem;
 		list-style: none;
 	}
+	/* Playbills for the three other rooms. The whole bill is the link. */
 	li {
-		padding: 1rem 0;
-		border-top: 2px solid var(--bulb);
+		position: relative;
+	}
+	.portrait {
+		height: 196px;
+		margin-bottom: 1rem;
+	}
+	.portrait > :global(.puppet) {
+		width: 210px;
+		margin-top: 12px;
+	}
+	li h2 {
+		font-size: 1.625rem;
+	}
+	li a {
+		display: inline-block;
+		padding: 0.35rem 0;
+	}
+	li a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	li:hover {
+		translate: 0 -3px;
 	}
 	@media (min-width: 760px) {
 		ul {
 			grid-template-columns: repeat(3, 1fr);
 		}
-	}
-	li h2 {
-		font-size: 1.75rem;
-	}
-	li a {
-		display: inline-block;
-		padding: 0.35rem 0;
 	}
 </style>

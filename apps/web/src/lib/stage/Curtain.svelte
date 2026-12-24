@@ -74,33 +74,33 @@
 		stroke-linecap: round;
 	}
 	.cloth {
-		fill: #8b5240;
+		fill: #a83226;
 	}
 	.deep {
-		fill: rgb(16 26 51 / 0.3);
+		fill: rgb(60 12 22 / 0.42);
 	}
 	.shine {
-		fill: rgb(255 244 207 / 0.1);
+		fill: rgb(255 190 140 / 0.2);
 	}
 	.lines {
 		fill: none;
 		stroke: var(--ink);
-		stroke-width: 1.8;
-		opacity: 0.75;
+		stroke-width: 2.4;
+		opacity: 0.8;
 	}
 	.trim {
-		fill: #c9a55c;
+		fill: var(--card);
 		stroke: var(--ink);
-		stroke-width: 2.2;
+		stroke-width: 3;
 	}
 	.patch {
-		fill: #74823f;
+		fill: #75833a;
 		stroke: var(--ink);
 		stroke-width: 1.8;
 	}
 	.stitch {
 		fill: none;
-		stroke: #efe4c6;
+		stroke: #f7ead0;
 		stroke-width: 1.5;
 		stroke-dasharray: 4 4;
 	}

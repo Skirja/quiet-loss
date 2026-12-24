@@ -120,3 +120,39 @@ export function coin(n: number): void {
 		tone(audio, at, 'sine', hertz * 1.51, 0.025, 0.1);
 	}
 }
+
+/** Four bars nobody wrote before us: a tune with its weight off the beat, over a walking left hand. */
+const TUNE = [
+	[0, 67],
+	[1, 69],
+	[2, 72],
+	[4, 69],
+	[5, 72],
+	[7, 76],
+	[9, 74],
+	[10, 72],
+	[12, 79],
+	[14, 72]
+] as const;
+const LEFT_HAND = [
+	[0, 48],
+	[4, 55],
+	[8, 43],
+	[12, 48],
+	[14, 48]
+] as const;
+const STEP = 0.085;
+
+/** The iris opens: a scrap of ragtime on a piano that was never quite in tune. */
+export function overture(): void {
+	const audio = ready();
+	if (!audio) return;
+	const from = audio.currentTime + 0.05;
+	const hertz = (note: number) => 440 * 2 ** ((note - 69) / 12);
+	for (const [step, note] of TUNE) {
+		tone(audio, from + step * STEP, 'triangle', hertz(note), 0.075, 0.3);
+		tone(audio, from + step * STEP, 'square', hertz(note) * 1.006, 0.012, 0.16);
+	}
+	for (const [step, note] of LEFT_HAND)
+		tone(audio, from + step * STEP, 'triangle', hertz(note), 0.09, 0.26);
+}

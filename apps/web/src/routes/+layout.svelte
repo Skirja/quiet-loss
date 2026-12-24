@@ -32,7 +32,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<meta name="theme-color" content="#1b4f9c" />
+	<meta name="theme-color" content="#1c5052" />
 </svelte:head>
 
 <div class={['site', day && 'day']}>
@@ -77,7 +77,7 @@
 		top: -5rem;
 		z-index: 10;
 		padding: 0.6rem 1rem;
-		background: var(--bulb);
+		background: var(--cel);
 		color: var(--ink);
 	}
 	.skip:focus {
@@ -93,7 +93,8 @@
 		padding: 0.5rem 1.25rem;
 	}
 	.name {
-		font: 400 1.75rem/1 var(--sign);
+		font: 700 1.625rem/1 var(--sign);
+		text-shadow: var(--drop);
 		text-decoration: none;
 		white-space: nowrap;
 		min-height: 44px;
@@ -136,8 +137,8 @@
 	}
 	footer {
 		padding: 1.25rem;
-		background: var(--deep);
-		color: var(--bulb);
+		background: var(--wing);
+		color: var(--cel);
 		font-size: 0.9375rem;
 	}
 	footer > * {
@@ -158,7 +159,7 @@
 		padding-top: 0.25rem;
 	}
 	.day footer {
-		--focus: var(--bulb);
+		--focus: var(--cel);
 	}
 	@media (max-width: 640px) {
 		header {
@@ -168,7 +169,7 @@
 		}
 		.name {
 			justify-self: start;
-			font-size: 1.5rem;
+			font-size: 1.4rem;
 		}
 		header nav {
 			margin: 0 -1.25rem;

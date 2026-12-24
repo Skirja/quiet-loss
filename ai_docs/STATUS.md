@@ -18,6 +18,8 @@ Terakhir diperbarui: 24 Desember 2026. Semua milestone selesai. Yang tersisa han
 
 **Setelah M9:** seluruh kode ditinjau sub agent. 25 temuan yang dilaporkan sudah diperbaiki, lalu perbaikannya ditinjau sekali lagi. Rinciannya di akhir [QA_LOG.md](QA_LOG.md).
 
+**Rupa baru:** seluruh situs kini bergaya kartun 1930-an buatan sendiri, atas permintaan pemilik dan sebelum ada jawaban E3. Aturannya di [ART-DIRECTION.md](ART-DIRECTION.md). Prompt, barang, analisis, dan data tidak disentuh.
+
 **Berikutnya:** pemilik mengikuti [DEPLOY.md](DEPLOY.md).
 
 **Dipotong menurut ROADMAP bagian 5:** pasangan model kedua di E1 (F-12).

@@ -64,7 +64,7 @@
 			<path class="line arm" d="M46 118L41 180L81 180L76 118Z" />
 			{#each fingers as f (f.d)}
 				<g class="finger" style="transform-origin:{f.at}">
-					<path class="rim" d={f.d} stroke-width={f.w + 6} />
+					<path class="rim" d={f.d} stroke-width={f.w + 7} />
 					<path class="cloth" d={f.d} stroke-width={f.w} />
 				</g>
 			{/each}
@@ -85,9 +85,14 @@
 				</g>
 			{/each}
 			{#if kind === 'strong'}
-				<path class="detail" d="M51 88L51 106M61 86L61 107M71 88L71 106" />
-				<path class="line cuff" d="M41 121C54 126 68 126 81 121L84 133C70 139 52 139 38 133Z" />
-				<circle cx="61" cy="130" r="2.6" fill={INK} />
+				<!-- Velvet, with a sheen along every finger and a brass cuff. -->
+				<path
+					class="sheen"
+					d="M26 34C34 46 39 56 42 68M46 20C49 38 51 52 53 68M77 22C72 38 70 52 68 68M99 43C91 53 85 64 80 76M41 90C39 98 41 106 45 113"
+				/>
+				<path class="line cuff" d="M39 119C53 125 69 125 83 119L86 136C70 143 52 143 36 136Z" />
+				<path class="detail" d="M39 125C53 131 69 131 84 125" />
+				<circle cx="61" cy="135" r="2.8" fill={INK} />
 			{:else if kind === 'small'}
 				<path
 					class="knit"
@@ -117,15 +122,15 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		--cloth: #fbf6e6;
+		--cloth: #a14a73;
 		--rim: var(--ink);
 	}
 	.small {
-		--cloth: #c98f4e;
+		--cloth: #dc9a4f;
 	}
 	.visitor {
-		--cloth: var(--deep);
-		--rim: var(--bulb);
+		--cloth: #24504f;
+		--rim: var(--cel);
 	}
 	svg {
 		display: block;
@@ -157,31 +162,39 @@
 	.line {
 		fill: var(--cloth);
 		stroke: var(--rim);
-		stroke-width: 3;
+		stroke-width: 3.6;
+	}
+	.strong .cuff {
+		fill: var(--card);
+	}
+	.sheen {
+		fill: none;
+		stroke: rgb(255 214 226 / 0.5);
+		stroke-width: 2.6;
 	}
 	.small .cuff {
-		fill: #74823f;
+		fill: #75833a;
 	}
 	.strong .arm,
 	.small .arm {
-		fill: #3a4a7d;
+		fill: #4a6f73;
 	}
 	.detail {
 		stroke: var(--rim);
 		stroke-width: 1.8;
 	}
 	.knit {
-		stroke: rgb(16 26 51 / 0.55);
+		stroke: rgb(31 22 20 / 0.6);
 		stroke-width: 1.7;
 	}
 	.darn {
-		fill: #74823f;
-		stroke: #efe4c6;
+		fill: #75833a;
+		stroke: #f7ead0;
 		stroke-width: 1.6;
 		stroke-dasharray: 3.5 3;
 	}
 	.yarn {
-		stroke: #74823f;
+		stroke: #75833a;
 		stroke-width: 3;
 	}
 

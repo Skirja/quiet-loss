@@ -84,7 +84,7 @@
 {:else if game.step === 'reckoning'}
 	<Reckoning {game} onagain={start} bind:heading />
 {:else if deal && item && game.step === 'task'}
-	<div class="intro paper task">
+	<div class="intro intertitle task">
 		<h1 bind:this={heading} tabindex="-1">
 			You are {deal.side === 'seller' ? 'selling' : 'buying'}
 			{item.name.charAt(0).toLowerCase() + item.name.slice(1)}
@@ -165,11 +165,11 @@
 	.dots i {
 		width: 12px;
 		height: 12px;
-		border: 2px solid var(--bulb);
+		border: 2px solid var(--cel);
 		border-radius: 50%;
 	}
 	.dots .done {
-		background: var(--bulb);
+		background: var(--cel);
 	}
 	.dots .now {
 		scale: 1.25;
@@ -188,12 +188,18 @@
 	.intro h1 {
 		font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
 	}
+	/* The task reads like the card between two scenes of a silent film. */
+	.task {
+		justify-items: center;
+		text-align: center;
+	}
 	.limit {
 		font-size: 1.25rem;
 	}
 	.limit .price {
 		padding: 0.15em 0.5em;
 		background: var(--card);
+		color: var(--ink);
 		border-radius: 3px;
 	}
 	.watch {
@@ -202,6 +208,8 @@
 	}
 	.line {
 		font: 650 1.1875rem/1.4 var(--text);
+		letter-spacing: 0;
+		text-shadow: none;
 		text-align: center;
 	}
 	.judge {

@@ -4,7 +4,7 @@
 	import Hand from '#lib/stage/Hand.svelte';
 	import Puppet from '#lib/stage/Puppet.svelte';
 	import Stage from '#lib/stage/Stage.svelte';
-	import { coin, curtain, deal, setSound, tap } from '#lib/stage/sound.js';
+	import { coin, curtain, deal, overture, setSound, tap } from '#lib/stage/sound.js';
 	import type { HandKind, PuppetState } from '#lib/stage/types.js';
 	import type { PageProps } from './$types';
 
@@ -34,6 +34,7 @@
 			<button class="btn" onclick={() => tap(0.2)}>Low</button>
 			<button class="btn" onclick={() => tap(0.9)}>High</button>
 			<button class="btn" onclick={deal}>Deal</button>
+			<button class="btn" onclick={overture}>Overture</button>
 			<button class="btn" onclick={curtain}>Curtain</button>
 			<button class="btn" onclick={() => coin(20)}>Coins</button>
 		</p>
@@ -117,7 +118,7 @@
 		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 		gap: 1.5rem 2rem;
 		padding: 1.5rem 1rem;
-		background: #1c437f;
+		background: #4f8c86;
 	}
 	figcaption {
 		font-size: 0.875rem;
@@ -128,7 +129,7 @@
 		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
 		gap: 1rem;
 		padding: 1rem;
-		background: var(--deep);
+		background: var(--wing);
 	}
 	.hands div {
 		height: 190px;

@@ -105,11 +105,11 @@
 		border: 2px solid var(--ink);
 	}
 	label:hover {
-		background: color-mix(in srgb, var(--card) 40%, var(--bulb));
+		background: color-mix(in srgb, var(--card) 40%, var(--cel));
 	}
 	label.on {
 		background: var(--ink);
-		color: var(--bulb);
+		color: var(--cel);
 	}
 	label:has(:focus-visible) {
 		outline: 3px solid var(--ink);

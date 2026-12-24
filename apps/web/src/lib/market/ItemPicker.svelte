@@ -80,7 +80,7 @@
 	}
 	.sides .on {
 		background: var(--ink);
-		color: var(--bulb);
+		color: var(--cel);
 	}
 	.sides label:has(:focus-visible) {
 		outline: 3px solid var(--ink);

@@ -545,7 +545,7 @@
 	.check input {
 		width: 24px;
 		height: 24px;
-		accent-color: var(--orange);
+		accent-color: var(--tomato);
 	}
 	.big {
 		font-size: 1.5rem;

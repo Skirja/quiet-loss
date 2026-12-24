@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { ARM, ART, INK, reach, type Eye, type Shape } from './puppets.js';
+	import {
+		ART,
+		GLOVE,
+		GLOVES,
+		INK,
+		hose,
+		type Eye,
+		type GloveKind,
+		type Shape
+	} from './puppets.js';
 	import type { PuppetId, PuppetState } from './types.js';
 
 	interface Props {
@@ -13,24 +22,36 @@
 	/** Buyers face left, and whoever walks away turns around once more. */
 	const mirrored = $derived((side === 'buyer') !== (state === 'walk'));
 	const at = ([x, y]: [number, number]) => `transform-origin:${x}px ${y}px`;
-	const turn = (name: string, [shoulder, elbow]: [number, number]) =>
-		`--${name}-s:${shoulder}deg;--${name}-e:${elbow}deg`;
 
-	// Every pose is a place for the mitten; the elbow follows from it.
-	const pose = $derived.by(() => {
-		const { near, far } = art.shoulders;
-		const chin: [number, number] = [art.chin[0] + 4, art.chin[1] + art.bow + 4];
-		return [
-			turn('near-rest', reach(near, [132, near[1] + 50], -1)),
-			turn('near-offer', reach(near, [Math.min(near[0] + 77, 229), near[1] - 8], -1)),
-			turn('near-think', reach(near, chin, -1)),
-			turn('near-walk', reach(near, [near[0] + 34, near[1] + 82], -1)),
-			turn('far-rest', reach(far, [112, far[1] + 56], 1)),
-			turn('far-offer', reach(far, [far[0] + 2, far[1] + 72], 1)),
-			turn('far-walk', reach(far, [far[0] - 30, far[1] + 84], 1)),
-			`--bow:${art.bow}px`,
-			`--sink:${1 - art.bow / 96}`
-		].join(';');
+	type Point = [number, number];
+	interface Reach {
+		wrist: Point;
+		/** Which way the hose bulges. */
+		side: 1 | -1;
+		glove: GloveKind;
+		/** Turn of the hand in degrees, where it should not simply follow the arm. */
+		turn?: number;
+	}
+	// Every pose is a place for the wrist. Drawn pose to pose, the way a cel is swapped for the next.
+	const near = $derived.by((): Reach => {
+		const [x, y] = art.shoulders.near;
+		if (state === 'talk') return { wrist: [x + 42, y + 14], side: -1, glove: 'open', turn: -152 };
+		if (state === 'offer')
+			return { wrist: [Math.min(x + 50, 204), y + 2], side: -1, glove: 'open', turn: -100 };
+		if (state === 'think')
+			return {
+				wrist: [art.chin[0] + 16, art.chin[1] + art.bow + 32],
+				side: -1,
+				glove: 'point',
+				turn: 164
+			};
+		if (state === 'walk') return { wrist: [x + 36, y + 58], side: -1, glove: 'rest', turn: -30 };
+		return { wrist: [x + 17, y + 58], side: -1, glove: 'rest', turn: 34 };
+	});
+	const far = $derived.by((): Reach => {
+		const [x, y] = art.shoulders.far;
+		if (state === 'walk') return { wrist: [x - 38, y + 48], side: 1, glove: 'rest', turn: 38 };
+		return { wrist: [x - 17, y + 58], side: 1, glove: 'rest', turn: -34 };
 	});
 </script>
 
@@ -48,8 +69,8 @@
 				d={s.d}
 				fill="none"
 				stroke={INK}
-				stroke-width={(s.w ?? 3) * 0.6}
-				transform="translate(1.5 -0.5) rotate(0.35)"
+				stroke-width={(s.w ?? 4) * 0.7}
+				transform="translate(1.9 0.9) rotate(0.35)"
 			/>
 		{/if}
 	{/each}
@@ -59,62 +80,84 @@
 	<g class={['eye', e.kind]} style={at([e.x, e.y])}>
 		{#if e.kind === 'crescent'}
 			<path
-				d="M{e.x - e.r} {e.y + 3}C{e.x - 5} {e.y - 8} {e.x + 5} {e.y - 8} {e.x + e.r} {e.y + 2}"
+				d="M{e.x - e.r} {e.y + 6}C{e.x - e.r + 3} {e.y - e.h} {e.x + e.r - 3} {e.y - e.h} {e.x +
+					e.r} {e.y + 5}"
 				fill="none"
 				stroke={INK}
-				stroke-width="4"
+				stroke-width="6"
 			/>
 		{:else if e.kind === 'button'}
-			<circle cx={e.x} cy={e.y} r={e.r} fill="#efe4c6" stroke={INK} stroke-width="2.8" />
-			<circle cx={e.x} cy={e.y} r={e.r * 0.66} fill="none" stroke={INK} stroke-width="1.4" />
+			<circle cx={e.x} cy={e.y} r={e.r} fill={GLOVE} stroke={INK} stroke-width="3.6" />
+			<circle cx={e.x} cy={e.y} r={e.r * 0.68} fill="none" stroke={INK} stroke-width="1.6" />
 			<path
-				d="M{e.x - 3.5} {e.y - 3.5}L{e.x + 3.5} {e.y + 3.5}M{e.x + 3.5} {e.y - 3.5}L{e.x -
-					3.5} {e.y + 3.5}"
-				stroke="#a8573e"
-				stroke-width="2.6"
+				d="M{e.x - 4} {e.y - 4}L{e.x + 4} {e.y + 4}M{e.x + 4} {e.y - 4}L{e.x - 4} {e.y + 4}"
+				stroke="#c64a2f"
+				stroke-width="3"
 			/>
 		{:else}
-			<ellipse
-				cx={e.x}
-				cy={e.y}
-				rx={e.r}
-				ry={e.r * 1.12}
-				fill="#fbf3da"
-				stroke={INK}
-				stroke-width="2.4"
-			/>
-			<circle class="pupil" cx={e.x + e.r * 0.24} cy={e.y + e.r * 0.15} r={e.r * 0.5} fill={INK} />
+			{const [px, py, rx, ry] = $derived([
+				e.x + e.r * 0.26,
+				e.y + e.h * 0.2,
+				e.r * 0.56,
+				e.h * 0.56
+			])}
+			<ellipse cx={e.x} cy={e.y} rx={e.r} ry={e.h} fill={GLOVE} stroke={INK} stroke-width="3.2" />
+			<!-- A pie-cut pupil: a black oval with one slice taken out, towards the light. -->
+			<g class="pupil">
+				<ellipse cx={px} cy={py} {rx} {ry} fill={INK} />
+				<path
+					d="M{px - rx * 0.05} {py + ry * 0.05}L{px + rx * 1.12} {py - ry * 0.95}L{px +
+						rx * 1.12} {py - ry * 0.05}Z"
+					fill={GLOVE}
+				/>
+			</g>
 			{#if e.kind === 'lidded'}
 				<path
-					d="M{e.x - e.r - 1.5} {e.y - 1}A{e.r + 1.5} {e.r * 1.12 + 1.5} 0 0 1 {e.x +
-						e.r +
-						1.5} {e.y - 1}Z"
+					d="M{e.x - e.r - 1} {e.y - e.h * 0.18}A{e.r + 1} {e.h + 1} 0 0 1 {e.x + e.r + 1} {e.y -
+						e.h * 0.18}Z"
 					fill={art.skin}
 					stroke={INK}
-					stroke-width="2.4"
+					stroke-width="3.2"
 				/>
 			{/if}
 		{/if}
 	</g>
 {/snippet}
 
-{#snippet arm(which: 'near' | 'far')}
+{#snippet arm(which: 'near' | 'far', reach: Reach)}
 	{const [x, y] = $derived(art.shoulders[which])}
-	<g transform="translate({x} {y})">
-		<g class={['upper', which]}>
-			{@render draw([{ d: ARM.sleeve, fill: art.sleeve, w: 3, pen: true }])}
-			<g transform="translate(0 {ARM.upper})">
-				<g class={['lower', which]}>
-					<g class="scratch">
-						<g transform={which === 'far' ? 'scale(-1 1)' : undefined}>
-							{@render draw([
-								{ d: ARM.mitten, fill: art.mitten, w: 2.8, pen: true },
-								{ d: ARM.crease, w: 1.6 },
-								{ d: ARM.cuff, fill: art.sleeve, w: 3, pen: true }
-							])}
-						</g>
-					</g>
-				</g>
+	{const tube = $derived(hose(art.shoulders[which], reach.wrist, reach.side))}
+	{const glove = $derived(GLOVES[reach.glove])}
+	<g class={['arm', which]} style="transform-origin:{x}px {y}px">
+		<path class="hose" d={tube.d} style="d:path('{tube.d}')" stroke={INK} stroke-width="21" />
+		<path
+			class="hose"
+			d={tube.d}
+			style="d:path('{tube.d}')"
+			stroke={art.sleeve}
+			stroke-width="13.5"
+		/>
+		<g
+			class="hand"
+			style="transform:translate({reach.wrist[0]}px,{reach.wrist[1]}px) rotate({reach.turn ??
+				tube.turn}deg) scale({which === 'far' ? -1.12 : 1.12},1.12)"
+		>
+			<g class="scratch">
+				{#each [...glove.fingers, glove.thumb] as d, i (i)}
+					<path {d} fill="none" stroke={INK} stroke-width="17" />
+				{/each}
+				<path d={glove.palm} fill={GLOVE} stroke={INK} stroke-width="6.6" />
+				{#each [...glove.fingers, glove.thumb] as d, i (i)}
+					<path {d} fill="none" stroke={GLOVE} stroke-width="10.6" />
+				{/each}
+				<path d={glove.palm} fill={GLOVE} />
+				<path d="M-5 15L-6 23M1 15L1 24M7 15L8 23" fill="none" stroke={INK} stroke-width="2.4" />
+				<path
+					d="M-14 -3C-19 0 -19 9 -13 11C-5 14 7 14 14 11C20 9 19 0 14 -3C6 -6 -7 -6 -14 -3Z"
+					fill={GLOVE}
+					stroke={INK}
+					stroke-width="3.4"
+				/>
 			</g>
 		</g>
 	</g>
@@ -125,7 +168,7 @@
 	viewBox="0 0 240 300"
 	aria-hidden="true"
 	focusable="false"
-	style={pose}
+	style="--bow:{art.bow}px;--sink:{1 - art.bow / 96}"
 >
 	<g transform={side === 'buyer' ? 'matrix(-1 0 0 1 240 0)' : undefined}>
 		<g class="travel">
@@ -141,17 +184,18 @@
 								{#each art.eyes as e (e.x)}{@render eye(e)}{/each}
 							</g>
 							<g transform="translate({art.mouth.x} {art.mouth.y}) scale({art.mouth.size})">
-								<path class="shut" d={art.mouth.shut} fill="none" stroke={INK} stroke-width="3.4" />
+								<path class="shut" d={art.mouth.shut} fill="none" stroke={INK} stroke-width="5" />
 								<g class="open">
 									<path
-										d="M-15 -3C-9 -8 9 -8 15 -4C15 9 8 15 -1 15C-10 15 -15 8 -15 -3Z"
-										fill="#5a2430"
+										d="M-24 -9C-13 -4 13 -4 24 -10C27 8 14 21 0 21C-14 21 -27 9 -24 -9Z"
+										fill="#4a1520"
 										stroke={INK}
-										stroke-width="3"
+										stroke-width="4.6"
 									/>
-									<path d="M-9 9C-5 4 5 4 9 9C5 14 -5 14 -9 9Z" fill="#c47d5c" />
+									<path d="M-14 13C-8 4 8 4 14 13C8 19 -8 19 -14 13Z" fill="#e8623a" />
 								</g>
 							</g>
+							{@render draw(art.nose)}
 							{@render draw(art.feature)}
 							{#if art.upright}
 								<!-- A clock must not run mirrored, whichever way its owner looks. -->
@@ -162,8 +206,8 @@
 							<g class="loose" style={at(art.pivot)}>{@render draw(art.loose)}</g>
 						</g>
 					</g>
-					{@render arm('far')}
-					{@render arm('near')}
+					{@render arm('far', far)}
+					{@render arm('near', near)}
 				</g>
 			</g>
 		</g>
@@ -182,7 +226,7 @@
 		--beat: 0s;
 	}
 	.buyer {
-		--beat: -1.7s;
+		--beat: -0.55s;
 	}
 	.puppet g {
 		transform-box: view-box;
@@ -193,18 +237,21 @@
 		transform-origin: 122px 300px;
 		transition: transform 420ms cubic-bezier(0.3, 0.9, 0.4, 1);
 	}
-	.upper,
-	.lower,
+	.hand,
 	.scratch {
-		transform-box: fill-box;
 		transform-origin: 0 0;
 	}
-	.puppet .upper,
-	.puppet .lower,
-	.puppet .scratch {
-		transform-box: view-box;
-		transform-origin: 0 0;
-		transition: transform 300ms cubic-bezier(0.3, 1.2, 0.5, 1);
+	/* Browsers that cannot bend a path in CSS swap the whole pose at once, hand included. */
+	@supports (d: path('M0 0')) {
+		.hose {
+			transition: d 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+		}
+		.hand {
+			transition: transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+		}
+	}
+	.hose {
+		fill: none;
 	}
 	.bow,
 	.neck,
@@ -215,25 +262,12 @@
 		transform: scale(0);
 	}
 
-	.upper.near {
-		transform: rotate(var(--near-rest-s));
-	}
-	.lower.near {
-		transform: rotate(var(--near-rest-e));
-	}
-	.upper.far {
-		transform: rotate(var(--far-rest-s));
-	}
-	.lower.far {
-		transform: rotate(var(--far-rest-e));
-	}
-
-	/* idle */
+	/* idle: everybody in this world bounces to a beat nobody else can hear */
 	.lean {
-		animation: breathe 3.6s ease-in-out var(--beat) infinite;
+		animation: bounce 1.1s ease-in-out var(--beat) infinite;
 	}
 	.head {
-		animation: nod 5.2s ease-in-out var(--beat) infinite;
+		animation: nod 2.2s ease-in-out var(--beat) infinite;
 	}
 	.eye {
 		animation: blink 4.6s linear var(--beat) infinite;
@@ -243,7 +277,7 @@
 		animation: none;
 	}
 	.loose {
-		animation: sway 2.8s ease-in-out var(--beat) infinite;
+		animation: sway 1.1s ease-in-out var(--beat) infinite;
 	}
 
 	/* talk */
@@ -252,49 +286,30 @@
 	}
 	.talk .open {
 		transform: scale(1, 0.7);
-		animation: chatter 0.42s ease-in-out infinite;
+		animation: chatter 0.36s ease-in-out infinite;
 	}
 	.talk .lean {
-		animation: jiggle 0.84s ease-in-out infinite;
+		animation: jiggle 0.72s ease-in-out infinite;
 	}
 	.talk .head {
-		animation: speak 1.26s ease-in-out infinite;
+		animation: speak 1.44s ease-in-out infinite;
 	}
 	.talk .neck {
-		animation: bellows 1.26s ease-in-out infinite;
+		animation: bellows 1.44s ease-in-out infinite;
 	}
-	.talk .lower.near {
-		animation: gesture 1.26s ease-in-out infinite;
-	}
-	.talk .loose {
-		animation-duration: 1.26s;
+	.talk .arm.near {
+		animation: gesture 0.72s ease-in-out infinite;
 	}
 
 	/* offer: the near hand goes out, open, and the body follows it */
 	.offer .turn {
 		transform: rotate(4deg);
 	}
-	.offer .upper.near {
-		transform: rotate(var(--near-offer-s));
-	}
-	.offer .lower.near {
-		transform: rotate(var(--near-offer-e));
-		animation: present 1.4s ease-in-out 300ms infinite;
-	}
-	.offer .upper.far {
-		transform: rotate(var(--far-offer-s));
-	}
-	.offer .lower.far {
-		transform: rotate(var(--far-offer-e));
+	.offer .arm.near {
+		animation: present 1.1s ease-in-out 260ms infinite;
 	}
 
-	/* think: head down, eyes up, a hand at the chin */
-	.think .upper.near {
-		transform: rotate(var(--near-think-s));
-	}
-	.think .lower.near {
-		transform: rotate(var(--near-think-e));
-	}
+	/* think: head down, eyes up, a finger at the chin */
 	.think .bow {
 		transform: translateY(var(--bow)) rotate(-3deg);
 		transform-origin: 122px 190px;
@@ -303,7 +318,7 @@
 		transform: scaleY(var(--sink));
 	}
 	.think .pupil {
-		transform: translate(0.5px, -3px);
+		transform: translate(0.5px, -5px);
 	}
 	.think .scratch {
 		animation: scratch 1.8s ease-in-out infinite;
@@ -317,33 +332,31 @@
 		transform: scaleX(-1) rotate(5deg);
 	}
 	.walk .lean {
-		animation: stride 0.7s ease-in-out infinite;
+		animation: stride 0.6s ease-in-out infinite;
 	}
-	.walk .upper.near {
-		transform: rotate(var(--near-walk-s));
+	.walk .arm {
+		animation: swing 0.6s ease-in-out infinite;
 	}
-	.walk .lower.near {
-		transform: rotate(var(--near-walk-e));
-	}
-	.walk .upper.far {
-		transform: rotate(var(--far-walk-s));
-	}
-	.walk .lower.far {
-		transform: rotate(var(--far-walk-e));
+	.walk .arm.far {
+		animation-direction: reverse;
 	}
 
-	@keyframes breathe {
+	@keyframes bounce {
+		0%,
+		100% {
+			transform: scale(1.012, 0.985);
+		}
 		50% {
-			transform: translateY(1.5px) rotate(0.9deg);
+			transform: scale(0.992, 1.012) rotate(0.8deg);
 		}
 	}
 	@keyframes nod {
 		0%,
 		100% {
-			transform: rotate(-1.4deg);
+			transform: rotate(-2deg);
 		}
 		50% {
-			transform: rotate(1.6deg);
+			transform: rotate(2.2deg);
 		}
 	}
 	@keyframes blink {
@@ -359,33 +372,37 @@
 	@keyframes sway {
 		0%,
 		100% {
-			transform: rotate(-5deg);
+			transform: rotate(-6deg);
 		}
 		50% {
-			transform: rotate(5deg);
+			transform: rotate(6deg);
 		}
 	}
 	@keyframes chatter {
 		0%,
 		100% {
-			transform: scale(1, 0.95);
+			transform: scale(1, 1);
 		}
 		50% {
-			transform: scale(0.85, 0.3);
+			transform: scale(0.8, 0.35);
 		}
 	}
 	@keyframes jiggle {
+		0%,
+		100% {
+			transform: scale(1.02, 0.975);
+		}
 		50% {
-			transform: translateY(-4px) rotate(1.2deg);
+			transform: translateY(-3px) scale(0.985, 1.02) rotate(1.4deg);
 		}
 	}
 	@keyframes speak {
 		0%,
 		100% {
-			transform: rotate(-3deg);
+			transform: rotate(-4deg);
 		}
 		35% {
-			transform: rotate(4deg) translateY(-2px);
+			transform: rotate(5deg) translateY(-2px);
 		}
 		70% {
 			transform: rotate(0deg) translateY(1px);
@@ -404,21 +421,13 @@
 		}
 	}
 	@keyframes gesture {
-		0%,
-		100% {
-			transform: rotate(var(--near-rest-e));
-		}
-		45% {
-			transform: rotate(calc(var(--near-rest-e) - 26deg));
+		50% {
+			transform: rotate(-13deg);
 		}
 	}
 	@keyframes present {
-		0%,
-		100% {
-			transform: rotate(var(--near-offer-e));
-		}
 		50% {
-			transform: rotate(calc(var(--near-offer-e) - 7deg));
+			transform: rotate(-6deg);
 		}
 	}
 	@keyframes scratch {
@@ -429,10 +438,10 @@
 		}
 		10%,
 		30% {
-			transform: rotate(7deg);
+			transform: rotate(8deg);
 		}
 		20% {
-			transform: rotate(-5deg);
+			transform: rotate(-6deg);
 		}
 	}
 	@keyframes stride {
@@ -442,6 +451,15 @@
 		}
 		50% {
 			transform: translateY(-6px) rotate(3.5deg);
+		}
+	}
+	@keyframes swing {
+		0%,
+		100% {
+			transform: rotate(-16deg);
+		}
+		50% {
+			transform: rotate(16deg);
 		}
 	}
 

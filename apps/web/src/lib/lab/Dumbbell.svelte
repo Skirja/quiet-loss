@@ -23,7 +23,7 @@
 	<p class="key" aria-hidden="true">
 		<svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="var(--ink)" /></svg>{a}
 		<svg width="16" height="16">
-			<circle cx="8" cy="8" r="5" fill="var(--bulb)" stroke="var(--ink)" stroke-width="2" />
+			<circle cx="8" cy="8" r="5" fill="var(--cel)" stroke="var(--ink)" stroke-width="2" />
 		</svg>{b}
 	</p>
 	<svg
@@ -72,8 +72,8 @@
 		<rect x="0" y={y - ROW / 2} width={W} height={ROW} fill="transparent" />
 		<text x={LEFT - 12} y={y + 4.5} text-anchor="end" class="name">{short(row.item)}</text>
 		<line x1={x(row.a)} x2={x(row.b)} y1={y} y2={y} stroke="var(--ink)" stroke-width="2" />
-		<circle cx={x(row.b)} cy={y} r="5" fill="var(--bulb)" stroke="var(--ink)" stroke-width="2" />
-		<circle cx={x(row.a)} cy={y} r="5.5" fill="var(--ink)" stroke="var(--bulb)" stroke-width="1" />
+		<circle cx={x(row.b)} cy={y} r="5" fill="var(--cel)" stroke="var(--ink)" stroke-width="2" />
+		<circle cx={x(row.a)} cy={y} r="5.5" fill="var(--ink)" stroke="var(--cel)" stroke-width="1" />
 	</g>
 {/snippet}
 

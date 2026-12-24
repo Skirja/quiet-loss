@@ -3,20 +3,23 @@ import type { PuppetId } from './types.js';
 // The six puppets, drawn by hand on a 240 by 300 sheet and looking to the right. Each has one
 // strong feature that belongs to its stall. Nothing here may depend on who moves the puppet.
 
-export const INK = '#101a33';
+export const INK = '#1f1614';
+/** Poster paint. */
 export const CLOTH = {
-	moss: '#74823f',
-	leaf: '#97a65a',
-	brick: '#a8573e',
-	clay: '#c47d5c',
-	ash: '#a7a89f',
-	yellow: '#d3a645',
-	straw: '#e3c77d',
-	indigo: '#5b6cab',
-	sky: '#8290c4',
-	ivory: '#efe4c6',
-	wood: '#9a6a40'
+	moss: '#75833a',
+	leaf: '#a5b660',
+	brick: '#c64a2f',
+	clay: '#dd9160',
+	ash: '#aeb0a4',
+	yellow: '#e4ad3d',
+	straw: '#eed28c',
+	indigo: '#5b7dab',
+	plum: '#8a5079',
+	ivory: '#f7ead0',
+	wood: '#9c6237'
 } as const;
+/** Every puppet wears the same white gloves, so gloves say nothing about who is underneath. */
+export const GLOVE = '#fdf6e3';
 
 export interface Shape {
 	d: string;
@@ -32,14 +35,15 @@ export interface Shape {
 export interface Eye {
 	x: number;
 	y: number;
+	/** Half the width and half the height. */
 	r: number;
+	h: number;
 	kind: 'round' | 'lidded' | 'button' | 'crescent';
 }
 
 export interface Art {
-	/** Sleeves, and the mitten at the end of them. */
+	/** The colour of the two hose arms. */
 	sleeve: string;
-	mitten: string;
 	/** Fill of half-closed eyelids. */
 	skin: string;
 	body: Shape[];
@@ -48,6 +52,8 @@ export interface Art {
 	/** Hangs behind the head. */
 	back: Shape[];
 	head: Shape[];
+	/** In front of the eyes. */
+	nose: Shape[];
 	/** The strong feature. */
 	feature: Shape[];
 	/** A loose part of the feature, swinging from `pivot`. */
@@ -65,11 +71,11 @@ export interface Art {
 	shoulders: { far: [number, number]; near: [number, number] };
 }
 
-const cut = (d: string, fill: string, w = 3): Shape => ({ d, fill, w, pen: true });
-const line = (d: string, w = 2.4, stroke = INK): Shape => ({ d, w, stroke });
+const cut = (d: string, fill: string, w = 4): Shape => ({ d, fill, w, pen: true });
+const line = (d: string, w = 2.8, stroke = INK): Shape => ({ d, w, stroke });
 const patch = (d: string, fill: string): Shape => ({ d, fill, w: 0 });
-const shade = (d: string): Shape => ({ d, fill: 'rgb(16 26 51 / 0.16)', w: 0 });
-const stitch = (d: string, stroke = 'rgb(16 26 51 / 0.55)'): Shape => ({
+const shade = (d: string): Shape => ({ d, fill: 'rgb(31 22 20 / 0.16)', w: 0 });
+const stitch = (d: string, stroke = 'rgb(31 22 20 / 0.55)'): Shape => ({
 	d,
 	w: 1.8,
 	stroke,
@@ -79,16 +85,15 @@ const dot = (x: number, y: number, r: number): string =>
 	`M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
 
 const oriel: Art = {
-	sleeve: CLOTH.indigo,
-	mitten: CLOTH.ivory,
-	skin: '#dccda6',
+	sleeve: CLOTH.plum,
+	skin: CLOTH.plum,
 	body: [
 		cut(
 			'M90 182C78 208 60 252 46 304L196 304C186 254 166 208 152 181C136 172 106 173 90 182Z',
-			CLOTH.indigo
+			CLOTH.plum
 		),
 		shade('M90 182C78 208 60 252 46 304L84 304C86 262 90 214 104 178Z'),
-		stitch('M58 288C100 296 146 296 186 287', 'rgb(239 228 198 / 0.7)'),
+		stitch('M58 288C100 296 146 296 186 287', 'rgb(247 234 208 / 0.7)'),
 		cut(
 			'M80 188C88 172 104 172 110 180C116 170 130 170 135 179C142 170 158 174 163 186C154 200 146 198 140 192C134 203 122 203 117 194C110 203 98 202 94 193C90 198 84 196 80 188Z',
 			CLOTH.ivory,
@@ -99,21 +104,22 @@ const oriel: Art = {
 	back: [],
 	head: [
 		cut(
-			'M77 130C74 98 96 84 124 84C153 84 171 103 169 133C167 166 149 185 122 185C95 185 79 163 77 130Z',
+			'M73 134C70 102 94 86 124 86C155 86 175 104 173 136C171 168 151 187 122 187C93 187 75 166 73 134Z',
 			CLOTH.ivory
 		),
-		shade('M77 130C75 108 84 94 98 88C88 110 90 156 112 184C92 180 79 160 77 130Z'),
-		patch('M90 148a9 7 0 1 0 18 0a9 7 0 1 0 -18 0Z', 'rgb(168 87 62 / 0.42)'),
-		patch('M146 150a8 7 0 1 0 16 0a8 7 0 1 0 -16 0Z', 'rgb(168 87 62 / 0.42)'),
-		cut('M130 134C141 131 152 140 149 147C146 153 135 152 131 147', '#dccda6', 2.4)
+		shade('M73 134C71 112 80 98 94 91C84 114 86 160 108 186C88 181 75 162 73 134Z'),
+		patch('M82 154a10 7 0 1 0 20 0a10 7 0 1 0 -20 0Z', 'rgb(214 74 48 / 0.38)'),
+		patch('M150 153a9 7 0 1 0 18 0a9 7 0 1 0 -18 0Z', 'rgb(214 74 48 / 0.38)'),
+		line('M95 120L84 113M96 127L84 123', 3)
 	],
+	nose: [cut('M121 145C121 136 141 134 142 145C142 154 122 155 121 145Z', '#eebf97', 3)],
 	feature: [
 		cut(
 			'M82 98L80 44C80 14 102 3 124 3C147 3 168 15 168 45L165 98C140 105 106 105 82 98Z',
 			CLOTH.wood
 		),
 		shade('M82 98L80 44C80 24 90 13 102 7C94 30 94 70 98 102Z'),
-		line('M100 90C116 94 134 94 150 89', 1.8, 'rgb(16 26 51 / 0.45)'),
+		line('M100 90C116 94 134 94 150 89', 1.8, 'rgb(31 22 20 / 0.45)'),
 		cut('M71 95C104 104 142 104 176 93L178 108C142 119 104 119 71 109Z', CLOTH.yellow)
 	],
 	upright: {
@@ -134,10 +140,10 @@ const oriel: Art = {
 	],
 	pivot: [80, 108],
 	eyes: [
-		{ x: 113, y: 131, r: 10, kind: 'lidded' },
-		{ x: 151, y: 130, r: 9, kind: 'lidded' }
+		{ x: 111, y: 128, r: 12.5, h: 18, kind: 'lidded' },
+		{ x: 143, y: 127, r: 12, h: 17.5, kind: 'lidded' }
 	],
-	mouth: { x: 134, y: 165, size: 0.85, shut: 'M-13 -1C-6 4 5 4 12 -2' },
+	mouth: { x: 134, y: 167, size: 0.72, shut: 'M-19 -4C-10 5 8 5 19 -6M19 -6L23 -10' },
 	nape: [122, 184],
 	chin: [128, 184],
 	bow: 0,
@@ -146,7 +152,6 @@ const oriel: Art = {
 
 const bix: Art = {
 	sleeve: CLOTH.yellow,
-	mitten: CLOTH.clay,
 	skin: CLOTH.clay,
 	body: [
 		cut(
@@ -155,48 +160,60 @@ const bix: Art = {
 		),
 		shade('M86 184C70 206 56 250 44 304L80 304C82 262 86 214 100 179Z'),
 		cut('M142 252L174 247L178 278L146 283Z', CLOTH.moss, 2),
-		stitch('M146 256L171 252L174 275L149 279Z', 'rgb(239 228 198 / 0.8)'),
+		stitch('M146 256L171 252L174 275L149 279Z', 'rgb(247 234 208 / 0.8)'),
 		cut('M62 262L92 258L95 284L63 288Z', CLOTH.brick, 2),
-		stitch('M66 266L89 262L91 280L66 284Z', 'rgb(239 228 198 / 0.8)'),
+		stitch('M66 266L89 262L91 280L66 284Z', 'rgb(247 234 208 / 0.8)'),
 		line('M121 180L122 300', 2),
 		patch(dot(115, 214, 4), INK),
 		patch(dot(116, 284, 4), INK)
 	],
 	neck: [],
-	back: [line('M84 48C52 36 40 82 82 86', 15), line('M84 48C52 36 40 82 82 86', 9, CLOTH.ivory)],
+	back: [],
 	head: [
 		cut(
-			'M66 136C63 106 88 94 121 94C156 94 181 106 179 138C177 170 154 187 121 187C89 187 69 168 66 136Z',
+			'M62 138C58 108 86 92 121 92C158 92 186 106 184 140C182 172 156 189 121 189C87 189 65 170 62 138Z',
 			CLOTH.clay
 		),
-		shade('M66 136C64 118 72 106 86 100C78 124 82 162 104 185C82 180 69 164 66 136Z'),
-		line('M72 150L82 147M73 158L83 154M75 166L85 161', 1.8, 'rgb(16 26 51 / 0.5)'),
-		cut('M132 138C142 134 153 141 150 149C147 156 135 155 132 149', '#b26a4b', 2.4)
+		shade('M62 138C60 118 70 104 86 97C76 122 80 164 104 187C80 182 65 166 62 138Z'),
+		patch('M70 158a11 8 0 1 0 22 0a11 8 0 1 0 -22 0Z', 'rgb(214 74 48 / 0.38)'),
+		patch('M158 156a10 8 0 1 0 20 0a10 8 0 1 0 -20 0Z', 'rgb(214 74 48 / 0.38)')
+	],
+	nose: [
+		cut('M117 143C116 131 143 129 144 143C145 156 118 157 117 143Z', CLOTH.brick, 3.4),
+		line('M124 138C126 135 129 134 132 134', 2.6, 'rgb(247 234 208 / 0.8)')
 	],
 	feature: [
+		// An old boot, worn as a hat. The toe points where its owner is going.
 		cut(
-			'M80 98C76 60 90 30 104 22L146 21C160 30 173 58 169 97C142 106 106 107 80 98Z',
-			CLOTH.ivory
+			'M80 86L78 26C84 16 114 14 122 22C124 34 126 44 134 50C152 52 178 56 184 70L185 87C150 92 112 92 80 86Z',
+			CLOTH.wood
 		),
-		shade('M80 98C76 60 90 30 104 22L114 22C102 40 96 74 100 103Z'),
-		cut('M104 22L106 9C118 6 134 6 144 9L146 21C132 25 118 25 104 22Z', CLOTH.ivory, 2.6),
-		line('M80 82C108 90 142 90 170 81', 5, CLOTH.indigo),
-		line('M82 72C108 79 142 79 168 71', 2, CLOTH.indigo),
-		line('M148 24L143 38L151 46L146 58', 2),
-		patch('M118 103L124 96L131 103L125 108Z', '#d7c79f')
+		shade('M80 86L78 26C82 20 90 18 98 17C92 40 92 66 97 89Z'),
+		cut('M74 28C74 12 124 8 127 22C127 32 78 40 74 28Z', '#6f4224', 3.4),
+		cut(
+			'M152 54C168 54 184 60 187 72L187 86C174 90 164 90 154 89C160 78 159 64 152 54Z',
+			'#b97a48',
+			3
+		),
+		line('M112 40L130 36M114 52L134 48M122 62L140 56', 4.6, CLOTH.ivory),
+		line('M112 40L130 36M114 52L134 48M122 62L140 56', 1.2),
+		cut('M72 84C104 92 156 93 191 84L192 97C156 107 106 106 73 98Z', CLOTH.yellow, 3.4)
 	],
 	upright: null,
-	loose: [],
-	pivot: [125, 100],
+	loose: [
+		line('M130 36C144 26 152 36 143 43C138 47 130 44 130 36C122 26 136 20 139 28', 5.6),
+		line('M130 36C144 26 152 36 143 43C138 47 130 44 130 36C122 26 136 20 139 28', 2.6, CLOTH.ivory)
+	],
+	pivot: [130, 38],
 	eyes: [
-		{ x: 105, y: 129, r: 15, kind: 'button' },
-		{ x: 157, y: 128, r: 8.5, kind: 'round' }
+		{ x: 101, y: 127, r: 17, h: 17, kind: 'button' },
+		{ x: 148, y: 125, r: 13.5, h: 19, kind: 'round' }
 	],
 	mouth: {
-		x: 128,
-		y: 167,
-		size: 1.15,
-		shut: 'M-24 -6C-14 8 14 8 24 -8M-24 -6L-28 -9M24 -8L28 -11'
+		x: 131,
+		y: 164,
+		size: 1.02,
+		shut: 'M-31 -7C-18 10 18 10 31 -9M-31 -7L-36 -11M31 -9L35 -14'
 	},
 	nape: [122, 186],
 	chin: [128, 186],
@@ -206,7 +223,6 @@ const bix: Art = {
 
 const tamsin: Art = {
 	sleeve: CLOTH.moss,
-	mitten: CLOTH.straw,
 	skin: CLOTH.straw,
 	body: [
 		cut(
@@ -221,7 +237,7 @@ const tamsin: Art = {
 		),
 		stitch('M86 193C98 208 110 216 124 220C140 214 152 206 161 192'),
 		patch(dot(124, 206, 5), CLOTH.brick),
-		stitch('M50 288C98 298 150 298 194 287', 'rgb(239 228 198 / 0.6)')
+		stitch('M50 288C98 298 150 298 194 287', 'rgb(247 234 208 / 0.6)')
 	],
 	neck: [],
 	back: [],
@@ -233,10 +249,13 @@ const tamsin: Art = {
 		shade(
 			'M85 118C86 104 92 95 102 89C96 112 80 146 104 187C86 184 75 176 73 162C71 144 84 137 85 118Z'
 		),
-		patch('M84 158a10 8 0 1 0 20 0a10 8 0 1 0 -20 0Z', 'rgb(168 87 62 / 0.4)'),
-		patch('M150 158a10 8 0 1 0 20 0a10 8 0 1 0 -20 0Z', 'rgb(168 87 62 / 0.4)'),
-		cut('M121 143C122 132 142 131 144 144C145 155 122 156 121 143Z', CLOTH.yellow, 2.4),
+		patch('M84 158a10 8 0 1 0 20 0a10 8 0 1 0 -20 0Z', 'rgb(214 74 48 / 0.4)'),
+		patch('M150 158a10 8 0 1 0 20 0a10 8 0 1 0 -20 0Z', 'rgb(214 74 48 / 0.4)'),
 		line('M95 121L88 118M95 127L87 127M162 120L168 116M163 126L170 125', 1.8)
+	],
+	nose: [
+		cut('M118 142C117 129 145 127 146 142C147 156 119 157 118 142Z', CLOTH.yellow, 3.4),
+		line('M125 137C127 134 130 133 133 133', 2.6, 'rgb(253 246 227 / 0.85)')
 	],
 	feature: [
 		cut('M92 92L84 60C108 66 142 66 166 59L158 92C138 99 112 99 92 92Z', CLOTH.brick),
@@ -254,10 +273,15 @@ const tamsin: Art = {
 	],
 	pivot: [124, 52],
 	eyes: [
-		{ x: 109, y: 126, r: 8, kind: 'crescent' },
-		{ x: 150, y: 125, r: 8, kind: 'crescent' }
+		{ x: 107, y: 121, r: 12, h: 14, kind: 'crescent' },
+		{ x: 151, y: 120, r: 11, h: 14, kind: 'crescent' }
 	],
-	mouth: { x: 131, y: 170, size: 1, shut: 'M-20 -5C-10 5 10 5 20 -6' },
+	mouth: {
+		x: 131,
+		y: 166,
+		size: 0.95,
+		shut: 'M-26 -6C-13 9 13 9 26 -7M-26 -6L-30 -10M26 -7L30 -12'
+	},
 	nape: [122, 188],
 	chin: [128, 188],
 	bow: 0,
@@ -266,7 +290,6 @@ const tamsin: Art = {
 
 const corvin: Art = {
 	sleeve: CLOTH.ash,
-	mitten: CLOTH.sky,
 	skin: CLOTH.indigo,
 	body: [
 		cut(
@@ -306,23 +329,24 @@ const corvin: Art = {
 		),
 		shade('M78 122C76 94 88 74 102 66C90 92 90 146 108 182C90 176 80 152 78 122Z')
 	],
+	nose: [],
 	feature: [
 		cut('M130 120L228 141L131 160C137 148 137 133 130 120Z', CLOTH.ivory),
 		patch('M136 139L226 141L133 158C136 152 137 146 136 139Z', '#d8caa2'),
 		line('M136 139L226 141', 1.8),
-		line('M163 128L161 153M191 134L190 148', 1.4, 'rgb(16 26 51 / 0.5)'),
+		line('M163 128L161 153M191 134L190 148', 1.4, 'rgb(31 22 20 / 0.5)'),
 		{ d: 'M144 131C156 128 164 138 178 135', w: 2.4, stroke: CLOTH.brick, dash: '3 4.5' },
 		line('M184 134L191 140M191 134L184 140', 2.2, CLOTH.brick),
-		line('M93 92C101 95 110 99 118 104M136 101C143 96 150 92 158 91', 4.6)
+		line('M86 88C97 88 108 93 116 101M130 99C137 91 147 87 157 87', 5.4)
 	],
 	upright: null,
 	loose: [],
 	pivot: [134, 140],
 	eyes: [
-		{ x: 107, y: 112, r: 10, kind: 'lidded' },
-		{ x: 145, y: 109, r: 9, kind: 'lidded' }
+		{ x: 105, y: 108, r: 13, h: 19, kind: 'lidded' },
+		{ x: 137, y: 106, r: 12.5, h: 18.5, kind: 'lidded' }
 	],
-	mouth: { x: 128, y: 170, size: 0.75, shut: 'M-14 0C-6 -4 6 -3 14 1' },
+	mouth: { x: 126, y: 169, size: 0.6, shut: 'M-16 1C-7 -5 7 -4 16 2' },
 	nape: [122, 180],
 	chin: [126, 182],
 	bow: 0,
@@ -331,7 +355,6 @@ const corvin: Art = {
 
 const sorrel: Art = {
 	sleeve: CLOTH.brick,
-	mitten: CLOTH.leaf,
 	skin: CLOTH.leaf,
 	body: [
 		cut(
@@ -343,7 +366,7 @@ const sorrel: Art = {
 		line('M110 214L134 212M110 236L134 234M110 258L134 256M110 280L134 278', 3, CLOTH.yellow),
 		stitch(
 			'M60 290C74 293 90 295 104 296M142 296C158 295 172 293 184 290',
-			'rgb(239 228 198 / 0.7)'
+			'rgb(247 234 208 / 0.7)'
 		)
 	],
 	neck: [
@@ -358,7 +381,7 @@ const sorrel: Art = {
 		line(
 			'M82 122L164 121M80 141L166 140M78 160L168 159M76 180L170 179',
 			1.4,
-			'rgb(16 26 51 / 0.45)'
+			'rgb(31 22 20 / 0.45)'
 		),
 		cut('M74 180L172 178L170 195C138 202 108 202 78 196Z', CLOTH.wood, 2.8)
 	],
@@ -375,19 +398,24 @@ const sorrel: Art = {
 			2.8
 		),
 		line('M94 30C108 16 136 14 160 24', 1.8),
-		cut('M134 66C146 62 158 72 154 79C150 84 138 83 134 78', '#84944a', 2.4),
-		patch('M92 84a9 7 0 1 0 18 0a9 7 0 1 0 -18 0Z', 'rgb(168 87 62 / 0.4)'),
-		line('M100 44C106 37 116 37 122 42M144 42C150 36 158 37 163 42', 3)
+		patch('M92 84a9 7 0 1 0 18 0a9 7 0 1 0 -18 0Z', 'rgb(214 74 48 / 0.4)'),
+		line('M96 40C102 32 112 31 119 36M139 35C146 30 155 31 160 38', 3.6)
 	],
+	nose: [cut('M124 76C124 66 148 64 149 75C150 86 125 87 124 76Z', '#8a9a45', 3)],
 	feature: [cut('M88 104L156 103L160 116C136 121 108 121 84 117Z', CLOTH.wood, 2.8)],
 	upright: null,
 	loose: [],
 	pivot: [122, 112],
 	eyes: [
-		{ x: 113, y: 62, r: 10.5, kind: 'round' },
-		{ x: 153, y: 61, r: 9.5, kind: 'round' }
+		{ x: 109, y: 60, r: 13, h: 18.5, kind: 'round' },
+		{ x: 142, y: 59, r: 12.5, h: 18, kind: 'round' }
 	],
-	mouth: { x: 136, y: 89, size: 0.75, shut: 'M-15 -3C-7 5 6 5 14 -4' },
+	mouth: {
+		x: 134,
+		y: 95,
+		size: 0.72,
+		shut: 'M-25 -6C-12 8 11 8 24 -8M-25 -6L-29 -10M24 -8L28 -13'
+	},
 	nape: [122, 112],
 	chin: [130, 118],
 	bow: 34,
@@ -396,8 +424,7 @@ const sorrel: Art = {
 
 const wick: Art = {
 	sleeve: CLOTH.ivory,
-	mitten: CLOTH.ash,
-	skin: '#8f918b',
+	skin: '#8d8f84',
 	body: [
 		cut(
 			'M88 186C76 210 62 254 52 304L194 304C186 256 170 210 154 185C136 178 106 178 88 186Z',
@@ -423,21 +450,23 @@ const wick: Art = {
 			CLOTH.ash
 		),
 		shade('M88 72L104 70C96 104 96 156 108 187C100 186 93 182 90 177C80 148 82 104 88 72Z'),
-		cut(
-			'M128 116C130 116 138 116 140 118C146 132 150 146 148 152C144 159 130 159 126 153C124 146 126 130 128 116Z',
-			'#96978f',
-			2.4
-		),
 		line(
-			'M100 134C105 138 112 138 117 135M147 134C151 137 156 137 160 134',
+			'M96 150C102 154 110 154 116 150M144 150C149 153 155 153 159 150',
 			1.8,
-			'rgb(16 26 51 / 0.6)'
+			'rgb(31 22 20 / 0.6)'
+		)
+	],
+	nose: [
+		cut(
+			'M122 128C126 126 134 126 137 129C142 140 150 150 146 159C141 166 124 166 120 158C117 150 121 140 122 128Z',
+			'#c9b79c',
+			3.2
 		)
 	],
 	feature: [
 		cut('M100 14L150 12L192 92C152 106 98 107 58 95Z', CLOTH.yellow),
 		shade('M100 14L112 14L92 102C80 101 68 98 58 95Z'),
-		line('M113 14L96 101M126 13L127 104M138 13L160 100', 1.8, 'rgb(16 26 51 / 0.5)'),
+		line('M113 14L96 101M126 13L127 104M138 13L160 100', 1.8, 'rgb(31 22 20 / 0.5)'),
 		cut('M98 13C112 5 140 4 152 11C142 18 110 19 98 13Z', CLOTH.brick, 2.4),
 		line(
 			'M62 97L60 108M74 100L73 111M87 102L86 113M101 104L100 115M115 105L115 116M130 105L130 116M144 104L145 115M158 101L159 112M172 98L174 109M185 94L187 105',
@@ -450,10 +479,10 @@ const wick: Art = {
 	loose: [line('M176 98L177 138', 2), cut(dot(177, 144, 6), CLOTH.brick, 2.2)],
 	pivot: [176, 98],
 	eyes: [
-		{ x: 108, y: 128, r: 9, kind: 'lidded' },
-		{ x: 154, y: 128, r: 7.5, kind: 'lidded' }
+		{ x: 107, y: 129, r: 13, h: 17, kind: 'lidded' },
+		{ x: 146, y: 129, r: 12, h: 16, kind: 'lidded' }
 	],
-	mouth: { x: 128, y: 172, size: 0.8, shut: 'M-18 1L17 -1' },
+	mouth: { x: 128, y: 175, size: 0.6, shut: 'M-24 1L24 -1' },
 	nape: [122, 186],
 	chin: [126, 188],
 	bow: 0,
@@ -462,37 +491,49 @@ const wick: Art = {
 
 export const ART: Record<PuppetId, Art> = { oriel, bix, tamsin, corvin, sorrel, wick };
 
-/** Sleeve and mitten, drawn hanging straight down from the shoulder and from the elbow. */
-export const ARM = {
-	upper: 44,
-	lower: 56,
-	sleeve: 'M-14 -6C-17 12 -16 32 -13 48C-6 54 8 54 14 47C16 32 15 12 13 -7C6 -15 -8 -15 -14 -6Z',
-	cuff: 'M-13 -5C-16 8 -17 20 -18 32C-8 38 9 38 18 31C16 19 15 7 13 -5C7 -12 -7 -12 -13 -5Z',
-	mitten:
-		'M-12 30C-20 40 -21 58 -11 66C-3 72 9 70 13 61C15 57 15 52 14 48C20 50 26 44 24 38C22 32 16 30 11 30C4 34 -5 34 -12 30Z',
-	crease: 'M-3 66L-2 57M5 66L5 57'
-} as const;
-
 /**
- * Bends an arm of two parts so the mitten touches a point. Returns the shoulder and elbow turns in
- * degrees, for parts drawn hanging down. `bend` picks which way the elbow sticks out.
+ * An arm is a length of rubber hose: no elbow, always about as long. Bends it from the shoulder to
+ * the wrist, bulging to one side, and says which way the hand then points.
  */
-export function reach(
+export function hose(
 	[sx, sy]: [number, number],
-	[tx, ty]: [number, number],
-	bend: 1 | -1
-): [number, number] {
-	const { upper, lower } = ARM;
-	const dx = tx - sx;
-	const dy = ty - sy;
-	const far = Math.min(upper + lower - 0.5, Math.max(lower - upper + 0.5, Math.hypot(dx, dy)));
-	const degrees = 180 / Math.PI;
-	const toward = Math.atan2(-dx, dy);
-	const atShoulder = Math.acos((upper ** 2 + far ** 2 - lower ** 2) / (2 * upper * far));
-	const atElbow = Math.acos((upper ** 2 + lower ** 2 - far ** 2) / (2 * upper * lower));
+	[wx, wy]: [number, number],
+	side: 1 | -1
+): { d: string; turn: number } {
+	const LENGTH = 92;
+	const dx = wx - sx;
+	const dy = wy - sy;
+	const far = Math.max(1, Math.hypot(dx, dy));
+	const bulge = (side * 0.62 * Math.sqrt(Math.max(0, LENGTH ** 2 - far ** 2))) / far;
 	const round = (n: number) => Math.round(n * 10) / 10;
-	return [
-		round((toward + bend * atShoulder) * degrees),
-		round(-bend * (Math.PI - atElbow) * degrees)
+	const at = (part: number): [number, number] => [
+		round(sx + dx * part - dy * bulge),
+		round(sy + dy * part + dx * bulge)
 	];
+	const [ax, ay] = at(0.2);
+	const [bx, by] = at(0.8);
+	return {
+		d: `M${sx} ${sy}C${ax} ${ay} ${bx} ${by} ${round(wx)} ${round(wy)}`,
+		turn: round((Math.atan2(bx - wx, wy - by) * 180) / Math.PI)
+	};
 }
+
+/** The glove, hanging straight down from the wrist at 0,0. Fingers are fat lines, thumb last. */
+export const GLOVES = {
+	rest: {
+		palm: 'M-13 9C-17 20 -14 31 -3 33C9 34 16 27 14 9Z',
+		fingers: ['M-6 27C-8 33 -7 36 -5 38', 'M2 29C2 35 3 38 4 40', 'M9 26C11 31 11 34 11 36'],
+		thumb: 'M-9 15C-16 18 -18 24 -14 29'
+	},
+	open: {
+		palm: 'M-13 9C-16 20 -13 29 -1 30C11 30 16 21 14 9Z',
+		fingers: ['M-6 25C-10 33 -12 39 -13 45', 'M2 26C2 36 3 43 4 49', 'M10 23C15 31 18 36 21 41'],
+		thumb: 'M-9 15C-17 17 -23 19 -28 18'
+	},
+	point: {
+		palm: 'M-13 9C-17 20 -14 30 -2 31C10 31 16 25 14 9Z',
+		fingers: ['M-6 25C-7 35 -7 42 -6 48', 'M3 28C5 32 5 34 5 36', 'M10 25C13 29 13 31 13 33'],
+		thumb: 'M9 14C17 18 17 26 9 28'
+	}
+} as const;
+export type GloveKind = keyof typeof GLOVES;

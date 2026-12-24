@@ -38,3 +38,8 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Model `-pro` dan `chat-latest` tidak ditawarkan di akun OpenAI | Menolak `effort` rendah, dan `-pro` bisa berpikir lebih lama dari batas 90 detik | `effort` khusus per model |
 | 2026-12-24 | Panggilan alat Gemini tanpa tanda tangan memakai nilai resmi Google | Percakapan yang dimulai dengan model lain tetap bisa dilanjutkan | Menolak Gemini di Ask the Lab |
 | 2026-12-24 | Ukuran "unreadable" di lab dibiarkan | Terkunci di `prereg-v1`, dan data yang terbit memang nol jawaban ditolak | Mengubahnya sekarang |
+| 2026-12-24 | Rupa diganti ke kartun "rubber hose" 1930-an, buatan sendiri | Permintaan pemilik. E3 belum punya jawaban, jadi tidak ada data lama yang bercampur | Meniru tokoh atau huruf The Cuphead Show! |
+| 2026-12-24 | Bix memakai sepatu bot, bukan cangkir | Tokoh berkepala cangkir bersarung tangan putih terlalu dekat dengan Cuphead | Tetap cangkir |
+| 2026-12-24 | Tangan model kuat menjadi beledu ungu | Semua boneka kini bersarung tangan putih, jadi putih tidak boleh lagi menandai model kuat | Sarung tangan putih |
+| 2026-12-24 | Huruf judul Corben, menggantikan Bagel Fat One | Berasal dari huruf 1930-an dan berlisensi OFL | Huruf buatan tangan mirip serialnya |
+| 2026-12-24 | Iris membuka tanpa menahan kalimat pertama | GDD bagian 9: kalimat muncul dalam 0,4 detik | Kartu judul yang harus ditunggu |

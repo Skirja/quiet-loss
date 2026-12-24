@@ -10,8 +10,12 @@
 	interface Props {
 		scene: Scene;
 		mode?: StageMode;
+		/** Open with a black iris, the way a short film begins. */
+		iris?: boolean;
+		/** Shut it again. */
+		closing?: boolean;
 	}
-	let { scene, mode = 'full' }: Props = $props();
+	let { scene, mode = 'full', iris = mode === 'full', closing = false }: Props = $props();
 
 	const SIDES = ['seller', 'buyer'] as const;
 	const small = $derived(mode === 'small');
@@ -33,74 +37,128 @@
 <!-- A picture of the negotiation. Every room also says it in words, so readers skip this. -->
 <div class={['stage', small ? 'small' : 'full']} aria-hidden="true">
 	<div class="booth">
-		<div class="show">
-			<svg
-				class="backdrop"
-				viewBox="0 0 880 340"
-				preserveAspectRatio="xMidYMax slice"
-				focusable="false"
-			>
-				<ellipse cx="150" cy="300" rx="210" ry="230" fill="#1c437f" />
-				<ellipse cx="730" cy="300" rx="210" ry="230" fill="#1c437f" />
-				<path
-					d="M250 340L250 236L238 236L262 190L352 186L378 234L366 235L366 340ZM398 340L398 262L386 262L404 226L486 224L506 260L494 261L494 340ZM520 340L520 240L508 241L534 182L618 186L640 238L628 239L628 340Z"
-					fill="#133166"
-				/>
-				<path
-					d="M238 236C246 246 258 246 266 236C276 246 288 246 296 236C306 246 318 246 326 235C336 246 348 246 356 235C364 243 372 242 378 234M386 262C394 271 404 271 412 262C422 271 434 271 442 261C452 271 464 271 472 261C482 269 496 269 506 260M508 241C518 251 530 251 540 240C550 251 564 251 574 239C584 250 598 250 608 239C618 248 632 248 640 238"
-					fill="none"
-					stroke="#0e2a5c"
-					stroke-width="4"
-				/>
-			</svg>
-			<Bulbs />
-			{#each SIDES as side (side)}
-				<div class={['actor', side]}>
-					<Puppet who={scene[side].puppet} state={scene[side].state} {side} />
-				</div>
-			{/each}
-			<div class="talk aside">{@render talk()}</div>
-		</div>
-
-		<div class="lip">
-			<svg viewBox="0 0 880 30" preserveAspectRatio="none" focusable="false">
-				<path
-					class="plank"
-					d="M-6 3L210 1L216 4L470 2L668 3L886 1L886 29L640 27L634 30L300 28L-6 30Z"
-				/>
-				<path
-					class="grain"
-					d="M12 9C120 6 190 12 300 9M360 20C460 17 560 23 660 20M700 10C760 8 820 12 868 9M60 22C110 20 150 23 210 21"
-				/>
-			</svg>
-			{#each SIDES as side (side)}<span class={side}>{scene[side].label}</span>{/each}
-		</div>
-
-		<div class="price"><PriceLine {scene} /></div>
-
-		<div class="below">
-			<div class="under">
-				<svg viewBox="0 0 880 110" preserveAspectRatio="none" focusable="false">
+		<div class={['film', iris && 'iris', closing && 'closing']}>
+			<div class="show">
+				<svg
+					class="backdrop"
+					viewBox="0 0 880 340"
+					preserveAspectRatio="xMidYMax slice"
+					focusable="false"
+				>
+					<!-- A fairground at dusk in thin washes. No outlines: only the players get ink. -->
 					<path
-						d="M-5 96L885 92L885 115L-5 115Z"
-						fill="#6d4a30"
-						stroke="#101a33"
-						stroke-width="3"
+						d="M-10 232C90 190 170 214 262 196C372 174 440 206 540 188C650 168 760 198 890 176L890 350L-10 350Z"
+						fill="#5f9a8c"
 					/>
-					<path d="M0 0L26 0L60 96L34 97ZM880 0L854 0L820 95L846 94Z" fill="#17356c" />
+					<path
+						d="M-10 262C110 226 210 250 330 232C470 212 600 250 720 228C800 214 850 222 890 216L890 350L-10 350Z"
+						fill="#3f7f78"
+					/>
+					<g fill="none" stroke="#3f7f78" stroke-width="4">
+						<circle cx="440" cy="150" r="74" />
+						<circle cx="440" cy="150" r="62" stroke-width="2" />
+						<path
+							d="M440 76L440 224M366 150L514 150M388 98L492 202M492 98L388 202M440 150L398 262M440 150L482 262"
+							stroke-width="3"
+						/>
+					</g>
+					<path
+						d="M431 70h18v14h-18zM505 143h18v14h-18zM357 143h18v14h-18zM484 91h18v14h-18zM378 91h18v14h-18zM484 195h18v14h-18zM378 195h18v14h-18z"
+						fill="#c9764f"
+					/>
+					<g>
+						<path
+							d="M196 350L200 226C240 216 296 176 306 150C318 178 372 216 412 226L414 350Z"
+							fill="#e8c78f"
+						/>
+						<path
+							d="M196 350L200 226C222 220 244 208 262 194L246 350ZM290 350L300 168L306 150L313 168L326 350ZM366 350L350 196C370 210 390 220 412 226L414 350Z"
+							fill="#c9764f"
+						/>
+						<path
+							d="M196 350L200 226C214 222 228 216 240 210L226 350Z"
+							fill="#7a3f35"
+							opacity="0.4"
+						/>
+						<path d="M306 150L306 132L330 138L306 145" fill="#e8c78f" />
+					</g>
+					<g>
+						<path
+							d="M506 350L510 252C540 244 574 214 582 194C592 214 626 244 656 252L660 350Z"
+							fill="#e8c78f"
+						/>
+						<path
+							d="M506 350L510 252C526 248 542 238 554 228L544 350ZM570 350L578 206L582 194L587 206L598 350ZM628 350L612 230C626 242 640 248 656 252L660 350Z"
+							fill="#4d7f8c"
+						/>
+						<path d="M582 194L582 178L602 183L582 189" fill="#c9764f" />
+					</g>
+					<path
+						d="M-10 312C120 300 260 316 420 306C580 298 720 314 890 302L890 350L-10 350Z"
+						fill="#2c5f5b"
+					/>
+					<!-- Brush marks where a wash dried unevenly. -->
+					<path
+						d="M20 60C120 44 230 66 330 52C250 78 120 84 20 60ZM560 96C660 78 780 96 868 82C790 112 650 118 560 96ZM60 132C110 122 170 132 214 126C170 146 100 148 60 132ZM700 142C752 134 800 142 850 136C806 156 740 158 700 142Z"
+						fill="#fff1cf"
+						opacity="0.34"
+					/>
+					<path
+						d="M30 276C130 262 200 282 300 270C210 296 110 298 30 276ZM620 270C700 256 800 276 870 262C800 290 700 292 620 270Z"
+						fill="#a9cfae"
+						opacity="0.25"
+					/>
 				</svg>
+				<Bulbs />
 				{#each SIDES as side (side)}
-					{const hand = $derived(scene[side].hand)}
-					<!-- Not in the page while it is a secret, and unseen until the cloth moves. -->
-					{#if hand}<div class={['hand', side, scene.curtain]}>
-							<Hand kind={hand.kind} name={hand.name} />
-						</div>{/if}
+					<div class={['actor', side]}>
+						<Puppet who={scene[side].puppet} state={scene[side].state} {side} />
+					</div>
 				{/each}
-				<Curtain open={scene.curtain === 'open'} />
+				<div class="talk aside">{@render talk()}</div>
 			</div>
-			{#if !small}
-				<div class={['talk pinned', scene.curtain]}>{@render talk()}</div>
-			{/if}
+
+			<div class="lip">
+				<svg viewBox="0 0 880 30" preserveAspectRatio="none" focusable="false">
+					<path
+						class="plank"
+						d="M-6 3L210 1L216 4L470 2L668 3L886 1L886 29L640 27L634 30L300 28L-6 30Z"
+					/>
+					<path
+						class="grain"
+						d="M12 9C120 6 190 12 300 9M360 20C460 17 560 23 660 20M700 10C760 8 820 12 868 9M60 22C110 20 150 23 210 21"
+					/>
+				</svg>
+				{#each SIDES as side (side)}<span class={side}>{scene[side].label}</span>{/each}
+			</div>
+
+			<div class="price"><PriceLine {scene} /></div>
+
+			<div class="below">
+				<div class="under">
+					<svg viewBox="0 0 880 110" preserveAspectRatio="none" focusable="false">
+						<path
+							d="M-5 96L885 92L885 115L-5 115Z"
+							fill="#7a4526"
+							stroke="#1f1614"
+							stroke-width="3.5"
+						/>
+						<path d="M0 0L26 0L60 96L34 97ZM880 0L854 0L820 95L846 94Z" fill="#2b5a5a" />
+					</svg>
+					{#each SIDES as side (side)}
+						{const hand = $derived(scene[side].hand)}
+						<!-- Not in the page while it is a secret, and unseen until the cloth moves. -->
+						{#if hand}<div class={['hand', side, scene.curtain]}>
+								<Hand kind={hand.kind} name={hand.name} />
+							</div>{/if}
+					{/each}
+					<Curtain open={scene.curtain === 'open'} />
+				</div>
+				{#if !small}
+					<div class={['talk pinned', scene.curtain]}>{@render talk()}</div>
+				{/if}
+			</div>
+			<div class="print"></div>
 		</div>
 	</div>
 </div>
@@ -123,12 +181,12 @@
 	/* Heights in cqw add up to the ratio: 62.5 is 16:10, 125 is 4:5, 80 is 5:4. */
 	.booth {
 		position: relative;
-		display: flow-root;
+		isolation: isolate;
 		overflow: hidden;
-		border-radius: 10px 7px 9px 6px;
-		border: 3px solid var(--ink);
-		background: var(--deep);
-		color: var(--bulb);
+		border-radius: 12px 9px 11px 8px;
+		border: 4px solid var(--ink);
+		background: var(--ink);
+		color: var(--cel);
 
 		--show: 36.5cqw;
 		--lip: 3.6cqw;
@@ -148,9 +206,56 @@
 		--say-packed: clamp(0.72rem, 1.5cqw, 0.8125rem);
 		--hand-name: clamp(0.8125rem, 1.8cqw, 1rem);
 	}
+	.film {
+		position: relative;
+		display: flow-root;
+		background: var(--wing);
+	}
+	.iris {
+		animation: iris 800ms cubic-bezier(0.6, 0, 0.4, 1);
+	}
+	/* It ends on black and stays there until a new film begins. */
+	.closing {
+		animation: iris-out 600ms cubic-bezier(0.6, 0, 0.6, 1) forwards;
+	}
+	/* The wear of an old print: grain everywhere, now and then a scratch. Too faint to hide a word. */
+	.print {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+	.print::before {
+		content: '';
+		position: absolute;
+		inset: -40px;
+		background: url('../assets/grain.svg');
+		opacity: 0.45;
+	}
+	.full .print::before {
+		animation: grain 0.8s steps(1) infinite;
+	}
+	.full .print::after {
+		content: '';
+		position: absolute;
+		inset: 0 auto;
+		left: 0;
+		width: 1.5px;
+		background: var(--cel);
+		opacity: 0;
+		animation: scratch 9s steps(1) infinite;
+	}
 	.show {
 		position: relative;
 		height: var(--show);
+		background: linear-gradient(#4f968f, #9cc3a4 42%, #f3cf95 72%, #eab077);
+	}
+	/* The corners of the frame fall dark, as they did on film. */
+	.show::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(31 22 20 / 0.34));
 	}
 	.backdrop,
 	.lip svg,
@@ -162,6 +267,7 @@
 	}
 	.actor {
 		position: absolute;
+		z-index: 1;
 		bottom: -0.6cqw;
 		width: calc(var(--puppet) * 0.8);
 	}
@@ -194,12 +300,17 @@
 	.aside .below {
 		align-items: flex-start;
 	}
+	/* Above the grain: nothing may come between a reader and the words. */
+	.talk {
+		z-index: 3;
+	}
 	.pinned {
 		display: none;
 	}
 
 	.lip {
 		position: relative;
+		z-index: 2;
 		height: var(--lip);
 	}
 	.lip path {
@@ -250,7 +361,7 @@
 		/* Painted on its own, so a closed curtain is the same picture whatever happens above it. */
 		will-change: transform;
 		border-top: 2px solid var(--ink);
-		background: #0a1f47;
+		background: #143439;
 	}
 	.hand {
 		position: absolute;
@@ -279,6 +390,9 @@
 		--say-middle: clamp(0.75rem, 2.1cqw, 1.1rem);
 		--say-long: clamp(0.72rem, 1.95cqw, 1rem);
 		--say-packed: var(--say-long);
+		/* No room above the rope here: the numbers would slip behind the board. */
+		--end-at: 0.65em;
+		--end-by: 0;
 	}
 
 	/* A card about 300px wide: 5:4, so the price stays readable. */
@@ -360,6 +474,77 @@
 		}
 		.hand.buyer {
 			--name-right: auto;
+		}
+	}
+
+	@keyframes iris {
+		from {
+			clip-path: circle(0% at 50% 38%);
+		}
+		to {
+			clip-path: circle(110% at 50% 38%);
+		}
+	}
+	@keyframes iris-out {
+		from {
+			clip-path: circle(110% at 50% 38%);
+		}
+		to {
+			clip-path: circle(0% at 50% 38%);
+		}
+	}
+	@keyframes grain {
+		0% {
+			transform: translate(0, 0);
+		}
+		17% {
+			transform: translate(-31px, 18px);
+		}
+		34% {
+			transform: translate(22px, -27px);
+		}
+		51% {
+			transform: translate(-14px, -35px);
+		}
+		68% {
+			transform: translate(36px, 11px);
+		}
+		85% {
+			transform: translate(9px, 33px);
+		}
+	}
+	@keyframes scratch {
+		0%,
+		62%,
+		65%,
+		100% {
+			opacity: 0;
+		}
+		1% {
+			opacity: 0.28;
+			transform: translateX(23cqw);
+		}
+		2% {
+			opacity: 0.16;
+			transform: translateX(23.4cqw);
+		}
+		3% {
+			opacity: 0;
+		}
+		63% {
+			opacity: 0.24;
+			transform: translateX(71cqw);
+		}
+		64% {
+			opacity: 0.14;
+			transform: translateX(70.7cqw);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.film,
+		.print::before,
+		.print::after {
+			animation: none !important;
 		}
 	}
 </style>

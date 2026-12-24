@@ -44,7 +44,7 @@
 				patternUnits="userSpaceOnUse"
 				patternTransform="rotate(45)"
 			>
-				<rect width="7" height="7" fill="color-mix(in srgb, var(--card) 45%, var(--bulb))" />
+				<rect width="7" height="7" fill="color-mix(in srgb, var(--card) 45%, var(--cel))" />
 				<line x1="0" x2="0" y1="0" y2="7" stroke="var(--card)" stroke-width="3" />
 			</pattern>
 		</defs>
@@ -128,7 +128,7 @@
 		font: 500 12px var(--mono);
 		fill: var(--ink);
 		paint-order: stroke;
-		stroke: var(--bulb);
+		stroke: var(--cel);
 		stroke-width: 4px;
 	}
 	.note {

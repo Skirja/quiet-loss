@@ -1,11 +1,12 @@
 <script lang="ts">
-	// The tarp canopy and a wire of bulbs. One bulb has died; nobody replaced it.
+	// A striped awning and a wire of bulbs. One bulb has died; nobody replaced it.
 	const SCALLOPS = Array.from({ length: 12 }, (_, i) => {
 		const x = i * 80 - 40;
 		const dip = [0, 3, -2, 4, 1, -3, 2, 0, 4, -2, 1, 3][i] ?? 0;
 		return {
-			fill: i % 2 ? '#2a5fae' : '#1b4f9c',
+			fill: i % 2 ? '#c8472d' : '#f7e6c0',
 			d: `M${x} -4L${x + 80} -4L${x + 80} ${34 + dip}C${x + 72} ${56 + dip} ${x + 14} ${58 - dip} ${x} ${36 - dip}Z`,
+			shade: `M${x + 58} -4L${x + 80} -4L${x + 80} ${34 + dip}C${x + 76} ${46 + dip} ${x + 68} ${51} ${x + 60} ${52}C${x + 66} 34 ${x + 62} 12 ${x + 58} -4Z`,
 			band: `M${x} ${26 - dip}C${x + 26} ${31 - dip} ${x + 54} ${31 + dip} ${x + 80} ${25 + dip}`
 		};
 	});
@@ -40,6 +41,7 @@
 	{/each}
 	{#each SCALLOPS as s (s.d)}
 		<path class="cloth" d={s.d} fill={s.fill} />
+		<path class="fold" d={s.shade} />
 		<path class="stripe" d={s.band} />
 	{/each}
 	<path class="stitch" d="M0 8C120 12 240 6 360 9C480 13 600 6 720 9C780 11 830 8 880 8" />
@@ -53,7 +55,7 @@
 		height: var(--canopy);
 		overflow: visible;
 	}
-	path:not(.cloth) {
+	path:not(.cloth, .fold) {
 		fill: none;
 	}
 	path {
@@ -62,39 +64,43 @@
 		stroke-linejoin: round;
 	}
 	.cloth {
-		stroke-width: 2.6;
+		stroke-width: 3.6;
+	}
+	/* A brush of shadow down one side of every scallop. */
+	.fold {
+		fill: rgb(31 22 20 / 0.16);
+		stroke: none;
 	}
 	.stripe {
-		stroke: var(--orange);
-		stroke-width: 4;
-		opacity: 0.85;
+		stroke: var(--card);
+		stroke-width: 4.5;
 	}
 	.stitch {
-		stroke: var(--bulb);
+		stroke: var(--ink);
 		stroke-width: 1.8;
 		stroke-dasharray: 7 6;
-		opacity: 0.4;
+		opacity: 0.35;
 	}
 	.wire {
 		stroke-width: 2.6;
 	}
 	svg .glass {
-		fill: #51608a;
-		stroke-width: 2.2;
+		fill: #7d8a80;
+		stroke-width: 3;
 	}
 	svg .lit {
-		fill: #cdb475;
+		fill: #ffdc83;
 	}
 	.glow {
-		fill: #cdb475;
-		opacity: 0.1;
+		fill: #ffe6a0;
+		opacity: 0.32;
 	}
 	.filament {
 		stroke-width: 1.3;
 		opacity: 0.6;
 	}
 	svg .socket {
-		fill: #6d4a30;
+		fill: #7a4526;
 		stroke-width: 2;
 	}
 </style>

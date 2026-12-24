@@ -1,7 +1,7 @@
 @font-face {
-	font-family: 'Bagel Fat One';
-	src: url('./assets/fonts/bagel-fat-one-latin-400-normal.woff2') format('woff2');
-	font-weight: 400;
+	font-family: 'Corben';
+	src: url('./assets/fonts/corben-latin-700-normal.woff2') format('woff2');
+	font-weight: 700;
 	font-display: swap;
 }
 @font-face {
@@ -18,20 +18,22 @@
 }
 
 :root {
-	/* ART-DIRECTION section 2. --orange on --tarp is decoration only: 2.69 to 1. */
-	--tarp: #1b4f9c;
-	--deep: #0e2a5c;
-	--bulb: #fff4cf;
-	--ink: #101a33;
-	--card: #d9b27c;
-	--orange: #f2701d;
+	/* ART-DIRECTION section 2. --tomato on --paint is decoration only: 2.69 to 1. */
+	--paint: #1c5052;
+	--wing: #10282c;
+	--cel: #fbeccb;
+	--ink: #1f1614;
+	--card: #e2b765;
+	--tomato: #e8623a;
 	--gain: #1f6b45;
-	--loss: #b3261e;
+	--loss: #a8231c;
 
-	--sign: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+	--sign: 'Corben', 'Cooper Black', Georgia, serif;
 	--text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 	--mono: 'Martian Mono', ui-monospace, monospace;
-	--focus: var(--bulb);
+	--focus: var(--cel);
+	/* Lettering on the painted backdrop is cut out and throws a hard shadow. */
+	--drop: 0.045em 0.07em 0 var(--ink);
 	--page: 1120px;
 	--stage: 880px;
 }
@@ -44,19 +46,25 @@
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
-	background: var(--tarp);
+	background: var(--paint);
 }
 body {
 	margin: 0;
 	min-height: 100dvh;
 	font: 400 1.0625rem/1.55 var(--text);
-	color: var(--bulb);
-	background: var(--tarp);
+	color: var(--cel);
+	/* A wash of gouache on rough paper, never lighter than --cel can be read on. */
+	background:
+		url('./assets/grain.svg'),
+		radial-gradient(60rem 34rem at 82% 4rem, rgb(74 130 118 / 0.42), transparent 70%),
+		radial-gradient(46rem 30rem at 4% 34rem, rgb(16 40 44 / 0.5), transparent 72%),
+		radial-gradient(70rem 40rem at 70% 78rem, rgb(16 40 44 / 0.45), transparent 70%), var(--paint);
 }
-/* The Lab is the same market by daylight. */
+/* The Lab is the trade paper, read by daylight. */
 .day {
 	--focus: var(--ink);
-	background: var(--bulb);
+	--drop: 0.04em 0.05em 0 var(--card);
+	background: var(--cel);
 	color: var(--ink);
 }
 h1,
@@ -79,15 +87,17 @@ fieldset {
 h1,
 h2 {
 	font-family: var(--sign);
-	font-weight: 400;
-	line-height: 1.08;
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	text-shadow: var(--drop);
 	text-wrap: balance;
 }
 h1 {
-	font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+	font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.95rem);
 }
 h2 {
-	font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+	font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.1rem);
 }
 h3 {
 	font-size: 1.1875rem;
@@ -137,7 +147,7 @@ button:disabled {
 	white-space: nowrap;
 }
 
-/* Buttons. The orange one is the single main action on a screen. */
+/* Buttons. The tomato one is the single main action on a screen. */
 .btn {
 	display: inline-flex;
 	align-items: center;
@@ -145,31 +155,40 @@ button:disabled {
 	gap: 0.5rem;
 	min-height: 48px;
 	padding: 0.6rem 1.25rem;
-	border: 2px solid currentColor;
-	border-radius: 10px;
+	border: 2.5px solid currentColor;
+	border-radius: 15px 18px 14px 19px / 17px 14px 18px 15px;
 	background: transparent;
 	font-weight: 650;
 	line-height: 1.2;
 	text-align: center;
 	text-decoration: none;
+	transition:
+		translate 90ms ease-out,
+		box-shadow 90ms ease-out;
 }
 .btn:hover:not(:disabled) {
 	background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .btn-main {
-	border-color: var(--bulb);
-	background: var(--orange);
+	border-color: var(--cel);
+	background: var(--tomato);
 	color: var(--ink);
 	font-size: 1.1875rem;
 	padding: 0.75rem 1.6rem;
+	box-shadow: 0 5px 0 var(--ink);
+}
+.btn-main:active:not(:disabled) {
+	translate: 0 4px;
+	box-shadow: 0 1px 0 var(--ink);
 }
 .btn-main:hover:not(:disabled) {
-	background: #ff8636;
+	background: #f47b52;
 }
 .btn:disabled {
 	border-style: dashed;
 	background: transparent;
 	color: inherit;
+	box-shadow: none;
 	opacity: 0.75;
 }
 .day .btn-main,
@@ -186,13 +205,57 @@ dialog .btn-main {
 	text-underline-offset: 0.18em;
 }
 
-/* Paper: what the visitor reads and fills in, lying on the blue tarp. */
+/* Paper: what the visitor reads and fills in. A printed card with a ruled edge. */
 .paper {
 	--focus: var(--ink);
-	background: var(--bulb);
+	--drop: 0.04em 0.05em 0 var(--card);
+	background: var(--cel);
 	color: var(--ink);
-	border-radius: 6px;
-	padding: clamp(1.1rem, 0.8rem + 1.4vw, 1.9rem);
+	border: 3px solid var(--ink);
+	border-radius: 9px 7px 10px 6px;
+	box-shadow:
+		inset 0 0 0 4px var(--cel),
+		inset 0 0 0 5.5px rgb(31 22 20 / 0.45),
+		5px 7px 0 rgb(31 22 20 / 0.55);
+	--pad: clamp(1rem, 0.55rem + 2vw, 2.1rem);
+	padding: var(--pad);
+}
+/* A portrait at the top of such a card: a puppet in front of one wash of paint. */
+.portrait {
+	display: grid;
+	justify-items: center;
+	margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+	overflow: hidden;
+	border-bottom: 3px solid var(--ink);
+	border-radius: 5px 3px 0 0;
+	background: linear-gradient(var(--from), var(--to));
+	--from: #4f968f;
+	--to: #a9cfae;
+}
+.portrait.oriel {
+	--from: #e8a24f;
+	--to: #f6d79b;
+}
+.portrait.corvin,
+.portrait.tamsin {
+	--from: #cf5a3c;
+	--to: #eba577;
+}
+/* The card a silent film shows between two scenes. */
+.intertitle {
+	--focus: var(--cel);
+	--drop: none;
+	background: var(--ink);
+	color: var(--cel);
+	border: 3px solid var(--ink);
+	border-radius: 9px 7px 10px 6px;
+	box-shadow:
+		inset 0 0 0 9px var(--ink),
+		inset 0 0 0 11.5px var(--cel),
+		inset 0 0 0 15px var(--ink),
+		inset 0 0 0 16px rgb(251 236 203 / 0.6),
+		5px 7px 0 rgb(31 22 20 / 0.55);
+	padding: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
 }
 
 @media (prefers-reduced-motion: reduce) {

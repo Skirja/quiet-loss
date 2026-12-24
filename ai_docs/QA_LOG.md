@@ -67,3 +67,11 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 - Perbaikannya ditinjau lagi oleh tiga sub agent. Mereka menemukan 25 hal, sebagian kecil, termasuk dua yang ditimbulkan perbaikan itu sendiri: fokus tidak kembali ke kotak teks di The Talk-Down, dan masuk lewat web yang terlupakan saat jendela mendapat fokus. Semuanya diperbaiki.
 - Uji baru: satu sisi ruang berdua melawan aturan aslinya dengan koneksi yang putus di tiap titik (`apps/web/test/room-client.test.ts`), serta uji browser untuk tautan yang ditempel ulang, akun yang mati di tengah permainan, dan jawaban yang dihapus dari halaman Privacy.
 - **Belum diuji:** tanda tangan Gemini dan `supportsCancellation` hanya mengikuti dokumentasi. Keduanya butuh akun Gemini dan Vercel.
+
+## Rupa kartun 1930-an
+
+- Diganti: warna, huruf judul, enam boneka, tangan, panggung, tirai, balon, kartu, ikon, kartu hasil, iris, butiran film, dan lagu pembuka. Tidak disentuh: prompt, barang, analisis, dan data.
+- Boneka tetap digambar sama untuk agen kuat dan lemah. Uji baru memastikan sarung tangan putih ada pada semua boneka dan tidak pada satu pun tangan di balik tirai.
+- **Ditemukan di potret dan diperbaiki:** nama pihak tertutup tangan boneka, angka ujung tali harga terpotong papan di panggung kecil, stempel DEAL melewati tepinya, ekor balon lepas di ponsel, butiran film menutupi kalimat di ponsel.
+- Dilihat pada lebar 360, 390, 1000, dan 1440 px. Panggung berjalan 61 fps di komputer ini.
+- **Belum diuji:** Safari dan Firefox, ponsel sungguhan, dan suara lagu pembuka dengan telinga.
