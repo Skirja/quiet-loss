@@ -19,7 +19,8 @@ export async function streamChat(
 	const { signal, onEvent } = options;
 	const info = PROVIDERS[account.provider];
 	const wire = WIRES[info.wire];
-	const signedIn = account.provider === 'chatgpt';
+	const chatGpt = account.provider === 'chatgpt';
+	const signedIn = account.signedIn ?? chatGpt;
 	signal?.throwIfAborted();
 
 	let text = '';
@@ -45,7 +46,7 @@ export async function streamChat(
 						? { 'x-opencode-session': request.conversation }
 						: {})
 				},
-				body: JSON.stringify(wire.body(request, request.thinks ? REASONING_ROOM : 0, signedIn)),
+				body: JSON.stringify(wire.body(request, request.thinks ? REASONING_ROOM : 0, chatGpt)),
 				// A provider that answers with a redirect must not receive the key a second time.
 				redirect: 'error',
 				signal: signal ?? null

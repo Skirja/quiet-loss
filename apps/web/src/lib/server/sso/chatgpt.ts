@@ -245,7 +245,13 @@ export async function refreshChatGpt(
 	};
 }
 
-export const revokeChatGpt = (refresh: string, clientId: string): Promise<unknown> =>
-	form(REVOKE, { token: refresh, token_type_hint: 'refresh_token', client_id: clientId }).catch(
-		() => null
-	);
+export const revokeChatGpt = (
+	refresh: string,
+	clientId: string,
+	config = chatGptConfig
+): Promise<unknown> =>
+	form(
+		REVOKE,
+		{ token: refresh, token_type_hint: 'refresh_token', client_id: clientId },
+		clientId === config.clientId ? config.clientSecret : ''
+	).catch(() => null);

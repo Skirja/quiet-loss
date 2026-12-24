@@ -21,6 +21,8 @@ export interface Account {
 	provider: ProviderId;
 	/** An API key or an access token. Never logged, never sent back to the page. */
 	secret: string;
+	/** True when `secret` came from a sign-in. A 401 then means "sign in again", not "wrong key". */
+	signedIn?: boolean;
 }
 
 export interface ChatRequest {

@@ -160,7 +160,7 @@ async function getJson(url: string, account: Account, options: CallOptions): Pro
 			signal: options.signal ?? AbortSignal.timeout(15_000)
 		});
 		if (!response.ok)
-			throw failureFor(response.status, account.provider === 'chatgpt', {
+			throw failureFor(response.status, account.signedIn ?? account.provider === 'chatgpt', {
 				reason: reasonOf((await response.text().catch(() => '')).slice(0, 4000))
 			});
 		return await response.json();

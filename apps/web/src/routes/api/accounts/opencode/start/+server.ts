@@ -5,7 +5,7 @@ import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ cookies, url, getClientAddress }) => {
 	if (!accountsEnabled) return Response.json({ status: 'unexpected' }, { status: 503 });
-	if (!(await allowed('opencode', getClientAddress(), 20, 3600)))
+	if (!(await allowed('opencode', getClientAddress(), 60, 3600)))
 		return Response.json({ status: 'unexpected' }, { status: 429 });
 	try {
 		const { deviceCode, userCode, url: open, interval, expiresAt } = await startDeviceSignIn();

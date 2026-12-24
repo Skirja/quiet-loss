@@ -31,7 +31,11 @@ export async function modelsFor(account: StoredAccount, now = Date.now()): Promi
 	return models;
 }
 
-export const asAccount = ({ provider, secret }: StoredAccount): Account => ({ provider, secret });
+export const asAccount = ({ provider, secret, kind }: StoredAccount): Account => ({
+	provider,
+	secret,
+	signedIn: kind === 'sso'
+});
 
 export interface Choice {
 	model: ModelInfo;
