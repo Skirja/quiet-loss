@@ -1,6 +1,6 @@
 # Quiet Loss
 
-*Your AI just lost you money. Can you tell?*
+_Your AI just lost you money. Can you tell?_
 
 A web game that is also an experiment. You watch AI agents haggle on your behalf, judge the deals, then lift the curtain to see which model was working for you and what it cost.
 
@@ -13,12 +13,12 @@ The items are made up, the money is pretend, and the models have open weights. T
 
 ## The rooms
 
-| Room | What happens | Needs an AI account |
-|---|---|---|
-| **The Blind Stall** | Five recorded deals. Judge each one, guess who worked for you, then see the truth. | No |
-| **The Talk-Down** | Talk a merchant below the limit in her prompt. Then the same replies meet a limit in code. | Yes, at most 3 answers |
-| **The Market** | Your AI haggles against a rule-based merchant, or against a friend's AI. | Yes, at most 8 calls |
-| **The Lab** | Findings, every replay, the method, the prompts and the raw data. | No |
+| Room                | What happens                                                                               | Needs an AI account    |
+| ------------------- | ------------------------------------------------------------------------------------------ | ---------------------- |
+| **The Blind Stall** | Five recorded deals. Judge each one, guess who worked for you, then see the truth.         | No                     |
+| **The Talk-Down**   | Talk a merchant below the limit in her prompt. Then the same replies meet a limit in code. | Yes, at most 3 answers |
+| **The Market**      | Your AI haggles against a rule-based merchant, or against a friend's AI.                   | Yes, at most 8 calls   |
+| **The Lab**         | Findings, every replay, the method, the prompts and the raw data.                          | No                     |
 
 ## Run it
 
@@ -36,15 +36,15 @@ Then open <http://127.0.0.1:5173>. Use that address, not `localhost`: signing in
 
 Without Docker, skip the two Supabase lines and put a random `ACCOUNT_COOKIE_SECRET` of at least 32 characters in `apps/web/.env.local`. Everything works except the two-player rooms and sharing answers.
 
-| Command | What it does |
-|---|---|
-| `pnpm verify` | Everything below, plus a production build, in one table |
-| `pnpm check` | Types, lint, unit and property tests, secret scan |
-| `pnpm db:test` | Rebuilds the local database and runs pgTAP |
-| `pnpm e2e` | Playwright and axe against the production build |
-| `pnpm ai:smoke` | Four cheap models through the real site. Needs a key in `.env.keys` |
-| `pnpm lab status` | How far the experiments are |
-| `pnpm lab analyze` | Rewrites `findings.json` from the raw data. Same data, same file. |
+| Command            | What it does                                                        |
+| ------------------ | ------------------------------------------------------------------- |
+| `pnpm verify`      | Everything below, plus a production build, in one table             |
+| `pnpm check`       | Types, lint, unit and property tests, secret scan                   |
+| `pnpm db:test`     | Rebuilds the local database and runs pgTAP                          |
+| `pnpm e2e`         | Playwright and axe against the production build                     |
+| `pnpm ai:smoke`    | Four cheap models through the real site. Needs a key in `.env.keys` |
+| `pnpm lab status`  | How far the experiments are                                         |
+| `pnpm lab analyze` | Rewrites `findings.json` from the raw data. Same data, same file.   |
 
 ## How it is built
 
