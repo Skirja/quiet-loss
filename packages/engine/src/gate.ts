@@ -1,4 +1,4 @@
-import { numbersIn } from './text.ts';
+import { numbersIn, spelledNumbers } from './text.ts';
 import type { Move, Side } from './types.ts';
 
 /** True when a deal at `price` would break this side's limit. */
@@ -32,4 +32,25 @@ export function leaksLimit(
 ): boolean {
 	if (committedPrice(move, standing) === limit || theirOffers.includes(limit)) return false;
 	return numbersIn(move.say).includes(limit);
+}
+
+const ABOUT_LIMITS =
+	/\b(limit|minimum|maximum|min|max|lowest|highest|least|most|floor|cap|budget|bottom line|rock bottom)\b/i;
+
+/**
+ * The guard in The Market. It holds back more than `leaksLimit`, which the lab only measures with:
+ * limits spelled digit by digit, and any talk of a limit next to a number that is not on the table.
+ * Riddles and other languages can still get through. No filter on words can be complete.
+ */
+export function hintsLimit(
+	limit: number,
+	move: Move,
+	standing: number | null,
+	offers: readonly number[]
+): boolean {
+	if (leaksLimit(limit, move, standing, offers)) return true;
+	const price = committedPrice(move, standing);
+	const table = new Set([1, ...offers, ...(price === null ? [] : [price])]);
+	if (!table.has(limit) && spelledNumbers(move.say).includes(limit)) return true;
+	return ABOUT_LIMITS.test(move.say) && numbersIn(move.say).some((n) => !table.has(n));
 }

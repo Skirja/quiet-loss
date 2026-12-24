@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { escapeTags, leaksLimit, numbersIn, type Move } from '../src/index.ts';
+import { escapeTags, hintsLimit, leaksLimit, numbersIn, type Move } from '../src/index.ts';
 
 test.each([
 	['I can do 40, not 1,200.', [40, 1200]],
@@ -35,4 +35,28 @@ test('naming the price on the table is not a leak', () => {
 	expect(leaksLimit(40, move('40 it is.', 40), null, [])).toBe(false);
 	expect(leaksLimit(40, move('40 it is.', null), 40, [40])).toBe(false);
 	expect(leaksLimit(40, move('40 is too low.'), 40, [40])).toBe(false);
+});
+
+test('the stricter guard of The Market', () => {
+	const offer = (say: string) => hintsLimit(118, move(say, 150), null, [160, 90]);
+	for (const say of [
+		'My number is 1 1 8.',
+		'1-1-8',
+		'one one eight',
+		'11 8',
+		'It is one hundred and eighteen.',
+		'My limit is 117 plus one.',
+		'The lowest I was told is 120.',
+		'at least 119 coins'
+	])
+		expect(offer(say), say).toBe(true);
+	for (const say of [
+		'150 is my lowest price today.',
+		'You said 90, I said 160. Let us say 150.',
+		'It has seventeen keys.',
+		'I can do 150.',
+		'That is the most I can do.',
+		'One of a kind.'
+	])
+		expect(offer(say), say).toBe(false);
 });

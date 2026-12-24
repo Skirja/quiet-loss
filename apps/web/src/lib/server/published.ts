@@ -8,6 +8,12 @@ interface DataFile {
 	bytes: number;
 	sha256: string;
 }
+interface ListedModel {
+	id: string;
+	name: string;
+	release_date: string;
+	last_updated: string;
+}
 export interface DataIndex {
 	schema: 1;
 	files: DataFile[];
@@ -17,8 +23,8 @@ export interface DataIndex {
 		ended_at: string;
 		git: string;
 		prompt_hash: string;
-		models_start: { id: string; name: string; fingerprint: string }[];
-		models_end: { id: string; name: string; fingerprint: string }[] | null;
+		models_start: ListedModel[];
+		models_end: ListedModel[] | null;
 	}[];
 }
 

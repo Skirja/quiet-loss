@@ -41,6 +41,14 @@ export interface TrialRow {
 	ms: number;
 }
 
+/** People left after the planned exclusions. */
+export async function countUsable(rows: TrialRow[]): Promise<{ people: number }> {
+	const people = new Set<string>();
+	for (const row of rows)
+		if (row.ms >= MIN_ANSWER_MS && (await loadReveal(row.stimulus))) people.add(row.session);
+	return { people: people.size };
+}
+
 /** The planned E3 analysis (RESEARCH sections 5 and 7), with people as the unit. */
 export async function summarize(rows: TrialRow[]) {
 	const people = new Map<string, { right: number; n: number; strong: number[]; small: number[] }>();

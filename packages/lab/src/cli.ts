@@ -59,7 +59,15 @@ async function catalogFor(plan: Plan) {
 			canonical_id: row.canonical_id,
 			release_date: row.release_date,
 			last_updated: row.last_updated,
-			fingerprint: sha256(JSON.stringify(row)).slice(0, 16),
+			// Only fields that describe the model. The first runs hashed the whole row, which also holds
+			// values that change with every request, so their fingerprints say nothing.
+			fingerprint: sha256(
+				JSON.stringify(
+					['id', 'name', 'canonical_id', 'release_date', 'last_updated', 'limit'].map(
+						(k) => row[k] ?? null
+					)
+				)
+			).slice(0, 16),
 			row
 		};
 	});

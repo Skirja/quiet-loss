@@ -139,6 +139,22 @@ test('MCP: the official client finds five read-only tools and gets published num
 	await client.close();
 });
 
+test('MCP: a batch that cancels its own call is refused, not left hanging', async ({ request }) => {
+	const call = {
+		jsonrpc: '2.0',
+		id: 1,
+		method: 'tools/call',
+		params: { name: 'list_findings', arguments: {} }
+	};
+	const cancel = { jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 1 } };
+	const response = await request.post('/mcp', {
+		data: [call, cancel],
+		headers: { accept: 'application/json, text/event-stream' },
+		timeout: 5000
+	});
+	expect(response.status()).toBe(400);
+});
+
 test('MCP discovery documents', async ({ request }) => {
 	const card = await request.get('/mcp/server-card');
 	expect(card.headers()['content-type']).toContain('application/mcp-server-card+json');

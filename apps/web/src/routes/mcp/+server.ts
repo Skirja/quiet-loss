@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { createMcpServer } from '#lib/server/mcp.js';
+import { allowed } from '#lib/server/rate-limit.js';
 import type { RequestHandler } from './$types';
 
 // Open to every origin: the tools only read published data and use no cookies.
@@ -12,21 +13,46 @@ const CORS = {
 
 export const prerender = false;
 
-export const POST: RequestHandler = async ({ request }) => {
+const MAX_BODY = 64 * 1024;
+const refuse = (status: number, message: string) =>
+	Response.json(
+		{ jsonrpc: '2.0', error: { code: -32600, message }, id: null },
+		{ status, headers: CORS }
+	);
+
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
+	if (!(await allowed('mcp', getClientAddress(), 600, 3600)))
+		return refuse(429, 'Too many requests');
+	const body = await request.arrayBuffer();
+	if (body.byteLength > MAX_BODY) return refuse(413, 'Too large');
+	let parsedBody: unknown;
+	try {
+		parsedBody = JSON.parse(new TextDecoder().decode(body));
+	} catch {
+		return refuse(400, 'Not valid JSON');
+	}
+	// The protocol versions we serve have no batches. One that cancels its own call would never end.
+	if (Array.isArray(parsedBody)) return refuse(400, 'Batches are not supported');
+
 	// No sessions: a new server and transport for every request.
 	const server = createMcpServer();
 	const transport = new WebStandardStreamableHTTPServerTransport({
 		sessionIdGenerator: undefined,
 		enableJsonResponse: true
 	});
-	if (Number(request.headers.get('content-length') ?? 0) > 64 * 1024)
-		return new Response('Too large', { status: 413, headers: CORS });
 	await server.connect(transport);
+	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
-		const response = await transport.handleRequest(request);
+		const response = await Promise.race([
+			transport.handleRequest(request, { parsedBody }),
+			new Promise<Response>((resolve) => {
+				timer = setTimeout(() => resolve(refuse(503, 'Took too long')), 10_000);
+			})
+		]);
 		for (const [name, value] of Object.entries(CORS)) response.headers.set(name, value);
 		return response;
 	} finally {
+		clearTimeout(timer);
 		await server.close();
 	}
 };

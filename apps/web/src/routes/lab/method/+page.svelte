@@ -8,7 +8,14 @@
 	const changed = (run: PageProps['data']['runs'][number]) =>
 		run.models_end !== null &&
 		run.models_start.some(
-			(m) => run.models_end?.find((e) => e.id === m.id)?.fingerprint !== m.fingerprint
+			(m) =>
+				!run.models_end?.some(
+					(e) =>
+						e.id === m.id &&
+						e.name === m.name &&
+						e.release_date === m.release_date &&
+						e.last_updated === m.last_updated
+				)
 		);
 </script>
 
@@ -74,10 +81,12 @@
 	</p>
 	<p>
 		A finding agrees with a paper only when its whole 95% interval lies on the paper's side of zero
-		and p is below 0.05. It disagrees when the interval lies on the other side, or when it is so
-		narrow that any difference is too small to matter. Everything else is called "not enough data".
-		Intervals come from 10,000 resamples of the items. P values come from trying every way the signs
-		could fall.
+		and p is below 0.05. It disagrees when the interval lies on the other side, or when the whole
+		interval is smaller than the difference the test was built to detect: 11 points for stronger
+		against smaller, 13 for style. For "tough", where the paper found no difference, it is the other
+		way round: a narrow interval around zero agrees. For limits, one broken limit in a prompt agrees
+		with the paper. Everything else is called "not enough data". Intervals come from 10,000
+		resamples of the items. P values come from trying every way the signs could fall.
 	</p>
 	{#if data.stimuli}
 		<p>
@@ -123,7 +132,7 @@
 					<tr>
 						<th scope="col">Run</th><th scope="col">From, to (UTC)</th><th scope="col">
 							Models
-						</th><th scope="col">Code</th><th scope="col">Model list changed</th>
+						</th><th scope="col">Code</th><th scope="col">Name or date of a model changed</th>
 					</tr>
 				</thead>
 				<tbody>

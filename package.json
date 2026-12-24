@@ -16,7 +16,8 @@
     "e2e": "node scripts/verify.ts --only e2e",
     "verify": "node scripts/verify.ts",
     "test": "vitest run && pnpm --filter web exec vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "ai:ask-lab": "node scripts/ask-lab.ts"
   },
   "devEngines": {
     "packageManager": {
@@ -39,6 +40,7 @@
     "typescript-eslint": "^8.77.0",
     "vitest": "5.1.2",
     "@quiet-loss/ai": "workspace:*",
-    "@quiet-loss/engine": "workspace:*"
+    "@quiet-loss/engine": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.3"
   }
 }

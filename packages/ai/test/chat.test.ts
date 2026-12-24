@@ -305,3 +305,28 @@ test('tokens nobody reported stay null, never 0', async () => {
 	expect(cacheWritten(usage)).toBeNull();
 	expect(totalInput(usage)).toBeNull();
 });
+
+test('an answer that never ends is cut, and the provider is told to stop', async () => {
+	let cancelled = false;
+	let pieces = 0;
+	const endless = new ReadableStream<Uint8Array>({
+		pull(controller) {
+			pieces++;
+			controller.enqueue(
+				bytes(sse([{ type: 'response.output_text.delta', delta: 'x'.repeat(500) }]))
+			);
+		},
+		cancel() {
+			cancelled = true;
+		}
+	});
+	const result = await streamChat(
+		account('chatgpt'),
+		{ ...request, maxTokens: 100 },
+		{ fetch: fakeFetch(() => new Response(endless)) }
+	);
+	expect(result.finishReason).toBe('length');
+	expect(result.text.length).toBeLessThan(1500);
+	expect(pieces).toBeLessThan(10);
+	expect(cancelled).toBe(true);
+});

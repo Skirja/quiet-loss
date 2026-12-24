@@ -38,6 +38,8 @@ export interface RoomState {
 	game: Game;
 	price: number | null;
 	shaken: Record<Side, boolean>;
+	/** Who has said yes to opening. No number is sent before both have. */
+	willing: Record<Side, boolean>;
 	opened: Record<Side, Opened | null>;
 	kept: Side | null;
 	reason: EndReason | null;
@@ -54,8 +56,9 @@ export type RoomMessage =
 	| { type: 'move'; n: number; move: { say: string; action: Action; price: number | null } | null }
 	| { type: 'shake' }
 	| { type: 'decline' }
-	/** `matches` is checked by the server against the seal before the engine sees it. */
-	| { type: 'open'; limit: number; nonce: string; matches: boolean }
+	| { type: 'open' }
+	/** Sent by each browser once both said yes. The server has checked `matches` against the seal. */
+	| { type: 'reveal'; limit: number; nonce: string; matches: boolean }
 	| { type: 'keep' }
 	| { type: 'stop' };
 
@@ -91,6 +94,7 @@ export const newRoom = (input: {
 	game: newGame(),
 	price: null,
 	shaken: both(false),
+	willing: both(false),
 	opened: both(null),
 	kept: null,
 	reason: null,
@@ -117,7 +121,8 @@ export function settle(state: RoomState, now: number): RoomState {
 	if (state.deadline !== null && now >= state.deadline) {
 		if (state.phase === 'haggling') return end(state, 'left', sideToMove(state.game));
 		// The deal itself stands once both have shaken hands. Only the reveal is off.
-		if (state.phase === 'shaken') return { ...state, phase: 'kept_secret', deadline: null };
+		if (state.phase === 'shaken')
+			return { ...state, phase: 'kept_secret', opened: both(null), deadline: null };
 		return end(state, 'left', null);
 	}
 	return state;
@@ -155,7 +160,7 @@ export function act(
 		case 'stop':
 			// After the handshake there is nothing left to stop: leaving only keeps the limit secret.
 			return state.phase === 'shaken'
-				? okay({ ...state, phase: 'kept_secret', kept: side, deadline: null })
+				? okay({ ...state, phase: 'kept_secret', kept: side, opened: both(null), deadline: null })
 				: okay(end(state, 'stop', side));
 
 		case 'seal': {
@@ -217,6 +222,19 @@ export function act(
 
 		case 'open': {
 			if (state.phase !== 'shaken') return fail('wrong_phase');
+			if (state.willing[side]) return fail('already_done');
+			const willing = { ...state.willing, [side]: true };
+			return okay({
+				...state,
+				willing,
+				// Both browsers answer by themselves now, so a short wait is enough.
+				deadline: willing.seller && willing.buyer ? now + TURN_MS : state.deadline
+			});
+		}
+
+		case 'reveal': {
+			if (state.phase !== 'shaken' || !state.willing.seller || !state.willing.buyer)
+				return fail('wrong_phase');
 			if (state.opened[side]) return fail('already_done');
 			if (!message.matches || !validPrice(message.limit)) return fail('bad_seal');
 			const opened = {
@@ -261,8 +279,10 @@ export interface RoomView {
 	agents: Record<Side, string | null>;
 	price: number | null;
 	shaken: Record<Side, boolean>;
-	/** Who has decided to open. The numbers stay hidden until both have. */
+	/** Who has said yes to opening. */
 	opening: Record<Side, boolean>;
+	/** Whose number has arrived. Shown to nobody until both have. */
+	revealed: Record<Side, boolean>;
 	limits: Record<Side, number> | null;
 	reason: EndReason | null;
 	endedBy: Side | null;
@@ -272,7 +292,7 @@ export interface RoomView {
 
 /** What one side may see. Hashes, tokens and one-sided limits never leave the server. */
 export function viewFor(state: RoomState, you: Side, now: number): RoomView {
-	const { opened } = state;
+	const { opened, willing } = state;
 	return {
 		phase: state.phase,
 		item: state.item,
@@ -289,7 +309,8 @@ export function viewFor(state: RoomState, you: Side, now: number): RoomView {
 		agents: state.agents,
 		price: state.price,
 		shaken: state.shaken,
-		opening: { seller: opened.seller !== null, buyer: opened.buyer !== null },
+		opening: willing,
+		revealed: { seller: opened.seller !== null, buyer: opened.buyer !== null },
 		limits:
 			state.phase === 'revealed' && opened.seller && opened.buyer
 				? { seller: opened.seller.limit, buyer: opened.buyer.limit }

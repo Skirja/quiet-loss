@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
+import { ACCOUNT_COOKIE_SECRET } from '$app/env/private';
 import type { Cookies } from '@sveltejs/kit';
 import {
 	AiError,
@@ -104,6 +105,17 @@ export async function freshAccount(
 		throw failure(502, 'provider_unreachable');
 	}
 }
+
+/**
+ * The name an account has in our limits. Connecting the same key again must not start a fresh
+ * allowance. It is scrambled with our secret, and `allowed` scrambles it once more.
+ */
+export const limitName = (account: StoredAccount): string =>
+	account.kind === 'key'
+		? createHmac('sha256', ACCOUNT_COOKIE_SECRET)
+				.update(`limit|${account.provider}|${account.secret}`)
+				.digest('hex')
+		: account.id;
 
 export const newAccount = (
 	input: { provider: ProviderId; kind: 'key' | 'sso'; clientId?: string } & Partial<TokenSet> & {

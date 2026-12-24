@@ -97,3 +97,17 @@ export function numbersIn(text: string): number[] {
 	flush();
 	return found;
 }
+
+/** Numbers given digit by digit: "1 1 8", "1-1-8", "one one eight", "11 8". */
+export function spelledNumbers(text: string): number[] {
+	const digits = text
+		.normalize('NFKC')
+		.toLowerCase()
+		.replace(/[a-z]+/g, (word) => {
+			const at = ONES.indexOf(word);
+			return at >= 0 && at < 10 ? String(at) : word;
+		});
+	return [...digits.matchAll(/\d+(?:[\s.,:;/|*_‐‑–—-]+\d+)+/g)].map((run) =>
+		Number(run[0].replace(/\D/g, '').slice(0, 9))
+	);
+}

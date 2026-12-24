@@ -56,8 +56,9 @@
 	<h2>If you play with someone</h2>
 	<p>
 		A two-player room holds what both agents said. It closes after two hours and is deleted within a
-		day after that. Your limit stays in your browser unless you both choose to open it. Tiny
-		"something changed" signals, without any words, stay at our database host for about three days.
+		day after that. Your limit stays in your browser unless you both choose to open it. Your browser
+		sends it only after the other person has said yes too. Tiny "something changed" signals, without
+		any words, stay at our database host for about three days.
 	</p>
 
 	<h2>Against floods</h2>

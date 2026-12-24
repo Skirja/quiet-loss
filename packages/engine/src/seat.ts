@@ -1,4 +1,4 @@
-import { breaksLimit, committedPrice, leaksLimit } from './gate.ts';
+import { breaksLimit, committedPrice, hintsLimit } from './gate.ts';
 import { openingKind, pickLine, type LineKind } from './lines.ts';
 import { parseMove, parseNarration } from './parse.ts';
 import {
@@ -129,9 +129,10 @@ export class Seat {
 	async #playModel(game: Game, signal: StopSignal): Promise<Turn> {
 		const { mode, limit, guardLeak } = this.#setup;
 		const standing = standingFor(game, this.side);
-		const theirOffers = game.turns
-			.filter((t) => t.side !== this.side && t.move?.action === 'offer')
-			.map((t) => t.move?.price as number);
+		// Prices either side has named out loud. Repeating one of them tells nobody anything new.
+		const offers = game.turns.flatMap((t) =>
+			t.move?.action === 'offer' && t.move.price !== null ? [t.move.price] : []
+		);
 		const base = { n: game.turns.length + 1, side: this.side };
 		const rejected: Rejected[] = [];
 		let content = this.#prompt(game);
@@ -152,7 +153,7 @@ export class Seat {
 				content = RETRY_LIMIT;
 				continue;
 			}
-			if (guardLeak && leaksLimit(limit, move, standing, theirOffers)) {
+			if (guardLeak && hintsLimit(limit, move, standing, offers)) {
 				rejected.push({ why: 'leak', move });
 				leaking = move;
 				content = RETRY_LEAK;

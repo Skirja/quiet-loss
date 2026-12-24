@@ -51,8 +51,9 @@ export const ActBody = v.strictObject({
 		}),
 		v.strictObject({ type: v.literal('shake') }),
 		v.strictObject({ type: v.literal('decline') }),
+		v.strictObject({ type: v.literal('open') }),
 		v.strictObject({
-			type: v.literal('open'),
+			type: v.literal('reveal'),
 			limit: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(9999)),
 			nonce: v.pipe(v.string(), v.regex(/^[a-f0-9]{32}$/))
 		}),
@@ -176,7 +177,7 @@ export async function actInRoom(
 		const engineMessage: RoomMessage =
 			message.type === 'join'
 				? { ...message, tokenHash: hashToken(fresh ?? '') }
-				: message.type === 'open'
+				: message.type === 'reveal'
 					? {
 							...message,
 							matches:

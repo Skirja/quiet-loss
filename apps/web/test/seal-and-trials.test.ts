@@ -9,7 +9,7 @@ vi.mock('../src/lib/server/published.js', () => ({
 			/^s\d+$/.test(id) ? { yours: Number(id.slice(1)) % 2 ? 'small' : 'strong' } : null
 		)
 }));
-const { summarize, TrialsBody } = await import('../src/lib/server/trials.js');
+const { countUsable, summarize, TrialsBody } = await import('../src/lib/server/trials.js');
 const v = await import('valibot');
 
 describe('seal', () => {
@@ -70,6 +70,11 @@ describe('E3 analysis', () => {
 		expect(result.accuracy.ci[0]).toBeGreaterThan(0.6);
 		expect(result.accuracy.equivalent).toBe(false);
 		expect(result.fairness.value).toBeCloseTo(2);
+	});
+	test('people with only instant answers do not count towards the 80', async () => {
+		const rows = people(80, (rng) => ({ guess: coin(rng), fairness: 4 }));
+		for (const r of rows) if (r.session !== 'p0') r.ms = 0;
+		expect(await countUsable(rows)).toEqual({ people: 1 });
 	});
 	test('answers under 1.5 seconds are left out and counted', async () => {
 		const rows = people(80, (rng) => ({ guess: coin(rng), fairness: 4 }));

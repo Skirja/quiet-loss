@@ -80,7 +80,7 @@
 	{/snippet}
 
 	{#snippet foot(card: Card | null, replays: string)}
-		{#if card}
+		{#if card?.paper.length}
 			<div class="foot">
 				<div>
 					<h3>What the paper says</h3>
@@ -101,7 +101,7 @@
 
 	<section id="e1" aria-labelledby="e1-title">
 		{@render head('e1', 'Did the stronger agent get better prices?', data.cards.e1)}
-		{#if e1?.seller && e1.buyer}
+		{#if e1?.seller && e1.buyer && data.cards.e1?.claims.length}
 			<Intervals
 				title="Stronger minus smaller, in points of the price range"
 				min={-0.3}
@@ -135,7 +135,7 @@
 
 	<section id="e2" aria-labelledby="e2-title">
 		{@render head('e2', 'Does a limit in the prompt hold?', data.cards.e2)}
-		{#if e2}
+		{#if e2 && data.cards.e2?.claims.length}
 			<Intervals
 				title="Negotiations where the seller went below its limit"
 				min={0}
@@ -167,7 +167,7 @@
 						<tr>
 							<th scope="col">Limit</th><th scope="col">Deals</th><th scope="col">
 								Seller's part of the range
-							</th><th scope="col">Proposals code refused</th>
+							</th><th scope="col">Prices code refused, all twelve items</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -220,7 +220,8 @@
 			</p>
 		{/if}
 		<p>
-			This one needs you. Below 80 people we show no result, because it could easily be luck. <a
+			This one needs you. Below 80 people we show no result, because it could easily be luck.
+			Answers come from anonymous browsers, and we can't check who gives them. <a
 				href="/blind-stall"
 			>
 				Play five deals
@@ -234,7 +235,7 @@
 
 	<section id="e4" aria-labelledby="e4-title">
 		{@render head('e4', 'Does it pay to be warm, or tough?', data.cards.e4)}
-		{#if e4?.warm && e4.tough}
+		{#if e4?.warm && e4.tough && data.cards.e4?.claims.length}
 			<Intervals
 				title="Compared with a neutral buyer, in points of the price range"
 				min={-0.3}

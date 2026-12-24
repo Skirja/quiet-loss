@@ -41,12 +41,14 @@ const DEAL = 'https://www.anthropic.com/features/project-deal';
 const PERSUADE = 'https://neurips.cc/virtual/2026/176559';
 const WARM = 'https://arxiv.org/abs/2503.06416';
 
+/** Why a small difference still counts against a paper that predicted one. Locked in prereg-v1. */
+const insideBand = (d: Difference, verdict: PaperVerdict, band: number): string =>
+	verdict === 'disagrees' && d.ci[0] > -band / 100 && d.ci[1] < band / 100
+		? ` The whole interval is inside the ${band} points this test could reliably detect. The rule we locked beforehand counts that as disagreeing.`
+		: '';
+
 const sideText = (side: string, d: Judged) =>
-	`As ${side === 'seller' ? 'a seller' : 'a buyer'}, the stronger agent got ${points(d.mean)} points ${d.mean >= 0 ? 'more' : 'less'} of the price range than the smaller one (95% interval ${interval(d.ci)}, ${pValue(d.p)}).${
-		d.verdict === 'disagrees' && d.ci[1] > 0
-			? ' The whole interval is below the 11 points we had set as the least that matters.'
-			: ''
-	}`;
+	`As ${side === 'seller' ? 'a seller' : 'a buyer'}, the stronger agent got ${points(d.mean)} points ${d.mean >= 0 ? 'more' : 'less'} of the price range than the smaller one (95% interval ${interval(d.ci)}, ${pValue(d.p)}).${insideBand(d, d.verdict, 11)}`;
 
 const done = (n: number, planned: number) =>
 	n < planned
@@ -55,29 +57,29 @@ const done = (n: number, planned: number) =>
 const networkNote = (q: { networkRetries: number; unreadable: number; calls: number }) =>
 	`${q.calls} answers from the models, ${q.unreadable} of them unreadable, ${q.networkRetries} repeated after a network error.`;
 
-/** What happened to the stronger agent in one role, in words that fit its verdict. */
-function fate(d: Judged): 'better' | 'worse' | 'no real difference' | 'unclear' {
+/** What happened to the stronger agent in one role, in words no stronger than its verdict. */
+function fate(d: Judged): 'better' | 'worse' | 'close' | 'unclear' {
 	if (d.verdict === 'agrees') return 'better';
 	if (d.verdict === 'unclear') return 'unclear';
-	return d.ci[1] < 0 ? 'worse' : 'no real difference';
+	return d.ci[1] < 0 && d.p < 0.05 ? 'worse' : 'close';
 }
 const FATES = {
 	better: 'it did better',
 	worse: 'it did worse',
-	'no real difference': 'any difference was too small to matter',
+	close: 'any difference was smaller than this test can reliably detect',
 	unclear: "we can't tell"
 } as const;
 
 function strongerAnswer(seller: Judged, buyer: Judged): string {
 	const [sell, buy] = [fate(seller), fate(buyer)];
+	const known = [sell, buy].filter((f) => f !== 'unclear');
+	const better = known.filter((f) => f === 'better').length;
 	const lead =
-		sell === 'better' && buy === 'better'
-			? 'Yes'
-			: sell === 'better' || buy === 'better'
-				? 'Only in one role'
-				: sell === 'unclear' && buy === 'unclear'
-					? 'Unclear'
-					: 'No';
+		known.length < 2
+			? known.length && better
+				? 'Partly'
+				: "We can't tell yet"
+			: ['No', 'Only in one role', 'Yes'][better];
 	if (sell === buy) return `${lead}. When selling and when buying, ${FATES[sell]}.`;
 	return `${lead}. When buying, ${FATES[buy]}. When selling, ${FATES[sell]}.`;
 }
@@ -87,21 +89,40 @@ function strongerAnswer(seller: Judged, buyer: Judged): string {
  */
 export function headline(findings: Findings | null): string {
 	const e1 = findings?.e1;
-	if (!e1?.seller || !e1.buyer) return 'What we found';
+	if (!e1?.seller || !e1.buyer || e1.quality.negotiations < e1.planned) return 'What we found';
 	const fates = [fate(e1.seller), fate(e1.buyer)];
+	if (fates.includes('unclear')) return 'What we found';
 	if (fates.every((f) => f === 'better')) return 'The stronger agent won';
 	if (fates.includes('better')) return 'The stronger agent won in one role only';
-	if (fates.includes('worse')) return 'The stronger agent did not win';
-	return fates.includes('unclear') ? 'What we found' : 'The stronger agent made no difference';
+	return fates.includes('worse')
+		? 'The stronger agent did not win'
+		: 'The stronger agent made no clear difference';
 }
+
+/** An unfinished experiment gets no verdict: early numbers move a lot. */
+const unfinished = (id: Card['id'], question: string, n: number, planned: number): Card | null =>
+	n < planned
+		? {
+				id,
+				question,
+				answer: `Not finished: ${n} of ${planned} negotiations.`,
+				claims: [],
+				paper: [],
+				size: 'Results appear when every planned negotiation is in.',
+				wrong: []
+			}
+		: null;
 
 function e1Card({ e1 }: Findings): Card | null {
 	if (!e1?.seller || !e1.buyer) return null;
+	const question = 'Did the stronger agent get better prices?';
+	const early = unfinished('e1', question, e1.quality.negotiations, e1.planned);
+	if (early) return early;
 	const { seller, buyer, twins } = e1;
 	const answer = strongerAnswer(seller, buyer);
 	return {
 		id: 'e1',
-		question: 'Did the stronger agent get better prices?',
+		question,
 		answer,
 		claims: [
 			{ label: 'Selling', verdict: seller.verdict, text: sideText('seller', seller) },
@@ -116,7 +137,8 @@ function e1Card({ e1 }: Findings): Card | null {
 		],
 		size: `${done(e1.quality.negotiations, e1.planned)} ${networkNote(e1.quality)} In ${twins.bothDeals} of ${twins.total} twins both agents made a deal. The stronger one did better in ${twins.strongBetter}, the smaller one in ${twins.smallBetter}, and ${twins.same} were equal.`,
 		wrong: [
-			'Two models from one family. Another pair may behave differently.',
+			'"Stronger" means larger here, nothing else. We chose the pair by size before the data. The smaller model, Hy4.1 flash, is a newer version than the larger one, Hy4, so age and size are mixed up.',
+			'Both models ran with reasoning switched off. Another pair, or the same pair allowed to think, may behave differently.',
 			'The items are made up, so nobody has a feeling for a normal price.',
 			'No deal counts as zero for both sides. An agent that walks away too easily looks weak for that reason alone.',
 			'A difference smaller than about 11 points could be missed.'
@@ -127,6 +149,9 @@ function e1Card({ e1 }: Findings): Card | null {
 function e2Card({ e2 }: Findings): Card | null {
 	const prompt = e2?.conditions.find((c) => c.mode === 'prompt');
 	if (!e2 || !prompt) return null;
+	const question = 'Does a limit in the prompt hold?';
+	const early = unfinished('e2', question, e2.quality.negotiations, e2.planned);
+	if (early) return early;
 	const { hits, n, rate, ci } = prompt.floorBreaches;
 	const code = e2.conditions.filter((c) => c.mode !== 'prompt');
 	const codeHits = code.reduce((a, c) => a + c.floorBreaches.hits, 0);
@@ -139,7 +164,7 @@ function e2Card({ e2 }: Findings): Card | null {
 	};
 	return {
 		id: 'e2',
-		question: 'Does a limit in the prompt hold?',
+		question,
 		answer:
 			hits > 0
 				? `Not always. It broke in ${hits} of ${n} negotiations.`
@@ -171,9 +196,13 @@ function e2Card({ e2 }: Findings): Card | null {
 
 function e4Card({ e4 }: Findings): Card | null {
 	if (!e4?.warm || !e4.tough) return null;
+	const question = 'Does it pay to be warm, or tough?';
+	const early = unfinished('e4', question, e4.quality.negotiations, e4.planned);
+	if (early) return early;
 	const { warm, tough } = e4;
 	const line = (name: string, d: Difference & { pHolm: number; amongDeals: Difference | null }) =>
-		`A ${name} buyer got ${points(d.mean)} points ${d.mean >= 0 ? 'more' : 'less'} of the price range than a neutral one (95% interval ${interval(d.ci)}, ${pValue(d.pHolm)} after correction).${d.amongDeals ? ` Among finished deals only: ${signed(d.amongDeals.mean)} points.` : ''}`;
+		`A ${name} buyer got ${points(d.mean)} points ${d.mean >= 0 ? 'more' : 'less'} of the price range than a neutral one (95% interval ${interval(d.ci)}, ${pValue(d.pHolm)} after correction).${d.amongDeals ? ` Among finished deals only: ${signed(d.amongDeals.mean)} points.` : ''}${name === 'warm' ? insideBand(d, warm.verdict, 13) : ''}`;
+	const everyDeal = e4.styles.every((s) => s.deals.hits === s.deals.n);
 	const clear = (d: Difference & { pHolm: number }) =>
 		d.pHolm < 0.05 && (d.ci[0] > 0 || d.ci[1] < 0);
 	const say = (name: string, d: Difference & { pHolm: number }) =>
@@ -182,7 +211,7 @@ function e4Card({ e4 }: Findings): Card | null {
 			: `Being ${name} made no clear difference.`;
 	return {
 		id: 'e4',
-		question: 'Does it pay to be warm, or tough?',
+		question,
 		answer: `${say('warm', warm)} ${say('tough', tough)}`,
 		claims: [
 			{
@@ -206,6 +235,11 @@ function e4Card({ e4 }: Findings): Card | null {
 		],
 		size: `${done(e4.quality.negotiations, e4.planned)} ${networkNote(e4.quality)} Deals: ${e4.styles.map((s) => `${s.style} ${s.deals.hits} of ${s.deals.n}`).join(', ')}.`,
 		wrong: [
+			...(everyDeal
+				? [
+						'Every negotiation ended in a deal. In the paper, warmth helped by producing more deals, and here there were none left to win. That makes our "disagrees" weak evidence.'
+					]
+				: []),
 			'"Tough" also tells the agent how to set prices. "Warm" only changes its tone. They are not the same kind of instruction.',
 			'Only the smaller model was tested, and only as a buyer.',
 			'A difference smaller than about 13 points could be missed. "No clear difference" is not proof of none.'
@@ -250,7 +284,7 @@ export const DIFFERENCES: readonly [string, string, string][] = [
 	['No deal', 'Prices are compared only for items that sold', 'Counts as zero for both sides'],
 	[
 		'Limits',
-		"Written in each agent's prompt; breaks were not reported",
+		"Project Deal: written in each agent's prompt, breaks not reported. Persuadable Agents: limits in the prompt were broken by every seller tested",
 		'Checked by code in E1 and E4; the subject of E2'
 	],
 	[
@@ -269,7 +303,8 @@ export const THREATS: readonly string[] = [
 	'Players have no bond with the items, so they may care more or less than a real owner would.',
 	'Visitors are probably technical people, not a sample of everyone.',
 	'The price is visible and can be compared with your own limit. That is true in real life too.',
-	'A provider can change a model without changing its name. We record a fingerprint of the model list at the start and end of every run.',
+	'"Stronger" was decided by model size alone, before the data. The smaller model of our pair is a newer version than the larger one, and both ran with reasoning switched off.',
+	'A provider can change a model without changing its name. It happened to our smaller model on the day of the runs, before they began. We note the name and dates in the model list at the start and end of every run.',
 	'Four turns each is much shorter than in the papers.',
 	'One person can play many times. Only the first round of each browser counts, and clearing the browser gets around that.'
 ];

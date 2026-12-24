@@ -52,16 +52,45 @@ const shaken = () =>
 	]);
 
 describe('room', () => {
-	test('the whole happy path', () => {
+	test('the whole happy path: both say yes before any number is sent', () => {
 		let state = shaken();
-		expect(state.phase).toBe('shaken');
-		state = run(state, [['seller', { type: 'open', limit: 30, nonce: 'n', matches: true }]]);
-		expect(viewFor(state, 'buyer', 1).limits).toBeNull();
-		expect(JSON.stringify(viewFor(state, 'buyer', 1))).not.toContain('"n":"n"');
+		const reveal = (limit: number): RoomMessage => ({
+			type: 'reveal',
+			limit,
+			nonce: 'n',
+			matches: true
+		});
+		expect(act(state, 'seller', reveal(30), 1)).toEqual({ ok: false, error: 'wrong_phase' });
+		state = run(state, [['seller', { type: 'open' }]]);
 		expect(viewFor(state, 'buyer', 1).opening).toEqual({ seller: true, buyer: false });
-		state = run(state, [['buyer', { type: 'open', limit: 70, nonce: 'm', matches: true }]]);
+		expect(act(state, 'seller', reveal(30), 1)).toEqual({ ok: false, error: 'wrong_phase' });
+		state = run(state, [
+			['buyer', { type: 'open' }],
+			['seller', reveal(30)]
+		]);
+		expect(state.phase).toBe('shaken');
+		expect(viewFor(state, 'buyer', 1)).toMatchObject({
+			limits: null,
+			revealed: { seller: true, buyer: false }
+		});
+		expect(JSON.stringify(viewFor(state, 'buyer', 1))).not.toContain('30');
+		state = run(state, [['buyer', reveal(70)]]);
 		expect(state.phase).toBe('revealed');
 		expect(viewFor(state, 'buyer', 1).limits).toEqual({ seller: 30, buyer: 70 });
+	});
+
+	test('a number that arrived is forgotten when the other one never comes', () => {
+		const half = run(shaken(), [
+			['seller', { type: 'open' }],
+			['buyer', { type: 'open' }],
+			['seller', { type: 'reveal', limit: 30, nonce: 'n', matches: true }]
+		]);
+		for (const state of [
+			settle(half, 1 + TURN_MS),
+			run(half, [['buyer', { type: 'stop' }]]),
+			run(half, [['buyer', { type: 'keep' }]])
+		])
+			expect(state).toMatchObject({ phase: 'kept_secret', opened: { seller: null, buyer: null } });
 	});
 
 	test('a deal needs both people', () => {
@@ -74,15 +103,19 @@ describe('room', () => {
 
 	test('one person keeping the secret hides both limits', () => {
 		const state = run(shaken(), [
-			['seller', { type: 'open', limit: 30, nonce: 'n', matches: true }],
+			['seller', { type: 'open' }],
 			['buyer', { type: 'keep' }]
 		]);
 		expect(state).toMatchObject({ phase: 'kept_secret', opened: { seller: null, buyer: null } });
 	});
 
 	test('a limit that does not match its seal is refused', () => {
+		const ready = run(shaken(), [
+			['seller', { type: 'open' }],
+			['buyer', { type: 'open' }]
+		]);
 		expect(
-			act(shaken(), 'seller', { type: 'open', limit: 30, nonce: 'n', matches: false }, 1)
+			act(ready, 'seller', { type: 'reveal', limit: 30, nonce: 'n', matches: false }, 1)
 		).toEqual({ ok: false, error: 'bad_seal' });
 	});
 

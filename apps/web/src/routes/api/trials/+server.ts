@@ -21,6 +21,9 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 			{ message: 'Too many answers from here. Try again later.' },
 			{ status: 429 }
 		);
+	// Only first rounds count in the analysis, so inventing many of them is made slow.
+	if (body.round === 1 && !(await allowed('trials-first', getClientAddress(), 10, 86_400)))
+		return Response.json({ message: 'Too many first rounds from here today' }, { status: 429 });
 	const { error } = await db.from('trials').insert(
 		body.answers.map((answer, i) => ({
 			session: body.session,

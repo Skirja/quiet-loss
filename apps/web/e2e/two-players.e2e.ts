@@ -237,5 +237,37 @@ test('two copies of one message, and two writers at once, count once', async ({ 
 	expect(
 		(await request.get(`/api/rooms/${id}`, { headers: headers('f'.repeat(48)) })).status()
 	).toBe(403);
-	expect((await act(guest, { type: 'open', limit: 5, nonce: 'a'.repeat(32) })).status()).toBe(409);
+	expect((await act(guest, { type: 'reveal', limit: 5, nonce: 'a'.repeat(32) })).status()).toBe(
+		409
+	);
+});
+
+test('C5: no key, limit or address is in the database', async ({ browser }) => {
+	const { readFileSync } = await import('node:fs');
+	const { parseEnv } = await import('node:util');
+	const env = parseEnv(readFileSync(new URL('../.env.local', import.meta.url), 'utf8'));
+	const { host, guest, link, close } = await openRoom(browser, { width: 1000, height: 800 });
+	await guest.goto(link);
+	await guest.getByRole('button', { name: 'Come in' }).click();
+	await expect(host.getByRole('button', { name: 'Seal my limit' })).toBeVisible({
+		timeout: 10_000
+	});
+	const key = await seal(host, '37');
+	await expect(host.getByRole('heading', { name: 'Your limit is sealed' })).toBeVisible();
+	const tables = await Promise.all(
+		['rooms', 'rate_limits', 'trials'].map(async (table) => {
+			const response = await fetch(`${env.SUPABASE_URL}/rest/v1/${table}?select=*`, {
+				headers: { apikey: env.SUPABASE_SECRET_KEY ?? '' }
+			});
+			expect(response.ok, table).toBe(true);
+			return response.text();
+		})
+	);
+	const all = tables.join('\n');
+	expect(all).toContain('OpenCode Go');
+	for (const secret of [key, 'fake-ok-', '127.0.0.1', new URL(link).hash.slice(1)])
+		expect(all).not.toContain(secret);
+	expect(all).not.toMatch(/"limit"\s*:\s*37/);
+	await guest.getByRole('button', { name: 'Seal my limit' }).waitFor();
+	await close();
 });

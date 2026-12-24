@@ -10,7 +10,13 @@ import {
 } from '@quiet-loss/ai';
 import { MOVE_SCHEMA } from '@quiet-loss/engine';
 import { readAccount } from '#lib/server/account-cookie.js';
-import { asAccount, chosenModel, errorResponse, freshAccount } from '#lib/server/accounts.js';
+import {
+	asAccount,
+	chosenModel,
+	errorResponse,
+	freshAccount,
+	limitName
+} from '#lib/server/accounts.js';
 import { readBody } from '#lib/server/body.js';
 import {
 	asMessages,
@@ -58,7 +64,7 @@ const toResponse = (result: ChatResult) => {
 	};
 };
 
-export const POST: RequestHandler = async ({ request, cookies, url }) => {
+export const POST: RequestHandler = async ({ request, cookies, url, getClientAddress }) => {
 	const body = await readBody(request, ChatBody, MAX_BODY);
 	const purpose = purposeOf(body);
 	if (!purpose)
@@ -69,12 +75,12 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 		);
 	const stored = readAccount(cookies, url);
 	if (!stored) return errorResponse(failure(401, 'account_signed_out'));
-	if (busy.has(stored.id))
-		return refuse(429, 'site_busy', 'Another answer is still being written.');
+	const name = limitName(stored);
+	if (busy.has(name)) return refuse(429, 'site_busy', 'Another answer is still being written.');
 
-	busy.add(stored.id);
+	busy.add(name);
 	const stop = new AbortController();
-	const release = () => busy.delete(stored.id);
+	const release = () => busy.delete(name);
 	const cancel = () => stop.abort(new DOMException('Stopped', 'AbortError'));
 	request.signal.addEventListener('abort', cancel, { once: true });
 	const started = Date.now();
@@ -93,7 +99,10 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 		);
 
 	try {
-		if (!(await allowed('ai', stored.id, 60, 3600))) {
+		if (
+			!(await allowed('ai', name, 60, 3600)) ||
+			!(await allowed('ai-address', getClientAddress(), 240, 3600))
+		) {
 			release();
 			return refuse(429, 'site_busy', 'That is a lot of questions for one hour. Try again later.');
 		}

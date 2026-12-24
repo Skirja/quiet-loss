@@ -130,9 +130,19 @@ export class Room {
 		});
 	}
 
+	/** Says yes. The limit itself leaves this browser only after the other person said yes too. */
 	async open(): Promise<void> {
-		if (!this.mine?.limit || !this.mine.nonce) return;
-		await this.act({ type: 'open', limit: this.mine.limit, nonce: this.mine.nonce });
+		await this.act({ type: 'open' });
+	}
+
+	#revealing = false;
+	async #reveal(): Promise<void> {
+		const { view, mine } = this;
+		if (view?.phase !== 'shaken' || !view.opening.seller || !view.opening.buyer) return;
+		if (view.revealed[view.you] || this.#revealing || !mine?.limit || !mine.nonce) return;
+		this.#revealing = true;
+		await this.act({ type: 'reveal', limit: mine.limit, nonce: mine.nonce });
+		this.#revealing = false;
 	}
 
 	async stop(): Promise<void> {
@@ -153,7 +163,23 @@ export class Room {
 		return reply !== null;
 	}
 
-	async refresh(): Promise<void> {
+	#refreshing: Promise<void> | null = null;
+	#again = false;
+	/** One question at a time, however often the bell rings: the other side can ring it too. */
+	refresh(): Promise<void> {
+		if (this.#refreshing) {
+			this.#again = true;
+			return this.#refreshing;
+		}
+		this.#refreshing = this.#ask().finally(() => {
+			this.#refreshing = null;
+			if (!this.#again) return;
+			this.#again = false;
+			setTimeout(() => void this.refresh(), 300);
+		});
+		return this.#refreshing;
+	}
+	async #ask(): Promise<void> {
 		if (!this.mine) return;
 		const reply = await this.#send(`/api/rooms/${this.mine.id}`, null);
 		if (reply) this.#accept(reply);
@@ -242,6 +268,7 @@ export class Room {
 		this.deadline = reply.view.msLeft === null ? null : Date.now() + reply.view.msLeft;
 		if (this.view.phase !== 'haggling') this.#control?.abort();
 		void this.#play();
+		void this.#reveal();
 	}
 
 	/** Lets this person's AI take its turn, once, inside this browser's own gate. */

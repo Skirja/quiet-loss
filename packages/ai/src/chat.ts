@@ -3,12 +3,17 @@ import { anthropic } from './providers/anthropic.ts';
 import { chatCompletions } from './providers/chat-completions.ts';
 import { authHeaders, PROVIDERS, USER_AGENT } from './providers/info.ts';
 import { responses } from './providers/responses.ts';
+import { emptyUsage } from './types.ts';
 import type { Account, CallOptions, ChatRequest, ChatResult } from './types.ts';
 
 const WIRES = { chat: chatCompletions, responses, anthropic };
 
 /** Hidden reasoning is billed as output, so a model that cannot stop thinking needs more room. */
 export const REASONING_ROOM = 3000;
+
+/** ChatGPT sign-in accepts no length limit, so every answer is also cut here. */
+const CHARS_PER_TOKEN = 8;
+class LongEnough extends Error {}
 
 /** One request, one answer. Never retries: the caller decides what an answer is worth. */
 export async function streamChat(
@@ -59,14 +64,21 @@ export async function streamChat(
 				retryAfterMs: retryAfter(response.headers.get('retry-after'), Date.now())
 			});
 		}
-		const end = await wire.read(response.body, {
-			model: (name) => (model ||= name),
-			text: (delta) => {
-				start();
-				text += delta;
-				onEvent?.({ kind: 'text', delta });
-			}
-		});
+		const end = await wire
+			.read(response.body, {
+				model: (name) => (model ||= name),
+				text: (delta) => {
+					start();
+					text += delta;
+					onEvent?.({ kind: 'text', delta });
+					if (text.length > request.maxTokens * CHARS_PER_TOKEN) throw new LongEnough();
+				}
+			})
+			.catch((error: unknown) => {
+				// Leaving the reader closes the connection, so the provider stops writing too.
+				if (!(error instanceof LongEnough)) throw error;
+				return { toolCalls: [], finishReason: 'length' as const, usage: emptyUsage() };
+			});
 		start();
 		return { text, model: model || request.model, providerName: info.name, ...end };
 	} catch (error) {
