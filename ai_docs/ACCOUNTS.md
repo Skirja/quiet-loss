@@ -166,7 +166,7 @@ Harga dalam US$ per juta token, dari daftar model 24 Desember 2026. "Otomatis" b
 | Header Go | `Authorization`, `User-Agent: quiet-loss/<versi>`, `x-opencode-session: <conversation>` |
 | Tanpa sesi | Go membalas 400 `MissingSessionID`, sudah dicek |
 | Bersamaan | Satu panggilan per akun |
-| Batas | `maxTokens` 700, badan 32 KB, 60 panggilan per jam per akun lewat `hit_rate_limit`. Bila Supabase mati, batas ini dilewati dan batas penyedia tetap berlaku. |
+| Batas | `maxTokens` 700 ditambah 3.000 untuk model yang selalu bernalar, badan 32 KB, 60 panggilan per jam per akun lewat `hit_rate_limit`. Bila Supabase mati, batas ini dilewati dan batas penyedia tetap berlaku. |
 
 **Bukan proksi umum.** Server menolak permintaan yang pesan `system` pertamanya tidak **memuat** salah satu blok aturan tetap dari `engine`. Untuk Ask the Lab, SDK membungkus petunjuk dengan tanda acak, jadi yang dicari adalah isinya. `tools` hanya diterima untuk Ask the Lab dan hanya lima nama alat di AI-DESIGN bagian 9. Ini melindungi akun pengunjung dan memenuhi larangan OpenAI membuka API umum.
 
@@ -241,7 +241,7 @@ Go dirancang untuk agen coding dan lalu lintasnya dipantau. Memanggilnya dari ap
 | `GET /api/ai/models`, `PUT /api/ai/model` | Daftar dan pilihan model |
 | `POST /api/ai/chat` | Memanggil AI |
 
-`site-wallet.ts` memasang diri ke `window.aiwallet` **sebelum** `new AiConnect()`. Bila AI Wallet asli sudah ada, objeknya tidak bisa diganti; `connect.ts` lalu memakai sesi `site-wallet` secara langsung dan pengunjung memilih salah satu.
+`site-wallet.ts` mengumumkan diri lewat event `aiwallet:announce` **setelah** akun tersambung. Bila lebih awal, AI Connect berhenti menawarkan jawaban gratis dan masuk lewat web. Bila AI Wallet asli sudah ada, objeknya tidak bisa diganti; `connect.ts` lalu memakai sesi `site-wallet` secara langsung dan pengunjung memilih salah satu.
 
 ## 12. Pengujian
 

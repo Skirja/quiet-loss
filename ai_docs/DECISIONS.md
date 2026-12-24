@@ -17,3 +17,17 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Lab dan situs memakai `opencode.ai/inference/go/...` | Alamat di dokumentasi sekarang; `zen/go/v1` adalah alamat lama | `zen/go/v1` |
 | 2026-12-24 | Langkah manusia di ruang berdua dibatasi 10 menit | Ruang tidak boleh menggantung, dan 90 detik terlalu singkat untuk orang | Tanpa batas |
 | 2026-12-24 | Setelah kedua orang berjabat tangan, kesepakatan tetap berlaku walau salah satu pergi | Yang tersisa hanya membuka batas | Membatalkan kesepakatan |
+| 2026-12-24 | Suhu tidak dikirim ke model mana pun di lab | Tidak semua model mendukungnya; bawaan penyedia berlaku sama untuk semua sel | Menetapkan suhu 0 |
+| 2026-12-24 | Pasangan `hy4` dan `hy4-flash` dipakai | Kartu model: 770B dan 220B. Uji coba: 100% jawaban terbaca untuk keduanya | Pasangan cadangan tidak diperlukan |
+| 2026-12-24 | Semua variabel lingkungan bersifat pilihan | Yang kosong mematikan bagiannya saja, jadi The Blind Stall dan The Lab tetap jalan (N-07) | Wajib saat build, seperti contoh dokumentasi |
+| 2026-12-24 | `site-wallet` baru mengumumkan diri setelah akun tersambung | Bila lebih awal, AI Connect menyembunyikan jawaban gratis dan masuk lewat web | Dipasang sebelum `new AiConnect()` |
+| 2026-12-24 | Percakapan dikenali lewat rujukan larik `messages` | SDK tidak punya bidang untuk ID percakapan | Mengubah SDK |
+| 2026-12-24 | Rute chat membuka balasan paling lambat setelah 0,5 detik | Node baru tahu pengunjung menekan Stop setelah balasan terbuka; tanpa ini panggilan ke penyedia terus berjalan | Menunggu potongan pertama |
+| 2026-12-24 | `apps/web` boleh memakai **tipe** dari `packages/lab`, tidak kodenya | Bentuk `data/published` cukup ditulis sekali; ESLint menolak impor nilai | Menyalin tipenya |
+| 2026-12-24 | `zod` dipakai hanya untuk alat MCP | SDK MCP mewajibkannya | Valibot, yang tidak diterima `registerTool` |
+| 2026-12-24 | Judul The Lab mengikuti data | RESEARCH bagian 8 butir 3: bila model kuat tidak menang, itu judulnya | Judul tetap "What we found" |
+| 2026-12-24 | Halaman depan tidak menyebut hasil E1 | Pengunjung yang sudah tahu hasilnya akan menebak berbeda di E3 | Menampilkan temuan di depan |
+| 2026-12-24 | Angka makalah ditulis di samping grafik, bukan sebagai garis | Angka R1 dalam dolar dan tidak punya padanan jujur dalam porsi rentang | Garis putus-putus hasil konversi sendiri |
+| 2026-12-24 | Rekaman halaman depan diambil dari E4 | Bukan bahan The Blind Stall, jadi tidak membocorkan apa pun | Memakai salah satu bahan E3 |
+| 2026-12-24 | Tautan "Source code" berasal dari `PUBLIC_SOURCE_URL` | Repo belum terbit; alamatnya tidak boleh dikarang | Menebak alamat GitHub |
+| 2026-12-24 | `data/raw/allowance.json` tidak masuk git | Berisi pemakaian langganan pemilik | Menyimpannya bersama data |

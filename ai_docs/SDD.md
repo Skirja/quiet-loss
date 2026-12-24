@@ -107,7 +107,7 @@ quiet-loss/
 | AI pengunjung | `@tensorpass/aiconnect`, dan `@tensorpass/aiconnect-elements` untuk Ask the Lab | Tujuan proyek |
 | Akun di luar AI Connect | Rute server sendiri: OpenCode, ChatGPT, API key | Keputusan pemilik, lihat [ACCOUNTS.md](ACCOUNTS.md) |
 | AI pengembangan dan lab | OpenCode Go milik pemilik | Keputusan pemilik |
-| Validasi | Valibot | Kecil di browser |
+| Validasi | Valibot; Zod khusus alat MCP | Kecil di browser; SDK MCP mewajibkan Zod |
 | Uji | Vitest, fast-check, pgTAP, Playwright, axe | |
 
 Versi, perintah pemasangan, dan jebakan ada di [SETUP.md](SETUP.md).
@@ -268,7 +268,7 @@ browser lawan ◄─ GET /api/rooms/:id ◄─ "changed" ◄─ Realtime ◄─�
 
 - **Tulisan ganda** dicegah dengan `update … where id = ? and version = ?`. Bila tidak ada baris yang berubah, baca ulang lalu coba lagi, paling banyak tiga kali, kemudian 409.
 - **Realtime hanya bel.** Isinya cuma nomor versi. Browser selalu mengambil keadaan lewat `GET` dengan tokennya. Kanal publik bisa dikirimi siapa saja yang tahu topiknya, jadi isi pesannya tidak pernah dipercaya.
-- **Cadangan:** bila Realtime tidak tersambung, browser bertanya tiap 4 detik.
+- **Cadangan:** browser bertanya tiap 4 detik sampai Realtime memberi tanda siap (`replication_ready`), dan lagi saat sambungannya putus. Status `SUBSCRIBED` saja belum cukup.
 - **Batas waktu** disimpan sebagai `deadline` di dalam `state` dan dinilai saat permintaan berikutnya datang. Ruang yang lewat 2 jam ditolak saat dibaca, walau barisnya baru dihapus oleh pembersihan berikutnya.
 
 | Rute | Isi |
@@ -295,7 +295,7 @@ Server memeriksa giliran, bentuk, panjang, dan rentang harga. Server **tidak** m
 - Token pihak 24 byte acak, dikirim di header `x-room-token`. Basis data hanya menyimpan hash-nya, dan hanya dua yang pernah ada.
 - Paling banyak 2 KB per permintaan dan satu `move` per giliran.
 - Satu giliran paling lama 90 detik. Ruang tertutup setelah 2 jam dan dihapus paling lambat sehari kemudian.
-- `Origin` harus sama dengan situs untuk semua `POST` dan `DELETE`.
+- `Origin` harus sama dengan situs untuk semua `POST`, `PUT`, dan `DELETE`, kecuali `/mcp`: ia hanya-baca, tanpa cookie, dan kliennya tidak mengirim `Origin`.
 
 ## 8. Jawaban E3
 
@@ -309,7 +309,7 @@ Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [reference/0001_init
 
 - `day` cukup tanggal.
 - **Pembatas laju** memakai fungsi `hit_rate_limit`, karena memori fungsi Vercel tidak bertahan. Kuncinya HMAC-SHA-256 dari alamat IP dan tanggal hari itu dengan `RATE_LIMIT_SECRET`. Alamat aslinya tidak disimpan. Tulis ini di halaman privasi.
-- **Pembersihan harian:** `GET /api/cron/sweep` memanggil `sweep_expired()`, dijadwalkan sekali sehari di `apps/web/vercel.json` dan hanya menerima `Authorization: Bearer <CRON_SECRET>`. Paket Hobby Vercel memang membatasi cron sekali sehari. Inilah yang menjamin janji "dihapus dalam dua hari". Saat pengembangan, pembuatan ruang juga memanggilnya.
+- **Pembersihan harian:** `GET /api/cron/sweep` memanggil `sweep_expired()`, dijadwalkan sekali sehari di `apps/web/vercel.json` dan hanya menerima `Authorization: Bearer <CRON_SECRET>`. Paket Hobby Vercel memang membatasi cron sekali sehari. Inilah yang menepati janji "dihapus dalam dua hari". Cron Vercel tidak diulang bila gagal, jadi halaman privasi menulis bahwa pembersihan sesekali bisa terlambat. Saat pengembangan, pembuatan ruang juga memanggilnya.
 - API Supabase mengembalikan paling banyak 1.000 baris sekali baca. Ringkasan harus membaca per halaman.
 - Waktu jawab di bawah 1,5 detik ditandai dan dikeluarkan dari analisis yang direncanakan. Jumlahnya dilaporkan.
 
