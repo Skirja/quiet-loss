@@ -195,6 +195,8 @@ export class Site {
 			text = raw
 				.split('\n')
 				.slice(0, -1)
+				// The reply opens with an empty line.
+				.filter(Boolean)
 				.map((line) => (JSON.parse(line) as Line).event?.delta ?? '')
 				.join('');
 			if (enough(text)) {

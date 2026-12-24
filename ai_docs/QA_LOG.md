@@ -57,3 +57,4 @@ Hasil mencoba sendiri per milestone: apa yang dicoba, apa yang ditemukan, apa ya
 - Papan ketik saja: The Blind Stall, The Talk-Down, The Market.
 - axe tanpa pelanggaran serius di tiap layar yang diuji.
 - Halaman depan: 69,6 KB JavaScript (gzip), LCP sekitar 1,1 detik pada 4G lambat dan CPU empat kali lebih lambat.
+- **Ditemukan oleh `pnpm verify` terakhir dan diperbaiki:** Stop yang ditekan setelah balasan dibuka tetapi sebelum potongan pertama tidak menghentikan penyedia. `vite preview` menahan tanda putus sampai byte pertama terkirim. Server sekarang mengirim satu baris kosong saat balasan dibuka, dan ada uji tetap untuk kedua sisi saat itu.

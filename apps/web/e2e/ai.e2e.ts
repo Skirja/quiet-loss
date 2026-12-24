@@ -68,6 +68,28 @@ for (const [where, enough] of [
 		expect((await site.chat()).status).toBe(200);
 	});
 
+test('C2: Stop before the first piece also stops the provider, early or late', async () => {
+	// The reply opens after half a second. Both sides of that moment have to work.
+	for (const wait of [150, 900]) {
+		await fake.reset();
+		const { site } = visitor('hang');
+		const stop = new AbortController();
+		const answer = site
+			.send('POST', '/api/ai/chat', { json: haggleBody(), signal: stop.signal })
+			.then((response) => response.text())
+			.catch(() => 'stopped');
+		await until('the question reaches the provider', async () => (await fake.chats()).length === 1);
+		await new Promise((next) => setTimeout(next, wait));
+		stop.abort();
+		expect(await answer).toBe('stopped');
+		await until(
+			'the provider is left alone',
+			async () => (await fake.chats())[0]?.outcome === 'left',
+			3000
+		);
+	}
+});
+
 test('C3: refused before anything reaches a provider', async () => {
 	const { site } = visitor();
 	const [rules, turn] = haggleBody().messages;

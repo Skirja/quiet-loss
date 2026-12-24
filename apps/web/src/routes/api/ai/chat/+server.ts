@@ -153,6 +153,9 @@ export const POST: RequestHandler = async ({ request, cookies, url, getClientAdd
 						// The visitor has left. cancel() below stops the provider.
 					}
 				};
+				// An empty line right away. Some servers in between only notice that the visitor left once
+				// something has been sent, and the provider would then keep writing for nobody.
+				controller.enqueue(encoder.encode('\n'));
 				for (const event of waiting) send({ event });
 				live = true;
 				try {

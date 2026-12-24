@@ -95,6 +95,7 @@ Yang kosong mematikan bagiannya sendiri saja: tanpa Supabase, ruang berdua dan p
 |---|---|
 | `/blind-stall` sampai selesai | Lima transaksi, tirai terbuka, kirim lalu hapus jawaban |
 | `/talk-down` dengan **OpenCode** | Masuk, pilih ruang kerja, satu jawaban. **Ini belum pernah diuji dengan akun asli.** |
+| **Stop** saat AI berpikir | Pemakaian di akun AI-mu berhenti bertambah. Di komputer ini terbukti; di Vercel belum diuji. Bila tidak berhenti, periksa dukungan pembatalan fungsi di dokumentasi Vercel. |
 | `/market/room` di dua perangkat | Kabar sampai dalam dua detik |
 | Dasbor Vercel, **Cron Jobs** | `/api/cron/sweep` sekali sehari |
 | `https://DOMAIN/mcp/server-card` | JSON dengan alamat situsmu |
