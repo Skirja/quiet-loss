@@ -2,6 +2,8 @@
 
 Hasil mencoba sendiri per milestone: apa yang dicoba, apa yang ditemukan, apa yang belum diuji.
 
+Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap milestone.
+
 ## M0 dan M1
 
 - `pnpm run doctor`: Docker hidup, `OPENCODE_GO_API_KEY` ada, Supabase lokal bisa dinyalakan.
@@ -54,7 +56,7 @@ Hasil mencoba sendiri per milestone: apa yang dicoba, apa yang ditemukan, apa ya
 ## M9
 
 - Dimainkan ulang oleh agen peninjau yang belum pernah melihatnya, di empat ukuran layar. 16 temuan, semuanya diperbaiki.
-- Papan ketik saja: The Blind Stall, The Talk-Down, The Market.
+- Papan ketik saja: The Blind Stall, The Talk-Down, The Market sendirian, dan The Market berdua.
 - axe tanpa pelanggaran serius di tiap layar yang diuji.
 - Halaman depan: 69,6 KB JavaScript (gzip), LCP sekitar 1,1 detik pada 4G lambat dan CPU empat kali lebih lambat.
 - **Ditemukan oleh `pnpm verify` terakhir dan diperbaiki:** Stop yang ditekan setelah balasan dibuka tetapi sebelum potongan pertama tidak menghentikan penyedia. `vite preview` menahan tanda putus sampai byte pertama terkirim. Server sekarang mengirim satu baris kosong saat balasan dibuka, dan ada uji tetap untuk kedua sisi saat itu.

@@ -73,6 +73,11 @@ A few decisions worth a look:
 - OpenRouter and TensorPass sign-in, TensorPass's free answers, and AI Wallet. They need accounts this project did not have.
 - API keys for OpenAI, Gemini and Anthropic with the real services.
 - The site on Vercel and Supabase Cloud. See [`ai_docs/DEPLOY.md`](ai_docs/DEPLOY.md) (in Indonesian).
+- Whether Stop also ends the provider's work on Vercel. On this machine it does.
+- The third experiment, whether people notice, has no data. It needs answers from 80 visitors.
+- How long a round takes real people. About four minutes is an estimate from the recordings.
+- How the sounds sound. They are generated and counted in tests, but nobody has listened to them.
+- Whether Ask the Lab's answers mean the right thing. The check only looks for numbers without a source.
 - Screen readers were not tried by hand. Automated checks (axe) pass on every screen.
 
 ## License

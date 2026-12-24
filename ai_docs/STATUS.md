@@ -35,6 +35,11 @@ Sumbernya `data/published/findings.json`; situs menghitung semuanya dari sana. P
 
 **Jatah OpenCode Go terpakai:** US$0,52 menurut harga daftar untuk uji coba, E1, E2, dan E4, ditambah uji singkat (`ai:smoke`, A5, A8, `ai:play`). Persentase bulanan tidak berubah: 81% sebelum dan sesudah.
 
+## Yang tidak dikerjakan sesuai PROMPT
+
+- PROMPT bagian 5 dan ROADMAP bagian 4 meminta `pnpm verify`, `QA_LOG.md`, dan `STATUS.md` di akhir **tiap** milestone. Itu dilakukan setelah M0 dan M1. M2 sampai M8 dikerjakan tumpang tindih selama lab berjalan, diuji bagian demi bagian, lalu diverifikasi dan dicatat bersama di akhir. Hasil akhirnya diperiksa penuh, tetapi tidak ada bukti `verify` per milestone.
+- Makalah penuh R2 tidak terbaca, padahal M0 memintanya.
+
 ## Perlu diketahui pemilik
 
 - **"Kuat" hanya berarti lebih besar.** Model kecilnya, Hy4.1 flash, adalah versi yang lebih baru daripada Hy4, dan keduanya dijalankan tanpa penalaran. Situs mengatakannya di kartu E1.
