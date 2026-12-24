@@ -175,6 +175,17 @@
 		border: 1px solid var(--ink);
 		border-radius: 4px;
 	}
+	@media (max-width: 440px) {
+		.scale {
+			gap: 0;
+			margin-inline: -0.35rem;
+		}
+		.step {
+			min-width: 44px;
+			margin-left: -2px;
+			border-radius: 0;
+		}
+	}
 	@media (hover: none) {
 		.keys {
 			display: none;

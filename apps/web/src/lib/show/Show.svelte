@@ -82,7 +82,8 @@
 	});
 
 	function onkeydown(event: KeyboardEvent) {
-		if (event.key !== ' ' && event.key !== 'Enter') return;
+		// Once it is over, Space scrolls the page again.
+		if (over || (event.key !== ' ' && event.key !== 'Enter')) return;
 		// Buttons, links and radios keep their own keys.
 		if (
 			event.target instanceof Element &&

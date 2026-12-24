@@ -21,6 +21,8 @@ export interface Actor {
 export interface Scene {
 	seller: Actor;
 	buyer: Actor;
+	/** Who spoke last. The older words hang above the newer ones. */
+	last?: Side | null;
 	/** Every offer so far, oldest first. The last one is where the price tag hangs. */
 	offers: { side: Side; price: number }[];
 	/** Ends of the price line. The same for both twins of an item. */

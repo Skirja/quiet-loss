@@ -182,6 +182,6 @@
 	}
 	th a {
 		display: inline-block;
-		padding: 0.15rem 0;
+		padding: 0.6rem 0;
 	}
 </style>

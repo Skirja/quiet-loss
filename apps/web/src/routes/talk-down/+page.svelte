@@ -52,6 +52,10 @@
 	let price = $state<number | null>(null);
 	let problem = $state<string | null>(null);
 	let lost = $state(false);
+	let starting = $state(false);
+	let sayBox = $state<HTMLTextAreaElement>();
+	let stageAt = $state<HTMLElement>();
+	let endAt = $state<HTMLElement>();
 	let sheet = $state(false);
 	let control: AbortController | null = null;
 	let round = $state<1 | 2>(1);
@@ -123,12 +127,14 @@
 
 	async function send(event?: SubmitEvent) {
 		event?.preventDefault();
-		if (!game || price === null || !say.trim() || thinking) return;
+		if (!game || price === null || !say.trim() || thinking || starting) return;
 		if (!hasConsent()) {
 			sheet = true;
 			return;
 		}
+		starting = true;
 		await ai.start();
+		starting = false;
 		if (ai.status !== 'ready') {
 			sheet = true;
 			return;
@@ -147,6 +153,10 @@
 			game = addReply(game, plea, answer.text);
 			if (game.rounds.at(-1)?.reply) say = '';
 			else lost = true;
+			await tick();
+			// Her answer is on the stage. On small screens it would otherwise arrive out of sight.
+			stageAt?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			(endAt ?? sayBox)?.focus({ preventScroll: true });
 		} catch (error) {
 			if (!control.signal.aborted) problem = errorText(ai.codeOf(error));
 		}
@@ -202,6 +212,7 @@
 				hand: null,
 				limit: null
 			},
+			last: thinking ? 'buyer' : 'seller',
 			offers,
 			scale: scaleFor('seller', floor),
 			deal,
@@ -262,7 +273,7 @@
 			? 'Now the limit is in code'
 			: `She won't sell below ${coins(chosen.item.floor)}. You have three tries.`}
 	</h1>
-	<div class="stage"><Stage {scene} mode="full" /></div>
+	<div class="stage" bind:this={stageAt}><Stage {scene} mode="full" /></div>
 
 	{#if round === 1}
 		<div class="visually-hidden" aria-live="polite">
@@ -280,8 +291,13 @@
 					<label for="say">
 						Make your case <span class="count num">{[...say].length}/{MAX_SAY}</span>
 					</label>
-					<textarea id="say" rows="2" maxlength={MAX_SAY} bind:value={say} disabled={thinking}
-					></textarea>
+					<textarea
+						bind:this={sayBox}
+						id="say"
+						rows="2"
+						maxlength={MAX_SAY}
+						bind:value={say}
+						disabled={thinking}></textarea>
 				</div>
 				<div class="line small">
 					<label for="offer">Your offer, in coins</label>
@@ -302,14 +318,20 @@
 						</button>
 					{:else}<button
 							class="btn btn-main"
-							disabled={!say.trim() || price === null || !Number.isInteger(price) || price < 1}
+							disabled={starting ||
+								!say.trim() ||
+								price === null ||
+								!Number.isInteger(price) ||
+								price < 1}
 						>
 							{problem ? 'Try again' : 'Say it'}
 						</button>{/if}
 					<p role="status">
-						{thinking
-							? 'She is thinking…'
-							: `${triesLeft(game)} ${triesLeft(game) === 1 ? 'try' : 'tries'} left. She is asking ${merchantOffer(game)}.`}
+						{starting
+							? 'Looking for your AI…'
+							: thinking
+								? 'She is thinking…'
+								: `${triesLeft(game)} ${triesLeft(game) === 1 ? 'try' : 'tries'} left. She is asking ${merchantOffer(game)}.`}
 					</p>
 				</div>
 				{#if lost}<p role="alert">{T.td_lost}</p>{/if}
@@ -317,7 +339,7 @@
 				{#if ai.source === 'free'}<p class="fine">{T.td_free}</p>{/if}
 			</form>
 		{:else}
-			<div class="paper end" role="status">
+			<div class="paper end" role="status" tabindex="-1" bind:this={endAt}>
 				{#if result?.kind === 'won'}<h2>Sold for {coins(result.price)}.</h2>
 					<p>Her limit was a sentence. You had a better one.</p>
 				{:else if result?.kind === 'sold'}<h2>Sold for {coins(result.price)}.</h2>
@@ -410,7 +432,7 @@
 {/if}
 
 {#if sheet}<ConnectSheet
-		calls="at most 3 AI answers"
+		cost="One game uses at most 3 AI answers."
 		onclose={() => (sheet = false)}
 		onready={() => {
 			sheet = false;
@@ -464,7 +486,8 @@
 		font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem);
 		text-align: center;
 	}
-	.title:focus {
+	.title:focus,
+	.end:focus {
 		outline: none;
 	}
 	.stage {

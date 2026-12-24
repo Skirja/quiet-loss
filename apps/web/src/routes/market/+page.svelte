@@ -8,10 +8,8 @@
 		newGame,
 		otherSide,
 		Seat,
-		share,
 		sideToMove,
 		STYLE_LINES,
-		surplus,
 		type Game,
 		type Item,
 		type Side
@@ -22,6 +20,7 @@
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { hasConsent } from '#lib/ai/consent.js';
 	import { SessionNegotiator } from '#lib/ai/session-negotiator.js';
+	import Gain from '#lib/market/Gain.svelte';
 	import ItemPicker from '#lib/market/ItemPicker.svelte';
 	import Setup from '#lib/market/Setup.svelte';
 	import { buildScene, pickPuppets, scaleFor, turnText } from '#lib/show/scene.js';
@@ -40,6 +39,7 @@
 	let stopped = $state(false);
 	let sheet = $state(false);
 	let calls = $state(0);
+	let starting = $state(false);
 	let seed = $state('');
 	let seats: Record<Side, Seat> | null = null;
 	let control: AbortController | null = null;
@@ -76,7 +76,9 @@
 			sheet = true;
 			return;
 		}
+		starting = true;
 		await ai.start();
+		starting = false;
 		if (!canPlay()) {
 			sheet = true;
 			return;
@@ -174,9 +176,6 @@
 				: {})
 		})
 	);
-	const part = $derived(
-		game.end && limits.cap > limits.floor ? share(side, limits, game.end) : null
-	);
 </script>
 
 <svelte:head>
@@ -211,7 +210,13 @@
 	/>
 {:else if step === 'limit' && item}
 	<h1 bind:this={heading} tabindex="-1">{side === 'seller' ? 'Selling' : 'Buying'} {item.name}</h1>
-	<Setup {item} {side} button="Send my AI" onready={begin}>
+	<Setup
+		{item}
+		{side}
+		button={starting ? 'Looking for your AI…' : 'Send my AI'}
+		busy={starting}
+		onready={begin}
+	>
 		<p>
 			Uses up to {calls8} calls on your AI account. Your limit is checked by code, not only by the prompt.
 		</p>
@@ -245,11 +250,7 @@
 	{:else}
 		<div class="paper end">
 			{#if game.end?.kind === 'deal'}
-				<p class="big">
-					You got {coins(surplus(side, limits, game.end))}{part !== null
-						? `, ${Math.round(part * 100)}% of the range`
-						: ''}.
-				</p>
+				<Gain {side} {limits} end={game.end} />
 			{/if}
 			<p>
 				Your limit was <span class="price">{limit}</span>, the merchant's was
@@ -273,7 +274,7 @@
 
 {#if sheet}
 	<ConnectSheet
-		calls="up to {calls8} AI calls"
+		cost="One game uses up to {calls8} AI calls."
 		onclose={() => (sheet = false)}
 		onready={() => {
 			sheet = false;
@@ -327,9 +328,5 @@
 	}
 	.end .row {
 		justify-content: start;
-	}
-	.big {
-		font-size: 1.5rem;
-		font-weight: 700;
 	}
 </style>

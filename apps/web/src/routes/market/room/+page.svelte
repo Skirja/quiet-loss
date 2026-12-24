@@ -1,20 +1,13 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import {
-		getItem,
-		MAX_TURNS,
-		maxCalls,
-		share,
-		surplus,
-		type Item,
-		type Side
-	} from '@quiet-loss/engine';
+	import { getItem, MAX_TURNS, maxCalls, type Item, type Side } from '@quiet-loss/engine';
 	import { renderSVG } from 'uqr';
 	import { page } from '$app/state';
 	import Account from '#lib/ai/Account.svelte';
 	import { ai } from '#lib/ai/connect.svelte.js';
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { hasConsent } from '#lib/ai/consent.js';
+	import Gain from '#lib/market/Gain.svelte';
 	import ItemPicker from '#lib/market/ItemPicker.svelte';
 	import Setup from '#lib/market/Setup.svelte';
 	import { Room } from '#lib/room/client.svelte.js';
@@ -26,6 +19,9 @@
 	let ready = $state(false);
 	let code = $state<string | null>(null);
 	let invited = $state(false);
+	/** A link that lost part of its code on the way here. */
+	let broken = $state(false);
+	let starting = $state(false);
 	let busy = $state(false);
 	let sheet = $state(false);
 	let copied = $state(false);
@@ -58,6 +54,7 @@
 	async function enter() {
 		const hash = location.hash.slice(1);
 		code = /^[a-f0-9]{32}$/.test(hash) ? hash : null;
+		broken = hash !== '' && code === null;
 		if (page.url.searchParams.has('chatgpt')) sheet = true;
 		else if (hasConsent()) await ai.start();
 		if (code && !(await room.resume(code))) invited = !room.problem;
@@ -84,7 +81,9 @@
 	}
 	async function seal(limit: number, styleLine: string) {
 		pending = { limit, styleLine };
+		starting = true;
 		if (hasConsent()) await ai.start();
+		starting = false;
 		if (!hasConsent() || ai.status !== 'ready' || ai.source === 'free') {
 			sheet = true;
 			return;
@@ -123,7 +122,11 @@
 			labels: { [side]: 'Your AI', [theirs]: 'Their AI' } as Record<Side, string>,
 			limits: { [side]: mine, ...(view.limits ? { [theirs]: view.limits[theirs] } : {}) },
 			thinking: view.phase === 'haggling' ? view.toMove : null,
-			deal: view.price,
+			// Only a deal once two people have shaken on it.
+			deal:
+				view.phase === 'shaken' || view.phase === 'revealed' || view.phase === 'kept_secret'
+					? view.price
+					: null,
 			...(view.phase === 'revealed'
 				? {
 						hands: {
@@ -191,7 +194,25 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-{#if closed}
+{#if broken}
+	<div class="paper note">
+		<h1>This link is incomplete</h1>
+		<p>Part of it got lost on the way. Ask for it again, and copy all of it.</p>
+		<a class="btn btn-main" href="/market/room" data-sveltekit-reload>Open your own</a>
+	</div>
+{:else if view?.phase === 'ended' && !view.sealed.seller && !view.sealed.buyer && !view.turns.length}
+	<div class="paper note" role="status">
+		<h1>The stall is closed</h1>
+		<p>
+			{view.reason === 'left'
+				? 'Nobody came in time.'
+				: view.endedBy === side
+					? 'You closed it before the haggling began.'
+					: 'The other side left before the haggling began.'}
+		</p>
+		<a class="btn btn-main" href="/market/room" data-sveltekit-reload>Open another stall</a>
+	</div>
+{:else if closed}
 	<div class="paper note">
 		<h1>{T.mk_closed}</h1>
 		<p>
@@ -252,7 +273,13 @@
 				<button class="btn" onclick={() => room.stop()}>Leave</button>
 			</div>
 		{:else}
-			<Setup {item} {side} button="Seal my limit" {busy} onready={seal}>
+			<Setup
+				{item}
+				{side}
+				button={starting ? 'Looking for your AI…' : 'Seal my limit'}
+				busy={busy || starting}
+				onready={seal}
+			>
 				<p>{T.mk_seal_note}</p>
 				<p>Uses up to {calls} calls on your AI account.</p>
 			</Setup>
@@ -336,11 +363,7 @@
 						</div>{/if}
 				{:else if view.phase === 'revealed' && limits && view.price !== null}
 					{const end = $derived({ kind: 'deal', price: view.price ?? 0, by: side } as const)}
-					<p class="big">
-						You got {coins(surplus(side, limits, end))}{limits.cap > limits.floor
-							? `, ${Math.round((share(side, limits, end) ?? 0) * 100)}% of the range`
-							: ''}.
-					</p>
+					<Gain {side} {limits} {end} />
 					<p>
 						Your limit was <span class="price">
 							{side === 'seller' ? limits.floor : limits.cap}
@@ -366,7 +389,7 @@
 
 {#if sheet}
 	<ConnectSheet
-		calls="up to {calls} AI calls"
+		cost="One game uses up to {calls} AI calls."
 		onclose={() => (sheet = false)}
 		onready={() => {
 			sheet = false;

@@ -8,8 +8,8 @@
 	import { giveConsent, hasConsent } from './consent.js';
 	import ModelPicker from './ModelPicker.svelte';
 
-	/** `calls` tells the visitor what one game may cost before they connect anything. */
-	let { calls, onclose, onready }: { calls: string; onclose: () => void; onready: () => void } =
+	/** `cost` tells the visitor what one game may use, before they connect anything. */
+	let { cost, onclose, onready }: { cost: string; onclose: () => void; onready: () => void } =
 		$props();
 
 	type View = 'consent' | 'choose' | 'opencode' | 'key' | 'ways' | 'models' | 'connected';
@@ -21,6 +21,14 @@
 		anthropic: 'Anthropic'
 	};
 
+	let title = $state<HTMLElement>();
+	/** Each step replaces the button that led to it. The heading takes the focus and says what's next. */
+	let before: View | null = null;
+	$effect(() => {
+		if (before !== null && before !== view) title?.focus();
+		before = view;
+	});
+
 	let dialog = $state<HTMLDialogElement>();
 	let view = $state<View>('consent');
 	let agreed = $state(false);
@@ -29,6 +37,16 @@
 
 	let keyFor = $state<KeyProvider>('opencode-go');
 	let key = $state('');
+	const TITLES = $derived<Record<View, string>>({
+		consent: 'Before you use your AI',
+		choose: 'Connect your AI',
+		opencode: 'Sign in with OpenCode',
+		key: `Use your ${KEYS[keyFor]} key`,
+		ways: T.ac_chatgpt_ways,
+		models: 'Choose a model',
+		connected: 'Your AI is connected'
+	});
+
 	let device = $state.raw<{ userCode: string; url: string } | null>(null);
 	let left = $state(0);
 	let polling = 0;
@@ -191,12 +209,8 @@
 
 <dialog bind:this={dialog} {onclose} aria-labelledby="sheet-title">
 	<div class="top">
-		<h2 id="sheet-title">
-			{view === 'ways'
-				? T.ac_chatgpt_ways
-				: view === 'models'
-					? 'Choose a model'
-					: 'Connect your AI'}
+		<h2 id="sheet-title" tabindex="-1" bind:this={title}>
+			{TITLES[view]}
 		</h2>
 		<button class="btn-link" onclick={() => dialog?.close()}>Close</button>
 	</div>
@@ -219,7 +233,7 @@
 		</label>
 		<button class="btn btn-main" disabled={!agreed} onclick={agree}>Continue</button>
 	{:else if view === 'choose'}
-		<p>One game uses {calls}.</p>
+		<p>{cost}</p>
 		{#if ai.status === 'checking' && !waiting}
 			<p role="status">Looking for your AI…</p>
 		{:else if waiting}
@@ -403,6 +417,12 @@
 			margin: auto 0 0;
 			border-radius: 14px 14px 0 0;
 		}
+	}
+	h2:focus {
+		outline: none;
+	}
+	.agree a {
+		padding: 0.6rem 0;
 	}
 	.top {
 		display: flex;

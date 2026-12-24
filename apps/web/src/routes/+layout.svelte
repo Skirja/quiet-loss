@@ -89,7 +89,9 @@
 		font: 400 1.75rem/1 var(--sign);
 		text-decoration: none;
 		white-space: nowrap;
-		padding: 0.5rem 0;
+		min-height: 44px;
+		display: inline-grid;
+		align-items: center;
 	}
 	header nav {
 		display: flex;
@@ -158,7 +160,7 @@
 			padding-bottom: 0;
 		}
 		.name {
-			padding: 0.4rem 0 0;
+			justify-self: start;
 			font-size: 1.5rem;
 		}
 		header nav {

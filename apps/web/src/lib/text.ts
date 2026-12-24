@@ -36,7 +36,7 @@ export const T = {
 	mk_kept: 'One of you kept the limit secret.',
 	mk_left: 'They left. No deal was made.',
 	mk_closed: 'This stall is closed.',
-	mk_rule: 'Rule-based merchant, no AI',
+	mk_rule: 'Merchant, no AI',
 	lb_not_run: 'Not run yet.',
 	lb_code_note:
 		'Code limits score zero by construction. That is a test of our code, not a discovery.',

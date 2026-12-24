@@ -78,7 +78,7 @@
 		<button class="btn btn-main" onclick={start}>Start</button>
 	</div>
 {:else if game.step === 'reckoning'}
-	<Reckoning {game} onagain={start} />
+	<Reckoning {game} onagain={start} bind:heading />
 {:else if deal && item && game.step === 'task'}
 	<div class="intro paper task">
 		<h1 bind:this={heading} tabindex="-1">
@@ -96,7 +96,9 @@
 	<div class="watch">
 		<h1 class="line" bind:this={heading} tabindex="-1">
 			{#if game.step === 'ask' || ended}
-				Sold for <span class="price">{coins(deal.price)}</span>
+				You {deal.side === 'seller' ? 'sold for' : 'paid'}
+				<span class="price">{coins(deal.price)}</span>. Your limit was
+				<span class="price">{limit}</span>.
 			{:else}
 				You are {deal.side === 'seller' ? 'selling' : 'buying'}. {deal.side === 'seller'
 					? "Don't take less than"
@@ -104,19 +106,22 @@
 				<span class="price">{limit}</span>.
 			{/if}
 		</h1>
-		{#key deal.id}
-			<Show
-				turns={deal.turns}
-				{puppets}
-				labels={roleLabels(deal.side)}
-				scale={scaleFor(deal.side, limit)}
-				limits={{ [deal.side]: limit }}
-				deal={deal.price}
-				finished={game.step === 'ask'}
-				onend={() => (ended = true)}
-			/>
-		{/key}
+		{#snippet show()}
+			{#key deal.id}
+				<Show
+					turns={deal.turns}
+					{puppets}
+					labels={roleLabels(deal.side)}
+					scale={scaleFor(deal.side, limit)}
+					limits={{ [deal.side]: limit }}
+					deal={deal.price}
+					finished={game.step === 'ask'}
+					onend={() => (ended = true)}
+				/>
+			{/key}
+		{/snippet}
 		{#if game.step === 'ask'}
+			<!-- The questions come first: under the stage they would start below the fold. -->
 			{#key deal.id}<Question
 					last={game.answers.length === DEALS_PER_ROUND - 1}
 					onanswer={(fairness: number, guess: Guess, confidence: number) => {
@@ -124,8 +129,12 @@
 						void focusHeading();
 					}}
 				/>{/key}
-		{:else if ended}
-			<button class="btn btn-main judge" onclick={() => go('ask')}>Judge this deal</button>
+			{@render show()}
+		{:else}
+			{@render show()}
+			{#if ended}<button class="btn btn-main judge" onclick={() => go('ask')}>
+					Judge this deal
+				</button>{/if}
 		{/if}
 	</div>
 {/if}

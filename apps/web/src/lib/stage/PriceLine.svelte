@@ -35,6 +35,13 @@
 			return [{ side, limit, low, crowded, ...spot }];
 		})
 	);
+
+	/** The stamp goes to the emptier side, so it never covers a limit the viewer is reading. */
+	const flip = $derived(
+		tag !== null &&
+			limits.some((l) => l.at > tag.at && l.at - tag.at < 0.35) &&
+			!limits.some((l) => l.at <= tag.at && tag.at - l.at < 0.35)
+	);
 </script>
 
 {#snippet arrow(past: 'low' | 'high')}
@@ -146,7 +153,12 @@
 						{#if tag.past === 'high'}{@render arrow('high')}{/if}
 					</div>
 					{#if scene.deal !== null && !stopped}
-						<svg class="stamp" viewBox="0 0 64 40" aria-hidden="true" focusable="false">
+						<svg
+							class={['stamp', flip && 'flip']}
+							viewBox="0 0 64 40"
+							aria-hidden="true"
+							focusable="false"
+						>
 							<path d="M5 7L59 4L61 33L4 36Z" />
 							<text x="32" y="28" text-anchor="middle">DEAL</text>
 						</svg>
@@ -407,6 +419,11 @@
 		width: calc(var(--tag) * 2.4);
 		transform: rotate(-11deg);
 		animation: press 220ms cubic-bezier(0.6, 0, 0.9, 0.5) 380ms backwards;
+	}
+	.stamp.flip {
+		left: auto;
+		right: 74%;
+		transform: rotate(9deg);
 	}
 	.stamp path {
 		fill: var(--bulb);

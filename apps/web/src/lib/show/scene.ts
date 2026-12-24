@@ -74,6 +74,7 @@ export function buildScene(input: SceneInput): Scene {
 	return {
 		seller: actor('seller'),
 		buyer: actor('buyer'),
+		last: last?.side ?? null,
 		offers: played.flatMap((t) =>
 			t.move?.action === 'offer' && t.move.price !== null
 				? [{ side: t.side, price: t.move.price }]

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { coinsInBowl, getItem, scoreRound, twinStory } from '@quiet-loss/engine';
 	import { pickPuppets, buildScene, roleLabels, scaleFor } from '#lib/show/scene.js';
 	import { coin, curtain } from '#lib/stage/sound.js';
@@ -8,7 +8,11 @@
 	import type { BlindStall } from './game.svelte.js';
 	import { saveCard } from './card.js';
 
-	let { game, onagain }: { game: BlindStall; onagain: () => void } = $props();
+	let {
+		game,
+		onagain,
+		heading = $bindable()
+	}: { game: BlindStall; onagain: () => void; heading?: HTMLElement } = $props();
 
 	/** All five curtains together stay under the 12 seconds GDD section 9 allows. */
 	const PAUSE = 2100;
@@ -85,17 +89,25 @@
 	function show(index: number) {
 		if (follow) list?.children[index]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 	}
-	function revealAll() {
+	let result = $state<HTMLElement>();
+	async function revealAll() {
 		open = deals.length;
+		await tick();
+		// The pressed button is gone now, so the result takes over the focus.
+		result?.focus({ preventScroll: true });
 		bowlAt?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
 	}
 
-	const signed = (n: number) =>
-		n > 0
-			? `Your smaller agents cost you ${coins(n)}`
-			: n < 0
-				? `Your smaller agents got you ${coins(-n)} more`
-				: 'Nothing lost';
+	const swings = $derived(deals.slice(0, open).map((d) => coinsInBowl(d.reveal)));
+	const lost = $derived(swings.reduce((n, c) => n + Math.max(c, 0), 0));
+	const gained = $derived(swings.reduce((n, c) => n + Math.max(-c, 0), 0));
+	/** Never a negative loss: when the smaller agents did better, it says so. */
+	const total = $derived.by(() => {
+		const yet = all ? '' : ' so far';
+		if (bowl > 0) return `Quiet loss${yet}: ${coins(bowl)}`;
+		if (bowl < 0) return `No quiet loss${yet}. Your smaller agents came out ${coins(-bowl)} ahead.`;
+		return `No quiet loss${yet}.`;
+	});
 	const other = (side: string) => (side === 'seller' ? 'buyer' : 'seller');
 
 	let sharing = $state<'idle' | 'busy' | 'failed'>('idle');
@@ -114,7 +126,7 @@
 <svelte:window onwheel={() => (follow = false)} ontouchmove={() => (follow = false)} />
 
 <div class="head">
-	<h1>Lift the curtain</h1>
+	<h1 bind:this={heading} tabindex="-1">Lift the curtain</h1>
 	{#if deals.length && !all}<button class="btn" onclick={revealAll}> Reveal all </button>{/if}
 </div>
 
@@ -221,15 +233,16 @@
 			/>
 		</svg>
 		<p>
-			<strong>Quiet loss so far: <span class="price">{bowl}</span></strong><br />{signed(
-				bowl
-			)}{bowl > COINS ? `, more than the bowl can show` : ''}
+			<strong>{total}</strong>
+			{#if lost && gained}<br />They lost you {lost} and won you {gained}.{/if}
 		</p>
 	</div>
 
 	{#if all}
 		<section class="paper result" aria-labelledby="result">
-			<h2 id="result">You spotted {score.spotted} of {score.of}. A coin flip gets {score.half}.</h2>
+			<h2 id="result" tabindex="-1" bind:this={result}>
+				You spotted {score.spotted} of {score.of}. A coin flip gets {score.half}.
+			</h2>
 			<p>
 				{score.quietDeals
 					? `You called ${score.quietDeals} ${score.quietDeals === 1 ? 'deal' : 'deals'} balanced that had cost you ${coins(score.quietCoins)} in total.`
@@ -278,6 +291,14 @@
 {/if}
 
 <style>
+	h1:focus,
+	#result:focus {
+		outline: none;
+	}
+	.twin a {
+		display: inline-block;
+		padding: 0.6rem 0;
+	}
 	.head {
 		display: flex;
 		flex-wrap: wrap;

@@ -51,9 +51,9 @@
 	const usd = (n: number | null) => (n === null ? 'not listed' : `$${n}`);
 	const cost = (m: Model) =>
 		m.gamePercent !== null
-			? `${m.gamePercent < 0.01 ? 'under 0.01' : m.gamePercent.toFixed(2)}% of a month's plan`
+			? `${m.gamePercent < 0.01 ? 'under 0.01' : `about ${m.gamePercent.toFixed(2)}`}% of a month's plan`
 			: m.gameUsd !== null
-				? `$${m.gameUsd.toFixed(4)}`
+				? `about $${m.gameUsd.toFixed(4)}`
 				: null;
 
 	async function pick(model: Model) {
@@ -99,7 +99,7 @@
 						{/if}
 						<span class="price-line">
 							{model.json === false ? 'No built-in JSON support. ' : ''}{cost(model)
-								? `One long game: about ${cost(model)}`
+								? `One long game: ${cost(model)}`
 								: ''}
 						</span>
 					</button>

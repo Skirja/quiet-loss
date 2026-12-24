@@ -15,12 +15,16 @@
 
 	const SIDES = ['seller', 'buyer'] as const;
 	const small = $derived(mode === 'small');
+	/** Older words above, newer below, so they read in the order they were said. */
+	const order = $derived(
+		scene.last === 'seller' ? (['buyer', 'seller'] as const) : (['seller', 'buyer'] as const)
+	);
 </script>
 
 {#snippet talk()}
-	{#each SIDES as side (side)}
+	{#each order as side, i (side)}
 		{const say = $derived(scene[side].say)}
-		<div class={['slot', side]}>
+		<div class={['slot', side, i ? 'below' : 'above']}>
 			{#if say}<Balloon {side} text={say} {small} />{/if}
 		</div>
 	{/each}
@@ -110,6 +114,12 @@
 		user-select: none;
 		pointer-events: none;
 	}
+	/* A phone on its side: the whole stage has to fit the height. */
+	@media (max-height: 500px) and (min-width: 600px) {
+		.stage {
+			max-width: 118dvh;
+		}
+	}
 	/* Heights in cqw add up to the ratio: 62.5 is 16:10, 125 is 4:5, 80 is 5:4. */
 	.booth {
 		position: relative;
@@ -178,10 +188,10 @@
 		justify-content: flex-end;
 	}
 	/* Both papers sit near the middle, level with the mouths they come from. */
-	.aside .slot.seller {
+	.aside .above {
 		align-items: flex-end;
 	}
-	.aside .slot.buyer {
+	.aside .below {
 		align-items: flex-start;
 	}
 	.pinned {

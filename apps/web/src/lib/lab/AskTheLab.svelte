@@ -112,7 +112,7 @@
 {/if}
 
 {#if sheet}<ConnectSheet
-		calls="up to 6 AI calls for each question"
+		cost="Each question uses up to 6 AI calls."
 		onclose={() => (sheet = false)}
 		onready={show}
 	/>{/if}
