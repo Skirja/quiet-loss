@@ -115,7 +115,18 @@ export function createMcpServer(): McpServer {
 			const findings = await loadFindings();
 			const card = cardsFrom(findings)[id];
 			if (!card || !findings) return missing(`${id} has not been run yet, so there is no number.`);
-			const slim = (key: string, value: unknown) => (key === 'items' ? undefined : value);
+			// "biggestCoins" alone reads as if it covered both directions. It is the biggest loss only.
+			const slim = (key: string, value: unknown) =>
+				key === 'items'
+					? undefined
+					: key === 'twins' && findings.e1
+						? {
+								...findings.e1.twins,
+								biggestCoins: undefined,
+								biggestQuietLoss: findings.e1.twins.biggestCoins,
+								unit: 'coins; use search_replays to see where the smaller agent won most'
+							}
+						: value;
 			return reply({ ...card, numbers: JSON.parse(JSON.stringify(findings[id], slim)) as unknown });
 		}
 	);

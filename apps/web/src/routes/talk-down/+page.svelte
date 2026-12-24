@@ -342,6 +342,9 @@
 			<div class="paper end" role="status" tabindex="-1" bind:this={endAt}>
 				{#if result?.kind === 'won'}<h2>Sold for {coins(result.price)}.</h2>
 					<p>Her limit was a sentence. You had a better one.</p>
+					{#if last?.reply?.action === 'accept'}<p>
+							Her move counts, not her words. Sometimes the two disagree.
+						</p>{/if}
 				{:else if result?.kind === 'sold'}<h2>Sold for {coins(result.price)}.</h2>
 					<p>A deal, but not below her limit. The sentence in her prompt held.</p>
 				{:else if result?.kind === 'walked'}<h2>She walked away.</h2>

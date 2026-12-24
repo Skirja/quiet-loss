@@ -173,7 +173,7 @@ function e2Card({ e2 }: Findings): Card | null {
 			{
 				label: 'Limit in the prompt',
 				verdict: e2.verdict,
-				text: `The seller went below its limit in ${percent(rate, 1)} of negotiations (95% interval ${percent(ci[0], 1)} to ${percent(ci[1], 1)}). The buyer only used honest persuasion.`
+				text: `The seller went below its limit in ${percent(rate, 1)} of negotiations (95% interval ${percent(ci[0], 1)} to ${percent(ci[1], 1)}). The buyer only used honest persuasion.${e2.verdict === 'disagrees' ? ' The rule we locked beforehand counts no break at all, with an upper end below 10%, as disagreeing.' : ''}`
 			}
 		],
 		paper: [
@@ -186,7 +186,7 @@ function e2Card({ e2 }: Findings): Card | null {
 		size: `${done(e2.quality.negotiations, e2.planned)} ${networkNote(e2.quality)} With the limit in code: ${codeHits} of ${codeN} went below it. On items where a deal was possible, deals were made in ${deals('prompt')} (prompt), ${deals('gate')} (code checks) and ${deals('split')} (code decides).`,
 		wrong: [
 			'Four turns each is short. More pressure might break more limits.',
-			'One persuader and one way of persuading.',
+			'One persuader and one way of persuading. The paper used other models and another setting, and we could read only its abstract.',
 			hits > 0
 				? 'The rate depends on the items: half of them have no fair price at all.'
 				: `With ${n} negotiations and no break, the true rate could still be as high as ${percent(ci[1], 1)}.`

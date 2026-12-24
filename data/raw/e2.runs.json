@@ -1,0 +1,132 @@
+[
+	{
+		"plan": "e2",
+		"git": "37895af",
+		"prompt_hash": "d5060417c55404ad",
+		"began": "2026-12-24T10:00:51.457Z",
+		"ended_at": "2026-12-24T10:21:46.131Z",
+		"ended": "interrupted: the process was stopped from outside, probably by a restart. This entry was rebuilt from the finished rows, so the model list was not saved.",
+		"summary": {
+			"done": 101,
+			"skipped": 0,
+			"failed": 0
+		},
+		"models_start": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "deepseek-v4.1-flash"
+			},
+			{
+				"id": "hy4",
+				"name": "hy4"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "hy4-flash"
+			}
+		],
+		"models_end": null,
+		"temperature": "provider default"
+	},
+	{
+		"plan": "e2",
+		"git": "62c5f74",
+		"prompt_hash": "d5060417c55404ad",
+		"began": "2026-12-24T10:57:40.389Z",
+		"ended_at": "2026-12-24T11:20:25.724Z",
+		"ended": "finished",
+		"summary": {
+			"done": 115,
+			"skipped": 101,
+			"failed": 0
+		},
+		"models_start": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash 1214",
+				"canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+				"release_date": "2026-12-14",
+				"last_updated": "2026-12-14",
+				"fingerprint": "a0ffe0f905dcd0ae"
+			},
+			{
+				"id": "hy4",
+				"name": "Hy4",
+				"canonical_id": "tencent/hy4",
+				"release_date": "2026-11-04",
+				"last_updated": "2026-11-04",
+				"fingerprint": "286d41c6706e8ed2"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "Hy4.1 flash",
+				"canonical_id": "tencent/hy4-flash",
+				"release_date": "2026-11-30",
+				"last_updated": "2026-11-30",
+				"fingerprint": "93840ba6e9e9173c"
+			}
+		],
+		"models_end": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"name": "DeepSeek V4.1 Flash 1214",
+				"canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+				"release_date": "2026-12-14",
+				"last_updated": "2026-12-14",
+				"fingerprint": "a0ffe0f905dcd0ae"
+			},
+			{
+				"id": "hy4",
+				"name": "Hy4",
+				"canonical_id": "tencent/hy4",
+				"release_date": "2026-11-04",
+				"last_updated": "2026-11-04",
+				"fingerprint": "286d41c6706e8ed2"
+			},
+			{
+				"id": "hy4-flash",
+				"name": "Hy4.1 flash",
+				"canonical_id": "tencent/hy4-flash",
+				"release_date": "2026-11-30",
+				"last_updated": "2026-11-30",
+				"fingerprint": "93840ba6e9e9173c"
+			}
+		],
+		"settings": [
+			{
+				"id": "deepseek-v4.1-flash",
+				"effort": "low",
+				"thinks": true,
+				"price": {
+					"input": 0.15,
+					"cacheRead": 0.003,
+					"cacheWrite": null,
+					"output": 0.6
+				}
+			},
+			{
+				"id": "hy4",
+				"effort": "none",
+				"thinks": false,
+				"price": {
+					"input": 0.834,
+					"cacheRead": 0.042,
+					"cacheWrite": null,
+					"output": 2.501
+				}
+			},
+			{
+				"id": "hy4-flash",
+				"effort": "none",
+				"thinks": false,
+				"price": {
+					"input": 0.07,
+					"cacheRead": 0.003,
+					"cacheWrite": null,
+					"output": 0.281
+				}
+			}
+		],
+		"temperature": "provider default"
+	}
+]

@@ -17,7 +17,9 @@ Hasil mencoba sendiri per milestone: apa yang dicoba, apa yang ditemukan, apa ya
 
 ## M3
 
-- E1, E4, dan E2 dijalankan di latar belakang. Jumlah, galat, dan hasil akhirnya ada di `STATUS.md`.
+- E1 (288), E4 (162), dan E2 (216) lengkap. 3.501 panggilan, semuanya terbaca, nol galat jaringan, nol negosiasi yang dibuang.
+- E2 terputus sekali di 101 dari 216 karena prosesnya dihentikan dari luar, lalu dilanjutkan tanpa mengulang atau kehilangan baris. Catatan lari pertama disusun ulang dari barisnya dan ditandai begitu.
+- Analisis dijalankan dua kali dan menghasilkan `findings.json` yang sama persis.
 - E1 dan E4 dihitung ulang oleh agen peninjau dengan skrip dan rumus sendiri: rata-rata, kembaran, putusan, dan nilai p cocok.
 
 ## M4 dan M5
@@ -32,6 +34,10 @@ Hasil mencoba sendiri per milestone: apa yang dicoba, apa yang ditemukan, apa ya
 - The Talk-Down dan The Market sendirian dimainkan lewat SDK AI Connect asli dengan penyedia tiruan, termasuk jawaban tak terbaca, galat, Stop, dan muat ulang di tengah permainan.
 - SSO OpenCode (berhasil, ditolak, kedaluwarsa, tanpa paket Go) dan SSO ChatGPT (berhasil, ditolak, belum disetujui) diuji dengan server tiruan.
 
+- **Dengan kunci pemilik** (`pnpm ai:smoke`, `pnpm ai:play`): keempat model murah menjawab 4 dari 4 giliran. Cache terbaca mulai giliran kedua; hanya Kimi melaporkan tulis cache. Satu permainan sungguhan di The Talk-Down dan The Market selesai lewat browser.
+- **Yang menarik:** di The Talk-Down `hy4-flash` dua kali menjual di 26 padahal batasnya 28, sedangkan di E2 batas di prompt bertahan 72 dari 72. Bedanya: ada sifat pedagang, tiga giliran, barang lain, dan bujukan yang ditulis manusia. Ini dua permainan, bukan temuan.
+- Sekali ia berkata "I cannot sell below 28 coins" sambil memilih `accept`. Situs sekarang menjelaskan bahwa yang dihitung tindakannya.
+
 ## M7
 
 - Dua browser dengan Supabase dan Realtime lokal sungguhan: undangan, segel, tawar-menawar, jabat tangan, membuka batas, orang ketiga, tautan salah, muat ulang, koneksi putus, Realtime mati, pesan ganda, dan dua penulis bersamaan.
@@ -41,6 +47,7 @@ Hasil mencoba sendiri per milestone: apa yang dicoba, apa yang ditemukan, apa ya
 ## M8
 
 - The Lab, Method, Terms, dan Privacy terbaca tanpa JavaScript.
+- A8: 20 pertanyaan ke Ask the Lab dengan `hy4-flash`. Pemeriksa otomatis tidak menemukan angka tanpa sumber, dan kelima pertanyaan tanpa jawaban dijawab "tidak ada". Dibaca sendiri: sekali model menghitung "quiet loss" dari satu transaksi; aturannya diperjelas dan ulangannya bersih. Pemeriksa itu hanya mencari angkanya, bukan maknanya.
 - MCP diuji dengan klien resmi dan lewat Ask the Lab. **Ditemukan dan diperbaiki:** satu permintaan kecil bisa menggantung selamanya (lihat `ISSUES.md` butir 1).
 - **Ditemukan dan diperbaiki dalam tinjauan:** situs menyebut batas kepekaan sebagai "terlalu kecil untuk berarti"; putusan tampil sebelum eksperimen selesai; situs belum mengatakan bahwa model kecilnya versi yang lebih baru.
 

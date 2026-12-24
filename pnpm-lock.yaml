@@ -194,6 +194,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.3
         version: 1.32.3(zod@4.6.7)
+      '@playwright/test':
+        specifier: 1.66.1
+        version: 1.66.1
       '@quiet-loss/ai':
         specifier: workspace:*
         version: link:packages/ai

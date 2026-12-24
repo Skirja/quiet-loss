@@ -88,6 +88,7 @@ Dokumen ini menang untuk teks, fakta, dan data barang. Teks situs berbahasa Ingg
 | `td_send` | Say it |
 | `td_left` | {n} tries left |
 | `td_win` | Sold for {price}. Her limit was a sentence. You had a better one. |
+| `td_move` | Her move counts, not her words. Sometimes the two disagree. |
 | `td_lose` | She held at {price}. |
 | `td_next` | Move the limit into code |
 | `td_round2` | Same replies, new rule. Now code checks every price before it counts. |

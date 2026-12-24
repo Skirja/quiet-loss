@@ -43,6 +43,7 @@ Without Docker, skip the two Supabase lines and put a random `ACCOUNT_COOKIE_SEC
 | `pnpm db:test`     | Rebuilds the local database and runs pgTAP                          |
 | `pnpm e2e`         | Playwright and axe against the production build                     |
 | `pnpm ai:smoke`    | Four cheap models through the real site. Needs a key in `.env.keys` |
+| `pnpm ai:play`     | One real game in The Talk-Down and The Market. Needs the same key   |
 | `pnpm lab status`  | How far the experiments are                                         |
 | `pnpm lab analyze` | Rewrites `findings.json` from the raw data. Same data, same file.   |
 

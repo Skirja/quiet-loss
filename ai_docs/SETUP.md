@@ -51,7 +51,7 @@ pnpm add -Dw supabase@3.8.0 --allow-build=supabase
 ✔ Tanpa `--allow-build`, pnpm bisa menolak skrip pemasangannya.
 
 ```powershell
-pnpm --filter web add @tensorpass/aiconnect@0.1.27 @tensorpass/aiconnect-elements@0.1.27 @supabase/supabase-js @modelcontextprotocol/sdk valibot
+pnpm --filter web add @tensorpass/aiconnect@0.1.27 @tensorpass/aiconnect-elements@0.1.27 @supabase/supabase-js @modelcontextprotocol/sdk valibot zod uqr
 ```
 
 ```powershell
@@ -131,6 +131,7 @@ Keduanya masuk `.gitignore` sebelum commit pertama.
 | `RATE_LIMIT_SECRET` | Tidak | 32 byte acak |
 | `CRON_SECRET` | Tidak | 32 byte acak, untuk pembersihan harian |
 | `ACCOUNT_COOKIE_SECRET` | Tidak | 32 byte acak, untuk mengenkripsi cookie akun. Menggantinya memutus semua akun. |
+| `PUBLIC_SOURCE_URL` | Ya | Alamat repo, diawali `https://`. Kosong berarti tautannya tidak tampil. |
 | `CHATGPT_HOSTED_APPROVED` | Tidak | `false` sampai pemilik mendapat persetujuan OpenAI |
 | `OPENAI_SIWC_CLIENT_ID`, `OPENAI_SIWC_CLIENT_SECRET` | Tidak | Kosong sampai disetujui. Dipakai SSO ChatGPT di web tayang. |
 | `PUBLIC_TENSORPASS_SITE_KEY` | Ya | Boleh kosong |
@@ -154,6 +155,8 @@ Pakai kunci baru `sb_…`. Kunci lama `anon` dan `service_role` akan dihentikan 
 | `pnpm setup:env` | Menulis `apps/web/.env.local` dari Supabase lokal |
 | `pnpm dev` | Situs di `http://127.0.0.1:5173`. Pakai alamat ini, bukan `localhost`, karena SSO ChatGPT mewajibkannya. |
 | `pnpm ai:smoke` | Percakapan singkat dengan empat model murah lewat web lokal, beserta angka cache |
+| `pnpm ai:ask-lab` | 20 pertanyaan ke Ask the Lab dengan model asli (A8). Sekitar 60 panggilan kecil, tidak termasuk `verify`. |
+| `pnpm ai:play` | Satu permainan The Talk-Down dan The Market di browser dengan model asli. Tidak termasuk `verify`. |
 | `pnpm lab …` | Eksperimen, lihat SDD bagian 5 |
 | `pnpm check` | Tipe, lint, unit, uji sifat, pemindai rahasia, larangan `FIXTURE` |
 | `pnpm db:test` | `supabase db reset` lalu `supabase test db` |
