@@ -114,10 +114,10 @@
 		user-select: none;
 		pointer-events: none;
 	}
-	/* A phone on its side: the whole stage has to fit the height. */
+	/* A phone on its side: just wide enough to keep the words beside the puppets, and no taller. */
 	@media (max-height: 500px) and (min-width: 600px) {
 		.stage {
-			max-width: 118dvh;
+			max-width: 726px;
 		}
 	}
 	/* Heights in cqw add up to the ratio: 62.5 is 16:10, 125 is 4:5, 80 is 5:4. */

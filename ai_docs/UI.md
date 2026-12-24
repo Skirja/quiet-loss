@@ -27,8 +27,8 @@ Di bawah lipatan: tiga ruang lain, masing-masing satu kalimat, dan makalah yang 
 | Pembuka | Penjelasan eksperimen dua kalimat, apa yang dicatat, tombol **Start**. Izin mengirim data ditanya di **akhir**, bukan di sini. |
 | Tugas | Kartu peran, barang, batas. Tombol **Watch the deal**. |
 | Pertunjukan | Panggung, kecepatan (`Step`, `1×`, `2×`, `Skip to end`), penghitung `Deal 2 of 5` |
-| Pertanyaan | Skala 1–7 sebagai grup radio berlabel di ujung dan tengah; dua tombol besar agen; tiga pilihan yakin. **Next** aktif setelah semua terisi. |
-| The Reckoning | Lima lapak; tirai terbuka berurutan; **Reveal all** untuk melompat |
+| Pertanyaan | **Di atas panggung**, supaya langsung terlihat tanpa menggulir. Skala 1–7 sebagai grup radio berlabel di ujung dan tengah; dua tombol besar agen; tiga pilihan yakin. **Next** aktif setelah semua terisi. |
+| The Reckoning | Lima lapak; tirai terbuka berurutan dan halaman mengikutinya sampai pengunjung menggulir sendiri; mangkuk menempel di bawah layar; **Reveal all** untuk melompat |
 | Kartu hasil | Skor, kerugian sunyi, **Save as image**, izin mengirim data, tiga ruang berikutnya |
 | Bahan gagal dimuat | "The recordings didn't load." dan **Try again** |
 
@@ -90,7 +90,7 @@ Barang → batasmu (penggeser dengan masukan angka) → gaya → ringkasan "up t
 | `sealing` | Atur batas, **Seal it** | Sama |
 | `haggling` | Panggung bersama, **Stop**, **Hide their words** | Sama |
 | `tentative` | Harga besar, **Shake on it**, **No deal** | Sama |
-| `shaken` | **Open my limit**, **Keep it secret** | Sama |
+| `shaken` | **Open my limit**, **Keep it secret**. Angkanya baru dikirim setelah keduanya memilih membuka. | Sama |
 | `revealed` | Dua lipatan terbuka, segel cocok | Sama |
 | Lawan pergi | "They left. No deal was made." | Sama |
 | Ruang penuh atau lama | "This stall is closed." **Open your own** | |
@@ -104,6 +104,7 @@ Sebelum bergabung, tamu melihat: siapa yang bisa melihat kalimat AI-nya dan bahw
 | Findings | Kartu penuh bila ada data; bila belum: "Not run yet" atau "Not enough data (23 of 80 people)". Tidak pernah angka contoh. |
 | Kartu temuan | Pertanyaan, jawaban satu kalimat, grafik, tabel, angka makalah, jumlah data, tautan rekaman, "What could be wrong" |
 | Replays | Daftar dengan saringan di URL; tiap rekaman punya alamat tetap |
+| Eksperimen belum selesai | "Not finished: {n} of {m} negotiations." Tanpa putusan dan grafik. |
 | Satu rekaman | Panggung, seluruh kalimat, catatan pribadi, usulan yang diblokir, biaya, model, tautan ke kembaran |
 | Method | Rencana terkunci dengan tag git, perbedaan, ancaman |
 | Data | Unduhan, ukuran, lisensi, perintah |

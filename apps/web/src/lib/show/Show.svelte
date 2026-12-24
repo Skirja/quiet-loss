@@ -156,6 +156,12 @@
 	.stage {
 		position: relative;
 	}
+	@media (max-height: 500px) and (min-width: 600px) {
+		.stage {
+			max-width: 726px;
+			margin-inline: auto;
+		}
+	}
 	.badge {
 		position: absolute;
 		top: 0.6rem;

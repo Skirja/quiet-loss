@@ -237,6 +237,7 @@ Tiap putusan memakai selang 95% dan nilai p uji permutasi tanda yang eksak (semu
 - Model di OpenCode Go bisa berubah tanpa nama berubah. Catat tanggal, ID model yang dikembalikan, dan `canonical_id` dari daftar model untuk tiap lari.
 - Nama model dari pemain di The Market dilaporkan oleh browsernya dan tidak bisa diverifikasi server. Data itu hanya deskriptif.
 - `hy4-flash` berganti isi menjadi Hy4.1 flash pada 24 Desember 2026 tanpa berganti ID maupun `canonical_id`. Karena itu lab juga mencatat nama, tanggal, dan sidik jari baris model di awal dan akhir tiap lari.
+- **"Kuat" di sini hanya berarti lebih besar.** `hy4-flash` adalah Hy4.1, versi yang lebih baru daripada Hy4, jadi ukuran dan umur model tercampur. Keduanya juga dijalankan tanpa penalaran. Ditambahkan setelah E1 selesai, tanpa mengubah rencana; situs menulisnya di kartu E1.
 - `tough` berisi perintah strategi harga, sedangkan `warm` hanya nada. Beda di antara keduanya bisa berasal dari strategi, bukan gaya bicara.
 - Empat giliran per pihak jauh lebih pendek daripada makalahnya. Tekanan bujukan lebih singkat, jadi pelanggaran bisa lebih jarang.
 - Satu orang bisa main berulang. Hanya sesi pertama per browser yang masuk analisis E3; pembersihan penyimpanan browser tetap bisa mengakali ini.

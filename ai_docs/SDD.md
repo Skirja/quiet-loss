@@ -246,7 +246,7 @@ Bila tidak ada site key atau akun OpenRouter, catat sebagai belum terbukti dan l
 segel = SHA-256("quiet-loss/v1" | id_ruang | pihak | batas | nonce)      nonce 16 byte acak
 ```
 
-Nonce wajib karena batas hanya punya sedikit kemungkinan. Batas dan nonce tetap di browser pemiliknya. Bila kedua pihak setuju membuka, server mencocokkan segel lalu menyiarkan hasilnya.
+Nonce wajib karena batas hanya punya sedikit kemungkinan. Batas dan nonce tetap di browser pemiliknya. Angkanya baru dikirim setelah **kedua** pihak setuju membuka; server mencocokkan segel, dan keduanya melihat hasilnya setelah kedua angka tiba. Bila salah satu tidak pernah tiba, yang sudah ada dihapus dari ruang.
 
 ### Keadaan ruang
 
@@ -283,7 +283,8 @@ browser lawan ◄─ GET /api/rooms/:id ◄─ "changed" ◄─ Realtime ◄─�
 | `seal` | hash |
 | `move` | nomor giliran, `say`, `action`, `price` |
 | `shake` / `decline` | persetujuan manusia |
-| `open` / `keep` | batas dan nonce, atau menolak membuka |
+| `open` / `keep` | setuju atau menolak membuka. Belum ada angka. |
+| `reveal` | batas dan nonce, dikirim browser sendiri setelah kedua pihak setuju |
 | `stop` | |
 
 Server memeriksa giliran, bentuk, panjang, dan rentang harga. Server **tidak** memeriksa batas rahasia karena tidak mengetahuinya; itu tugas penjaga di tiap browser.
@@ -331,6 +332,8 @@ Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [reference/0001_init
 | Server kita dipakai sebagai proksi AI umum | Hanya menerima blok aturan yang dikenal, alamat penyedia tetap, batas per akun, ACCOUNTS bagian 8 |
 | Kalimat lawan berisi HTML | Selalu sebagai teks; `{@html}` dilarang lewat lint |
 | Kalimat lawan mengubah agen | Pembungkus, dan `gate` di kode |
+| Lawan memancing batas dalam bentuk lain, misalnya angka per angka | `hintsLimit` di The Market menahan ejaan angka dan angka di dekat kata seperti "limit". Teka-teki dan bahasa lain tetap bisa lolos. |
+| Banyak orang karangan di E3 | Paling banyak 10 putaran pertama per alamat per hari; 80 orang dihitung setelah jawaban terlalu cepat dibuang; situs menulis bahwa jawabannya tidak bisa diperiksa |
 | Pemain memalsukan model atau hasil | Data pasar hanya deskriptif dan tidak masuk temuan |
 | Banjir jawaban E3 | Pembatas laju, validasi, lima baris per putaran |
 | Skrip pihak ketiga | Semua dibundel sendiri. CSP `script-src 'self'`; `connect-src` hanya situs ini, `https://openrouter.ai`, `https://plan.tensorpass.app`, alamat Supabase (`https` dan `wss`), dan `LOCAL_CONNECT_SOURCES` dari SDK. Diatur di opsi `csp` SvelteKit. |

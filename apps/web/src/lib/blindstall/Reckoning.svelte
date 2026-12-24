@@ -200,7 +200,10 @@
 							</p>
 							<p class="twin">
 								<span class="tag"><span class="price">{reveal.twin.price}</span></span>
-								with {reveal.twin.model}, instead of <span class="price">{reveal.price}</span> with {reveal.model}.
+								with <span class="model">{reveal.twin.model}</span>, instead of
+								<span class="price">{reveal.price}</span>
+								with
+								<span class="model">{reveal.model}</span>.
 								<a href="/lab/replays/{reveal.twin.replay}">Watch the twin</a>
 							</p>
 						</div>
@@ -294,6 +297,9 @@
 	h1:focus,
 	#result:focus {
 		outline: none;
+	}
+	.model {
+		white-space: nowrap;
 	}
 	.twin a {
 		display: inline-block;

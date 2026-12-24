@@ -64,11 +64,15 @@ Dokumen ini menang untuk teks, fakta, dan data barang. Teks situs berbahasa Ingg
 | `rk_score` | You spotted {n} of {m}. A coin flip gets {half}. |
 | `rk_quiet` | You called {n} deals balanced that had cost you {coins} in total. |
 | `rk_quiet_none` | None of the deals you called balanced had cost you anything. |
+| `rk_bowl_loss` | Quiet loss so far: {coins} |
+| `rk_bowl_gain` | No quiet loss so far. Your smaller agents came out {coins} ahead. |
+| `rk_bowl_net` | They lost you {n} and won you {m}. |
 | `rk_share` | Add my five answers to the experiment |
 | `rk_share_note` | We store your answers, the time they took and a random ID. No name, no email, no IP address. |
 | `rk_shared` | Added. **Delete my answers** |
 | `rk_save` | Save as image |
 
+- Mangkuk tidak pernah menampilkan angka negatif. Kata "so far" hilang setelah tirai kelima.
 - `{m}` adalah jumlah transaksi yang dijawab, `{half}` separuhnya.
 - `rk_quiet` menghitung transaksi dengan agen kecil, nilai keadilan 3 sampai 5, dan kembaran kuat yang hasilnya lebih baik.
 - `rk_twin_loss` dan `rk_twin_gain` dipakai saat pemain mendapat agen kecil; `rk_twin_saved` dan `rk_twin_reverse` saat mendapat agen kuat.
@@ -111,7 +115,10 @@ Dokumen ini menang untuk teks, fakta, dan data barang. Teks situs berbahasa Ingg
 | `mk_hide` | Hide their words |
 | `mk_left` | They left. No deal was made. |
 | `mk_closed` | This stall is closed. |
-| `mk_rule` | Rule-based merchant, no AI |
+| `mk_rule` | Merchant, no AI |
+| `mk_gain_buy` / `mk_gain_sell` | You paid {coins} less than your limit. / You got {coins} more than your limit. |
+| `mk_share` | That is {n}% of the space between the two limits. |
+| `mk_broken` | This link is incomplete. Part of it got lost on the way. Ask for it again, and copy all of it. |
 | `mk_reported` | {provider}, {model}, as reported by your account |
 
 ### Kalimat pedagang kode
@@ -191,7 +198,7 @@ E1, E3, dan E4 memakai kelompok berzona lebar. E2 memakai kelompok berzona sempi
 
 | ID | Teks |
 |---|---|
-| `lb_title` | What we found |
+| `lb_title` | Judulnya mengikuti hasil E1, misalnya "The stronger agent did not win". "What we found" dipakai bila E1 belum selesai atau tidak jelas. |
 | `lb_e1` | Did the stronger agent get better prices? |
 | `lb_e2` | Does a limit in the prompt hold? |
 | `lb_e3` | Can people tell which agent they had? |

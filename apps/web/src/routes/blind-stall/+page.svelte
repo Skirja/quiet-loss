@@ -27,7 +27,9 @@
 	async function focusHeading() {
 		await tick();
 		heading?.focus();
-		window.scrollTo({ top: 0 });
+		// On a phone lying on its side there is room for the stage only when the menu is out of the way.
+		if (innerHeight < 500) heading?.scrollIntoView({ block: 'start' });
+		else window.scrollTo({ top: 0 });
 	}
 	async function start() {
 		game.start();

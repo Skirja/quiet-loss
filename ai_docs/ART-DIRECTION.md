@@ -68,7 +68,8 @@ Simpan sendiri dalam WOFF2 dengan subset Latin. Periksa lisensinya di M0. Bila s
  ╰──────────────────────────────────────╯
 ```
 
-- Rasio 16:10 di layar lebar dan 4:5 di ponsel. Di ponsel balon kalimat pindah ke bawah tali harga.
+- Rasio 16:10 di layar lebar dan 4:5 di ponsel. Di ponsel balon kalimat pindah ke bawah tali harga. Panggung selebar 520–719 px memakai 16:10 dengan balon di bawah tali harga. Panggung kecil di bawah 440 px memakai 5:4 dan coretan pena sebagai kalimat.
+- Kalimat yang lebih lama selalu di atas yang lebih baru, siapa pun yang bicara terakhir.
 - Satu komponen `Stage` dipakai di semua ruang. Jangan membuat versi kedua.
 - Semua gambar SVG yang ditulis tangan di kode. Tidak ada gambar unduhan atau buatan model gambar.
 
