@@ -78,12 +78,32 @@ async function chat(
 	const { messages, tools, options } = params;
 	let started = false;
 	try {
-		const response = await fetch('/api/ai/chat', {
-			method: 'POST',
-			signal: signal ?? null,
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ messages, tools, options, conversation: conversationOf(messages) })
+		const body = JSON.stringify({
+			messages,
+			tools,
+			options,
+			conversation: conversationOf(messages)
 		});
+		const ask = () =>
+			fetch('/api/ai/chat', {
+				method: 'POST',
+				signal: signal ?? null,
+				headers: { 'content-type': 'application/json' },
+				body
+			});
+		let response = await ask();
+		if (response.status === 429) {
+			// Right after Stop the server may still be closing the last answer. Give it a second.
+			const refusal = (await response
+				.clone()
+				.json()
+				.catch(() => null)) as { error?: Failure } | null;
+			if (refusal?.error?.code === 'site_busy') {
+				await new Promise((resolve) => setTimeout(resolve, 1000));
+				signal?.throwIfAborted();
+				response = await ask();
+			}
+		}
 		if (!response.ok || !response.body) {
 			const body = (await response.json().catch(() => null)) as { error?: Failure } | null;
 			throw failure(body?.error ?? { message: 'The request was refused', status: response.status });

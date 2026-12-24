@@ -236,7 +236,7 @@ export async function refreshChatGpt(
 	);
 	const parsed = v.safeParse(Tokens, json);
 	if (status !== 200 || !parsed.success)
-		throw new SignInError(status >= 500 ? 'unreachable' : 'signed_out');
+		throw new SignInError(status >= 500 || status === 429 ? 'unreachable' : 'signed_out');
 	const { access_token, refresh_token, expires_in } = parsed.output;
 	return {
 		secret: access_token,

@@ -84,8 +84,12 @@ export async function freshAccount(
 				: refreshOpenCode(refresh);
 		refreshing.set(refresh, job);
 		// Kept for a moment, so a request that still carries the old cookie gets the same answer.
-		const forget = () => setTimeout(() => refreshing.delete(refresh), 30_000).unref();
-		job.then(forget, forget);
+		const forget = () => refreshing.delete(refresh);
+		const later = () => setTimeout(forget, 30_000).unref();
+		// A provider that did not answer is asked again by the next request, not in 30 seconds.
+		job.then(later, (error: unknown) =>
+			error instanceof SignInError && error.code === 'unreachable' ? forget() : later()
+		);
 	}
 	try {
 		const next = { ...account, ...(await job) };

@@ -26,6 +26,7 @@ import type { RequestHandler } from './$types';
 
 /** One answer at a time per account. Best effort: each server instance only knows its own. */
 const busy = new Set<string>();
+const OPEN_AFTER_MS = 500;
 const refuse = (status: number, code: string, message: string) =>
 	Response.json({ error: { status, code, message } }, { status });
 
@@ -131,7 +132,8 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 			}
 		);
 		// Until the first word arrives a failure can still have its own status code.
-		await Promise.race([first, answer]);
+		// Not for long, though: Node only notices that the visitor pressed Stop once a reply is open.
+		await Promise.race([first, answer, new Promise((go) => setTimeout(go, OPEN_AFTER_MS))]);
 
 		const stream = new ReadableStream<Uint8Array>({
 			async start(controller) {

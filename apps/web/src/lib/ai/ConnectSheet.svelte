@@ -337,7 +337,10 @@
 		<p>{T.ac_chatgpt_wallet}</p>
 		<button class="btn-link" onclick={() => (view = 'choose')}>Back to all accounts</button>
 	{:else if view === 'models'}
-		<ModelPicker onpick={(account: SiteAccount) => connected(account)} onback={() => (view = 'connected')} />
+		<ModelPicker
+			onpick={(account: SiteAccount) => connected(account)}
+			onback={() => (view = 'connected')}
+		/>
 	{:else if view === 'connected'}
 		<p class="on"><strong>{ai.name}</strong></p>
 		{#if ai.account?.replaced && ai.account.model}

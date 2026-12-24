@@ -1,6 +1,6 @@
 import { AiError, readAllowance } from '@quiet-loss/ai';
 import { readPending, writeAccount, writePending } from '#lib/server/account-cookie.js';
-import { chosenModel, newAccount, viewOf } from '#lib/server/accounts.js';
+import { asAccount, chosenModel, forgetAccount, newAccount, viewOf } from '#lib/server/accounts.js';
 import { providerFetch } from '#lib/server/outbound.js';
 import { pollDeviceSignIn, SignInError } from '#lib/server/sso/opencode.js';
 import type { RequestHandler } from './$types';
@@ -20,19 +20,17 @@ export const POST: RequestHandler = async ({ cookies, url }) => {
 		}
 		writePending(cookies, url, null);
 		const account = newAccount({ provider: 'opencode-go', kind: 'sso', ...result.tokens });
-		try {
-			await readAllowance(
-				{ provider: 'opencode-go', secret: account.secret },
-				{ fetch: providerFetch }
-			);
-		} catch (error) {
-			if (error instanceof AiError && error.status === 403)
-				return Response.json({ status: 'no_plan' });
-			throw error;
+		const choice = await readAllowance(asAccount(account), { fetch: providerFetch })
+			.then(() => chosenModel(account))
+			.catch((error: unknown) => (error instanceof AiError ? error : null));
+		if (choice instanceof AiError && choice.status === 403) {
+			await forgetAccount(account);
+			return Response.json({ status: 'no_plan' });
 		}
-		const choice = await chosenModel(account);
-		writeAccount(cookies, url, { ...account, model: choice.model.id });
-		return Response.json({ status: 'done', account: viewOf(account, choice) });
+		// The token works only once from here on. Keep it even when the plan can't be read right now.
+		const known = choice instanceof AiError ? null : choice;
+		writeAccount(cookies, url, { ...account, model: known?.model.id ?? null });
+		return Response.json({ status: 'done', account: viewOf(account, known) });
 	} catch (error) {
 		const code = error instanceof SignInError ? error.code : 'unreachable';
 		// A hiccup is not the end of a sign-in. Everything else is.

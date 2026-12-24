@@ -1,5 +1,6 @@
 // The rooms that use the visitor's AI, against the fake provider.
 import { expect, test } from '@playwright/test';
+import type { Scenario } from './fake-providers.ts';
 import { FAKE, Fake } from './helpers.ts';
 import { checkAxe, checkWidth, connectFake, shot, watchConsole } from './ui.ts';
 
@@ -262,16 +263,14 @@ test.describe('connecting an account', () => {
 		});
 	});
 
-	for (const [name, scenario, words] of [
-		['denied', { device: ['denied' as const] }, 'You said no in OpenCode.'],
-		['expired', { device: ['expired' as const] }, 'The code ran out.'],
+	const refusals: [string, Partial<Scenario>, string][] = [
+		['denied', { device: ['denied'] }, 'You said no in OpenCode.'],
+		['expired', { device: ['expired'] }, 'The code ran out.'],
 		['no Go plan', { plan: false }, 'This workspace has no Go plan.']
-	] as const)
+	];
+	for (const [name, scenario, words] of refusals)
 		test(`C7: OpenCode sign-in, ${name}`, async ({ page }) => {
-			await fake.scenario({
-				...scenario,
-				...('device' in scenario ? { device: [...scenario.device] } : {})
-			});
+			await fake.scenario(scenario);
 			await openSheet(page);
 			await page.getByRole('button', { name: 'OpenCode', exact: true }).click();
 			await expect(page.getByRole('alert')).toContainText(words, { timeout: 15_000 });

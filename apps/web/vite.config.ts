@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => {
 	// Vite does not put .env files on process.env while this file is evaluated.
 	const env = loadEnv(mode, process.cwd(), 'PUBLIC_');
 	const supabase = env.PUBLIC_SUPABASE_URL ? new URL(env.PUBLIC_SUPABASE_URL) : null;
-	const realtime = supabase && `${supabase.protocol === 'https:' ? 'wss' : 'ws'}://${supabase.host}`;
+	const realtime =
+		supabase && `${supabase.protocol === 'https:' ? 'wss' : 'ws'}://${supabase.host}`;
 
 	return {
 		plugins: [

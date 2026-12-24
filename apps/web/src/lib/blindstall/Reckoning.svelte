@@ -70,6 +70,7 @@
 				curtain();
 				const won = Math.abs(coinsInBowl(deals[open]?.reveal ?? { yours: 'strong', quietLoss: 0 }));
 				for (let i = 0; i < Math.min(won, 12); i++) setTimeout(() => coin(i), 900 + i * 60);
+				show(open);
 				open++;
 			},
 			open === 0 ? 700 : PAUSE
@@ -77,8 +78,24 @@
 		return () => clearTimeout(timer);
 	});
 
+	let list = $state<HTMLElement>();
+	let bowlAt = $state<HTMLElement>();
+	/** The page follows the curtains, until the reader scrolls somewhere else. */
+	let follow = true;
+	function show(index: number) {
+		if (follow) list?.children[index]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	}
+	function revealAll() {
+		open = deals.length;
+		bowlAt?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+	}
+
 	const signed = (n: number) =>
-		n > 0 ? `lost ${coins(n)}` : n < 0 ? `won back ${coins(-n)}` : 'nothing lost';
+		n > 0
+			? `Your smaller agents cost you ${coins(n)}`
+			: n < 0
+				? `Your smaller agents got you ${coins(-n)} more`
+				: 'Nothing lost';
 	const other = (side: string) => (side === 'seller' ? 'buyer' : 'seller');
 
 	let sharing = $state<'idle' | 'busy' | 'failed'>('idle');
@@ -94,11 +111,11 @@
 	}
 </script>
 
+<svelte:window onwheel={() => (follow = false)} ontouchmove={() => (follow = false)} />
+
 <div class="head">
 	<h1>Lift the curtain</h1>
-	{#if deals.length && !all}<button class="btn" onclick={() => (open = deals.length)}>
-			Reveal all
-		</button>{/if}
+	{#if deals.length && !all}<button class="btn" onclick={revealAll}> Reveal all </button>{/if}
 </div>
 
 {#if game.revealFailed}
@@ -109,7 +126,7 @@
 {:else if !deals.length}
 	<p role="status">Fetching the curtain rope…</p>
 {:else}
-	<ol class="stalls">
+	<ol class="stalls" bind:this={list}>
 		{#each deals as { reveal, stimulus, answer, item, mine, story, yours, theirs, puppets, side, shown } (reveal.id)}
 			<li class={['stall', shown && 'open']}>
 				<div class="booth">
@@ -181,7 +198,7 @@
 		{/each}
 	</ol>
 
-	<div class="bowl" aria-live="polite">
+	<div class={['bowl', !all && 'stuck']} aria-live="polite" bind:this={bowlAt}>
 		<svg viewBox="0 0 220 120" aria-hidden="true">
 			{#each { length: Math.min(Math.max(bowl, 0), COINS) }, i (i)}
 				<ellipse
@@ -286,7 +303,7 @@
 	}
 	@media (min-width: 760px) {
 		.stall {
-			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			grid-template-columns: 1fr 1fr;
 		}
 		.stall:nth-child(even) .booth {
 			order: 2;
@@ -348,9 +365,22 @@
 		padding: 1.75rem 0;
 		font-size: 1.1875rem;
 	}
+	/* While the curtains go up, the bowl stays in sight and catches the coins. */
+	.stuck {
+		position: sticky;
+		bottom: 0;
+		z-index: 2;
+		margin-inline: -1.25rem;
+		padding: 0.6rem 1.25rem;
+		background: var(--deep);
+		font-size: 1rem;
+	}
 	.bowl svg {
 		width: min(190px, 40vw);
 		overflow: visible;
+	}
+	.bowl.stuck svg {
+		width: 92px;
 	}
 	.coin {
 		animation: drop 320ms ease-in backwards;

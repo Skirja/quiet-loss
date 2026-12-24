@@ -49,7 +49,7 @@
 			<a class="btn btn-main" href="/blind-stall">{T.home_cta}</a>
 			<p>{T.home_cta_note}</p>
 		</div>
-		<a class="skip" href="/lab" data-sveltekit-preload-data="off">{T.home_findings}</a>
+		<a class="skip" href="/lab" data-sveltekit-preload-data="false">{T.home_findings}</a>
 	</div>
 	<div class="show">
 		<Stage {scene} mode="small" />
@@ -71,7 +71,7 @@
 		</a>. People with the smaller model got worse deals, and rated them just as fair. Quiet Loss is
 		a conceptual replication you can play.
 	</p>
-	<ul data-sveltekit-preload-data="off">
+	<ul data-sveltekit-preload-data="false">
 		<li>
 			<h2><a href="/talk-down">The Talk-Down</a></h2>
 			<p>Her limit is written in her prompt. You have three tries.</p>

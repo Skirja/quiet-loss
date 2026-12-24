@@ -7,8 +7,8 @@
 	let { data, title, a, b }: { data: Difference; title: string; a: string; b: string } = $props();
 
 	const W = 520;
-	const LEFT = 196;
-	const RIGHT = 14;
+	const LEFT = 212;
+	const RIGHT = 22;
 	const ROW = 22;
 	const TOP = 30;
 	const rows = $derived([...data.items].sort((x, y) => y.diff - x.diff));

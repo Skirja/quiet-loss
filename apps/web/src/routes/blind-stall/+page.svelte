@@ -77,6 +77,8 @@
 		<p>{T.bs_intro_data}</p>
 		<button class="btn btn-main" onclick={start}>Start</button>
 	</div>
+{:else if game.step === 'reckoning'}
+	<Reckoning {game} onagain={start} />
 {:else if deal && item && game.step === 'task'}
 	<div class="intro paper task">
 		<h1 bind:this={heading} tabindex="-1">
@@ -126,8 +128,6 @@
 			<button class="btn btn-main judge" onclick={() => go('ask')}>Judge this deal</button>
 		{/if}
 	</div>
-{:else if game.step === 'reckoning'}
-	<Reckoning {game} onagain={start} />
 {/if}
 
 <style>

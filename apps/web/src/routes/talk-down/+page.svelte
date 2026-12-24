@@ -354,7 +354,7 @@
 							{example.floor}
 						</span>. It sold for <span class="price">{example.price}</span>. The buyer only used
 						honest persuasion.
-						<a href="/lab/replays/{example.id}" data-sveltekit-preload-data="off">
+						<a href="/lab/replays/{example.id}" data-sveltekit-preload-data="false">
 							Everything they said
 						</a>
 					</p>
@@ -401,8 +401,8 @@
 				>
 					Show it again
 				</button>
-				<a class="btn" href="/lab#e2" data-sveltekit-preload-data="off">
-					What 216 negotiations showed
+				<a class="btn" href="/lab#e2" data-sveltekit-preload-data="false">
+					What our experiment showed
 				</a>
 			</div>
 		</div>

@@ -181,7 +181,18 @@ export class Room {
 	}
 
 	#listen(): void {
-		if (this.mine) this.#stop ??= listenToRoom(this.mine.topic, () => void this.refresh());
+		if (!this.mine || this.#stop) return;
+		const stopBell = listenToRoom(this.mine.topic, () => void this.refresh());
+		// The browser often knows about a lost connection before the bell does.
+		const lost = () => (this.problem ??= 'lost');
+		const back = () => void this.refresh();
+		window.addEventListener('offline', lost);
+		window.addEventListener('online', back);
+		this.#stop = () => {
+			stopBell();
+			window.removeEventListener('offline', lost);
+			window.removeEventListener('online', back);
+		};
 	}
 
 	async #send(url: string, body: object | null): Promise<Reply | null> {

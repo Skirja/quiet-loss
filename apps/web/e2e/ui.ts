@@ -14,14 +14,26 @@ export function watchConsole(page: Page, allow: RegExp[] = []): () => void {
 	const bad: string[] = [];
 	page.on('pageerror', (error) => bad.push(`page error: ${error.message}`));
 	page.on('console', (message) => {
-		if (message.type() === 'error' && !allow.some((a) => a.test(message.text())))
-			bad.push(message.text());
+		if (
+			message.type() === 'error' &&
+			!allow.some((a) => a.test(`${message.text()} ${message.location().url}`))
+		)
+			bad.push(`${message.text()} ${message.location().url}`);
 	});
 	return () => expect(bad, 'console errors').toEqual([]);
 }
 
 /** WCAG 2.2 AA. Serious and critical findings fail; the rest are printed with them. */
 export async function checkAxe(page: Page, where: string): Promise<void> {
+	// Colours are only final once everything that fades or drops in has landed.
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+				.map((a) => a.finished.catch(() => null))
+		)
+	);
 	const { violations } = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 		.analyze();

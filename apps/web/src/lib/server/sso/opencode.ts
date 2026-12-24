@@ -128,7 +128,8 @@ export async function refreshOpenCode(refresh: string, now = Date.now()): Promis
 		refresh_token: refresh
 	});
 	if (status === 200) return toTokens(json, now);
-	throw new SignInError(status >= 500 ? 'unreachable' : 'signed_out');
+	// 429 is a busy service, not a dead sign-in.
+	throw new SignInError(status >= 500 || status === 429 ? 'unreachable' : 'signed_out');
 }
 
 /** Best effort: the cookie is gone either way. */

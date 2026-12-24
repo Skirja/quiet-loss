@@ -1,4 +1,4 @@
-import { cardsFrom } from '#lib/lab/story.js';
+import { cardsFrom, headline } from '#lib/lab/story.js';
 import {
 	loadDataIndex,
 	loadFindings,
@@ -19,6 +19,7 @@ export const load: PageServerLoad = async () => {
 	return {
 		findings,
 		cards: cardsFrom(findings),
+		title: headline(findings),
 		files: data?.files ?? [],
 		injections,
 		replays: replays.length

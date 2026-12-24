@@ -61,7 +61,11 @@ export default defineConfig(
 				{
 					paths: [
 						{ name: '@quiet-loss/lab', message: 'Types only.', allowTypeImports: true },
-						{ name: '@quiet-loss/ai', message: 'Server only. Types are fine.', allowTypeImports: true }
+						{
+							name: '@quiet-loss/ai',
+							message: 'Server only. Types are fine.',
+							allowTypeImports: true
+						}
 					]
 				}
 			]

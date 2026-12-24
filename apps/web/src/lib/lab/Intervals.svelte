@@ -20,11 +20,12 @@
 
 	const W = 520;
 	const LEFT = 128;
-	const RIGHT = 16;
+	const RIGHT = 22;
 	const ROW = 48;
+	const TOP = 8;
 	const x = (v: number) =>
 		LEFT + ((Math.min(max, Math.max(min, v)) - min) / (max - min)) * (W - LEFT - RIGHT);
-	const height = $derived(rows.length * ROW + 14);
+	const height = $derived(rows.length * ROW + 14 + TOP);
 	const show = (v: number) => `${v > 0 && min < 0 ? '+' : ''}${Math.round(v * 100)}${unit}`;
 </script>
 
@@ -61,19 +62,19 @@
 		{#each rows as row, i (row.label)}
 			<g>
 				<title>{row.label}: {row.text}</title>
-				<text x={LEFT - 12} y={i * ROW + 34} text-anchor="end" class="name">{row.label}</text>
+				<text x={LEFT - 12} y={TOP + i * ROW + 34} text-anchor="end" class="name">{row.label}</text>
 				<line
 					x1={x(row.ci[0])}
 					x2={x(row.ci[1])}
-					y1={i * ROW + 29}
-					y2={i * ROW + 29}
+					y1={TOP + i * ROW + 29}
+					y2={TOP + i * ROW + 29}
 					stroke="var(--ink)"
 					stroke-width="7"
 					stroke-linecap="round"
 				/>
 				<circle
 					cx={x(row.value)}
-					cy={i * ROW + 29}
+					cy={TOP + i * ROW + 29}
 					r="8"
 					fill="var(--card)"
 					stroke="var(--ink)"
@@ -81,7 +82,7 @@
 				/>
 				<text
 					x={Math.min(W - RIGHT - 4, Math.max(LEFT + 90, x(row.value)))}
-					y={i * ROW + 13}
+					y={TOP + i * ROW + 13}
 					text-anchor={x(row.value) > W - 110 ? 'end' : 'middle'}
 					class="value"
 				>

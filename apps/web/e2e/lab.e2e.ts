@@ -158,7 +158,9 @@ test("Ask the Lab: the chat reads our tools through the visitor's account", asyn
 }, info) => {
 	const fake = new Fake(FAKE);
 	await fake.reset();
-	const done = watchConsole(page);
+	// AI Connect first tries the newest MCP revision (400), then a separate stream (405), and falls
+	// back to what this server speaks. Browsers print both.
+	const done = watchConsole(page, [/status of 40[05] .*\/mcp$/]);
 	await page.goto('/lab');
 	await page.getByRole('button', { name: 'Ask with your AI' }).click();
 	await connectFake(page);

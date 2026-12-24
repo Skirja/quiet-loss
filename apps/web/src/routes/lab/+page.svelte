@@ -48,7 +48,7 @@
 
 <div class="lab">
 	<header>
-		<h1>What we found</h1>
+		<h1>{data.title}</h1>
 		<p>
 			A conceptual replication of two 2026 experiments on AI agents that haggle. The plan was locked
 			before the data came in, and everything that ran is here, including what went against the

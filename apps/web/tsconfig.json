@@ -6,6 +6,8 @@
 	},
 	"include": [
 		"src",
+		"e2e",
+		"test",
 		"vite.config.ts",
 		"eslint.config.js",
 		"prettier.config.js",

@@ -172,7 +172,9 @@ button:disabled {
 	color: inherit;
 	opacity: 0.75;
 }
-.day .btn-main {
+.day .btn-main,
+.paper .btn-main,
+dialog .btn-main {
 	border-color: var(--ink);
 }
 .btn-link {

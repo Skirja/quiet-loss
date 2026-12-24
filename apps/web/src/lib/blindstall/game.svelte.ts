@@ -131,11 +131,7 @@ export class BlindStall {
 		this.seed = hex(16);
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- read once, never shown
 		const seen = new Set(this.browser.seen);
-		const deals = pickRound(
-			this.#set?.stimuli ?? [],
-			createRng(this.seed),
-			seen
-		);
+		const deals = pickRound(this.#set?.stimuli ?? [], createRng(this.seed), seen);
 		if (!deals.length) {
 			this.status = 'empty';
 			return;

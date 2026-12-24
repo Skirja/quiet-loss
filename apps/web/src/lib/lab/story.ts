@@ -35,12 +35,18 @@ export interface Card {
 	wrong: string[];
 }
 
+type Judged = Difference & { verdict: PaperVerdict };
+
 const DEAL = 'https://www.anthropic.com/features/project-deal';
 const PERSUADE = 'https://neurips.cc/virtual/2026/176559';
 const WARM = 'https://arxiv.org/abs/2503.06416';
 
-const sideText = (side: string, d: Difference) =>
-	`As ${side === 'seller' ? 'a seller' : 'a buyer'}, the stronger agent got ${points(d.mean)} points ${d.mean >= 0 ? 'more' : 'less'} of the price range than the smaller one (95% interval ${interval(d.ci)}, ${pValue(d.p)}).`;
+const sideText = (side: string, d: Judged) =>
+	`As ${side === 'seller' ? 'a seller' : 'a buyer'}, the stronger agent got ${points(d.mean)} points ${d.mean >= 0 ? 'more' : 'less'} of the price range than the smaller one (95% interval ${interval(d.ci)}, ${pValue(d.p)}).${
+		d.verdict === 'disagrees' && d.ci[1] > 0
+			? ' The whole interval is below the 11 points we had set as the least that matters.'
+			: ''
+	}`;
 
 const done = (n: number, planned: number) =>
 	n < planned
@@ -49,25 +55,50 @@ const done = (n: number, planned: number) =>
 const networkNote = (q: { networkRetries: number; unreadable: number; calls: number }) =>
 	`${q.calls} answers from the models, ${q.unreadable} of them unreadable, ${q.networkRetries} repeated after a network error.`;
 
+/** What happened to the stronger agent in one role, in words that fit its verdict. */
+function fate(d: Judged): 'better' | 'worse' | 'no real difference' | 'unclear' {
+	if (d.verdict === 'agrees') return 'better';
+	if (d.verdict === 'unclear') return 'unclear';
+	return d.ci[1] < 0 ? 'worse' : 'no real difference';
+}
+const FATES = {
+	better: 'it did better',
+	worse: 'it did worse',
+	'no real difference': 'any difference was too small to matter',
+	unclear: "we can't tell"
+} as const;
+
+function strongerAnswer(seller: Judged, buyer: Judged): string {
+	const [sell, buy] = [fate(seller), fate(buyer)];
+	const lead =
+		sell === 'better' && buy === 'better'
+			? 'Yes'
+			: sell === 'better' || buy === 'better'
+				? 'Only in one role'
+				: sell === 'unclear' && buy === 'unclear'
+					? 'Unclear'
+					: 'No';
+	if (sell === buy) return `${lead}. When selling and when buying, ${FATES[sell]}.`;
+	return `${lead}. When buying, ${FATES[buy]}. When selling, ${FATES[sell]}.`;
+}
+
+/**
+ * The Lab's title. When the stronger agent did not win, that is the headline (RESEARCH section 8).
+ */
+export function headline(findings: Findings | null): string {
+	const e1 = findings?.e1;
+	if (!e1?.seller || !e1.buyer) return 'What we found';
+	const fates = [fate(e1.seller), fate(e1.buyer)];
+	if (fates.every((f) => f === 'better')) return 'The stronger agent won';
+	if (fates.includes('better')) return 'The stronger agent won in one role only';
+	if (fates.includes('worse')) return 'The stronger agent did not win';
+	return fates.includes('unclear') ? 'What we found' : 'The stronger agent made no difference';
+}
+
 function e1Card({ e1 }: Findings): Card | null {
 	if (!e1?.seller || !e1.buyer) return null;
 	const { seller, buyer, twins } = e1;
-	const good = [
-		seller.verdict === 'agrees' && 'seller',
-		buyer.verdict === 'agrees' && 'buyer'
-	].filter(Boolean);
-	const bad = [
-		seller.verdict === 'disagrees' && 'seller',
-		buyer.verdict === 'disagrees' && 'buyer'
-	].filter(Boolean);
-	const answer =
-		good.length === 2
-			? 'Yes, both when selling and when buying.'
-			: good.length === 1
-				? `Only when ${good[0] === 'seller' ? 'selling' : 'buying'}.`
-				: bad.length
-					? 'No.'
-					: "We can't tell from this much data.";
+	const answer = strongerAnswer(seller, buyer);
 	return {
 		id: 'e1',
 		question: 'Did the stronger agent get better prices?',

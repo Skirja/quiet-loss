@@ -33,7 +33,7 @@
 	<header>
 		<a class="name" href="/">Quiet Loss</a>
 		<!-- No preloading: The Lab's data names the models, and a player must not have it yet. -->
-		<nav aria-label="Rooms" data-sveltekit-preload-data="off">
+		<nav aria-label="Rooms" data-sveltekit-preload-data="false">
 			{#each rooms as [href, label] (href)}
 				<a {href} aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>
 			{/each}
@@ -45,7 +45,7 @@
 	</main>
 
 	<footer>
-		<nav aria-label="About" data-sveltekit-preload-data="off">
+		<nav aria-label="About" data-sveltekit-preload-data="false">
 			<a href="/lab/method">Method</a>
 			<a href="/privacy">Privacy</a>
 			<a href="/terms">Terms</a>
