@@ -1,0 +1,17 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["node"],
+		"allowJs": true,
+		"lib": ["ES2024", "DOM", "DOM.Iterable"]
+	},
+	"include": [
+		"scripts",
+		"packages/ai",
+		"packages/lab",
+		"packages/engine/test",
+		"vitest.config.ts",
+		"eslint.config.js",
+		"prettier.config.js"
+	]
+}

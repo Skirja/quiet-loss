@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+engineStrict: true
+allowBuilds:
+  esbuild: true
+  supabase: true
+minimumReleaseAgeExclude:
+  - '@tensorpass/aiconnect-elements@0.1.27'
+  - '@tensorpass/aiconnect@0.1.27'

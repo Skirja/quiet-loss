@@ -1,0 +1,42 @@
+{
+	"name": "quiet-loss",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"description": "A playable conceptual replication of two AI negotiation experiments",
+	"scripts": {
+		"doctor": "node scripts/doctor.ts",
+		"setup:env": "node scripts/setup-env.ts",
+		"dev": "pnpm --filter web dev",
+		"ai:smoke": "node scripts/ai-smoke.ts",
+		"lab": "node packages/lab/src/cli.ts",
+		"check": "node scripts/verify.ts --only check",
+		"db:test": "node scripts/verify.ts --only db",
+		"e2e": "node scripts/verify.ts --only e2e",
+		"verify": "node scripts/verify.ts",
+		"test": "vitest run && pnpm --filter web exec vitest run",
+		"format": "prettier --write ."
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "^12.15.0",
+			"onFail": "download"
+		}
+	},
+	"devDependencies": {
+		"@electric-sql/pglite": "^0.6.4",
+		"@eslint/js": "^10.0.1",
+		"@types/node": "^26.6.12",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0",
+		"fast-check": "5.0.1",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"supabase": "3.8.0",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.77.0",
+		"vitest": "5.1.2"
+	}
+}

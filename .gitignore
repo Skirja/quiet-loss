@@ -1,0 +1,27 @@
+node_modules
+
+# Keys: the owner's file is never committed
+.env
+.env.*
+!.env.example
+!.env.keys.example
+
+# Output
+.svelte-kit
+.vercel
+build
+test-results
+playwright-report
+coverage
+.tmp
+*.log
+
+# Supabase local state
+supabase/.temp
+supabase/.branches
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

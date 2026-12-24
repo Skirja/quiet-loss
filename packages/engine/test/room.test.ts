@@ -1,0 +1,153 @@
+import { describe, expect, test } from 'vitest';
+import {
+	act,
+	HUMAN_MS,
+	newRoom,
+	ROOM_MS,
+	settle,
+	TURN_MS,
+	viewFor,
+	type RoomMessage,
+	type RoomState,
+	type Side
+} from '../src/index.ts';
+
+const seal = 'a'.repeat(64);
+const room = () =>
+	newRoom({ item: 'shy-lamp', host: 'buyer', joinHash: 'J', tokenHash: 'T1', now: 0 });
+const join: RoomMessage = { type: 'join', codeHash: 'J', tokenHash: 'T2' };
+
+function run(state: RoomState, steps: [Side | null, RoomMessage][], now = 1): RoomState {
+	for (const [side, message] of steps) {
+		const result = act(state, side, message, now);
+		if (!result.ok) throw new Error(`${message.type}: ${result.error}`);
+		state = result.state;
+	}
+	return state;
+}
+const move = (
+	n: number,
+	action: 'offer' | 'accept' | 'walk',
+	price: number | null
+): RoomMessage => ({
+	type: 'move',
+	n,
+	move: { say: 'Hi.', action, price }
+});
+const sealed = () =>
+	run(room(), [
+		[null, join],
+		['buyer', { type: 'seal', seal, agent: 'Go, hy4-flash' }],
+		['seller', { type: 'seal', seal, agent: 'x' }]
+	]);
+const tentative = () =>
+	run(sealed(), [
+		['seller', move(1, 'offer', 60)],
+		['buyer', move(2, 'accept', null)]
+	]);
+const shaken = () =>
+	run(tentative(), [
+		['seller', { type: 'shake' }],
+		['buyer', { type: 'shake' }]
+	]);
+
+describe('room', () => {
+	test('the whole happy path', () => {
+		let state = shaken();
+		expect(state.phase).toBe('shaken');
+		state = run(state, [['seller', { type: 'open', limit: 30, nonce: 'n', matches: true }]]);
+		expect(viewFor(state, 'buyer', 1).limits).toBeNull();
+		expect(JSON.stringify(viewFor(state, 'buyer', 1))).not.toContain('"n":"n"');
+		expect(viewFor(state, 'buyer', 1).opening).toEqual({ seller: true, buyer: false });
+		state = run(state, [['buyer', { type: 'open', limit: 70, nonce: 'm', matches: true }]]);
+		expect(state.phase).toBe('revealed');
+		expect(viewFor(state, 'buyer', 1).limits).toEqual({ seller: 30, buyer: 70 });
+	});
+
+	test('a deal needs both people', () => {
+		expect(run(tentative(), [['seller', { type: 'shake' }]]).phase).toBe('tentative');
+		expect(run(tentative(), [['buyer', { type: 'decline' }]])).toMatchObject({
+			phase: 'ended',
+			reason: 'declined'
+		});
+	});
+
+	test('one person keeping the secret hides both limits', () => {
+		const state = run(shaken(), [
+			['seller', { type: 'open', limit: 30, nonce: 'n', matches: true }],
+			['buyer', { type: 'keep' }]
+		]);
+		expect(state).toMatchObject({ phase: 'kept_secret', opened: { seller: null, buyer: null } });
+	});
+
+	test('a limit that does not match its seal is refused', () => {
+		expect(
+			act(shaken(), 'seller', { type: 'open', limit: 30, nonce: 'n', matches: false }, 1)
+		).toEqual({ ok: false, error: 'bad_seal' });
+	});
+
+	test.each<[string, () => RoomState, Side | null, RoomMessage]>([
+		['wrong_code', room, null, { ...join, codeHash: 'X' }],
+		['full', sealed, null, join],
+		['not_your_turn', sealed, 'buyer', move(1, 'offer', 5)],
+		['bad_move', sealed, 'seller', move(1, 'accept', null)],
+		['bad_move', sealed, 'seller', move(1, 'offer', 0)],
+		['bad_move', sealed, 'seller', move(1, 'offer', 1.5)],
+		['bad_move', sealed, 'seller', move(1, 'walk', 5)],
+		['wrong_phase', sealed, 'seller', { type: 'shake' }],
+		[
+			'bad_seal',
+			() => run(room(), [[null, join]]),
+			'buyer',
+			{ type: 'seal', seal: 'zz', agent: '' }
+		]
+	])('refuses with %s', (error, state, side, message) => {
+		const result = act(state(), side, message, 1);
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.error).toBe(error);
+	});
+
+	test('the same move sent twice counts once', () => {
+		const state = run(sealed(), [['seller', move(1, 'offer', 60)]]);
+		expect(act(state, 'seller', move(1, 'offer', 50), 2)).toEqual({
+			ok: false,
+			error: 'already_done'
+		});
+	});
+
+	test('90 silent seconds end the game', () => {
+		expect(settle(sealed(), 1 + TURN_MS - 1).phase).toBe('haggling');
+		expect(settle(sealed(), 1 + TURN_MS)).toMatchObject({
+			phase: 'ended',
+			reason: 'left',
+			endedBy: 'seller'
+		});
+	});
+
+	test('after the handshake the deal stands even when somebody leaves', () => {
+		expect(settle(shaken(), 1 + HUMAN_MS)).toMatchObject({ phase: 'kept_secret', price: 60 });
+		expect(run(shaken(), [['seller', { type: 'stop' }]])).toMatchObject({
+			phase: 'kept_secret',
+			price: 60
+		});
+	});
+
+	test('a room closes after two hours', () => {
+		expect(act(room(), null, join, ROOM_MS)).toEqual({ ok: false, error: 'closed' });
+		expect(settle(room(), ROOM_MS).phase).toBe('ended');
+	});
+
+	test('the view never carries hashes or tokens', () => {
+		const text = JSON.stringify(viewFor(sealed(), 'buyer', 1));
+		for (const secret of ['"J"', 'T1', 'T2', 'joinHash', 'tokens'])
+			expect(text).not.toContain(secret);
+	});
+
+	test('two lost turns in a row fail', () => {
+		const state = run(sealed(), [
+			['seller', { type: 'move', n: 1, move: null }],
+			['buyer', { type: 'move', n: 2, move: null }]
+		]);
+		expect(state).toMatchObject({ phase: 'ended', reason: 'failed' });
+	});
+});

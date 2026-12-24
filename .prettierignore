@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+ai_docs/
+data/
+supabase/.temp/
+**/database.types.ts
+apps/web/static/
+AGENTS.md
+CLAUDE.md
