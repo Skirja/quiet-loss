@@ -36,4 +36,3 @@ The working documents behind Quiet Loss. They are written in Indonesian, except 
 | [DECISIONS.md](DECISIONS.md) | Decisions, reasons and what was rejected |
 | [QA_LOG.md](QA_LOG.md) | What was tried, what was found and what was fixed |
 | [ISSUES.md](ISSUES.md) | Behaviour of other people's software that we ran into, in English |
-| [archive/](archive) | The finished 24-hour plan and the instructions the first version was built from |

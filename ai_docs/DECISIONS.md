@@ -50,4 +50,3 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-25 | Jawaban gratis TensorPass dimatikan | Keputusan pemilik: setiap orang memakai langganannya sendiri | Tiga jawaban gratis per hari |
 | 2026-12-25 | Teks situs hanya menyebut ChatGPT sebagai contoh langganan di AI Wallet | AI-DESIGN bagian 8: jangan menyarankan langganan Claude. Rencana semula menyebut Claude dan Gemini; aturan ini menang | Menyebut Claude, Gemini, dan Grok |
 | 2026-12-25 | Repo diterbitkan di GitHub, dan Vercel menerbitkan situs dari `main` | Kode terbuka adalah syarat ChatGPT, dan kunci tidak mungkin ikut terunggah | `vercel deploy` dari komputer |
-| 2026-12-25 | Perintah kerja dan rencana 24 jam pindah ke `archive/` | Sudah selesai dipakai; yang masih berlaku ada di AGENTS dan STATUS | Menghapusnya |
