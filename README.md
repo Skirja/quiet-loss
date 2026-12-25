@@ -2,6 +2,8 @@
 
 **Can you talk an AI below its limit?** A web game where AI agents haggle over odd things, built on [AI Connect](https://github.com/tensorpass/aiconnect). Every visitor plays on the AI plan they already have. The site holds no provider key and pays nothing per answer.
 
+**Play it: <https://quiet-loss.vercel.app>**
+
 ![The front page: Madam Oriel, an AI merchant, asks 34 coins for a spinning top while the player writes a line to talk her down](docs/front-page.jpg)
 
 ## Play it in one minute

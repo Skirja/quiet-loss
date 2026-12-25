@@ -22,7 +22,9 @@ Terakhir diperbarui: 25 Desember 2026. Semua milestone selesai. Yang tersisa han
 
 **Alur baru (25 Desember 2026):** halaman depan langsung menjadi The Talk-Down, AI Wallet didahulukan, persiapan The Market menjadi satu formulir, dan jawaban gratis dimatikan. Alasannya di [DECISIONS.md](DECISIONS.md), ujinya di akhir [QA_LOG.md](QA_LOG.md). Prompt, barang, analisis, dan data tidak disentuh.
 
-**Berikutnya:** pemilik menayangkan situs lewat "Jalan cepat" di [DEPLOY.md](DEPLOY.md), lalu mencoba AI Wallet asli di alamat tayang. Setelah alamatnya ada, isi tautan main di README dan About repo.
+**Tayang:** <https://quiet-loss.vercel.app>, tanpa Supabase, jadi ruang berdua dan pengiriman jawaban mati. Semua halamannya menjawab 200 pada 25 Desember 2026.
+
+**Berikutnya:** pemilik mencoba AI Wallet asli di alamat tayang.
 
 **Dipotong menurut ROADMAP bagian 5:** pasangan model kedua di E1 (F-12).
 
