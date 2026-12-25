@@ -37,7 +37,7 @@ export function updateLedger(ledger: Ledger | null, monthly: number, at: string)
 	return { ...ledger, last: monthly, spent: ledger.spent + step, checkedAt: at };
 }
 
-/** SDD section 5. The order matters: a hard stop beats a wait. */
+/** The order matters: a hard stop beats a wait. */
 export function judge(allowance: Allowance, ledger: Ledger, maxMonthly: number): Verdict {
 	const { rolling, weekly, monthly } = allowance;
 	if (ledger.spent >= maxMonthly)

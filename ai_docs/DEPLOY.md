@@ -1,6 +1,6 @@
 # DEPLOY: menerbitkan Quiet Loss
 
-Dikerjakan pemilik. Agen hanya mengurus GitHub, dengan izin pemilik. Semua perintah dari akar repo, di PowerShell.
+Semua perintah dari akar repo, di PowerShell.
 
 ## Jalan cepat: tayang tanpa Supabase
 
@@ -140,7 +140,7 @@ Isi `PUBLIC_TENSORPASS_SITE_KEY`, lalu terbitkan ulang. Belum diuji, karena memb
 Kodenya sudah siap dan mati sampai disetujui. Selama itu tombolnya menampilkan tiga jalan lain.
 
 1. Isi [formulir minat OpenAI](https://openai.com/form/sign-in-with-chatgpt-interest/). Sebutkan aplikasi yang dihosting dan *ChatGPT plan usage*.
-2. Setelah diberi akses, daftarkan alamat kembali `https://DOMAIN/api/accounts/chatgpt/callback`.
+2. Setelah diberi akses, daftarkan aplikasi di [OAuth apps](https://platform.openai.com/oauth-apps) dengan alamat kembali `https://DOMAIN/api/accounts/chatgpt/callback`, lalu tunggu tinjauannya.
 3. Isi `OPENAI_SIWC_CLIENT_ID`, rahasianya bila ada, dan `CHATGPT_HOSTED_APPROVED=true`, lalu terbitkan ulang.
 
 Belum ada dokumentasi publik untuk pemakaian paket ChatGPT di situs yang dihosting. Bila OpenAI memberi cakupan atau alur yang berbeda, ubah di `apps/web/src/lib/server/sso/chatgpt.ts`.

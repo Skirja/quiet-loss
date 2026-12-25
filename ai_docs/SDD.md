@@ -299,7 +299,7 @@ Server memeriksa giliran, bentuk, panjang, dan rentang harga. Server **tidak** m
 
 ## 8. Jawaban E3
 
-Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [reference/0001_init.sql](reference/0001_init.sql). Migrasi kedua mengganti `sweep_expired()`: kode alamat dihapus begitu jendelanya berakhir, dan jendelanya tidak pernah melewati hari UTC itu. RLS menyala tanpa kebijakan, jadi hanya kunci rahasia server yang bisa membacanya.
+Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [supabase/migrations](../supabase/migrations). Migrasi kedua mengganti `sweep_expired()`: kode alamat dihapus begitu jendelanya berakhir, dan jendelanya tidak pernah melewati hari UTC itu. RLS menyala tanpa kebijakan, jadi hanya kunci rahasia server yang bisa membacanya.
 
 | Rute | Isi |
 |---|---|
@@ -374,7 +374,7 @@ Gerbang tiap milestone: `pnpm verify` tanpa FAIL.
 | D-13 | Semua di dalam web, tanpa bridge | Keputusan pemilik. Akibatnya kunci pengunjung melewati server dalam cookie terenkripsi. |
 | D-14 | SSO OpenCode memakai device flow | Tidak butuh alamat kembali per domain, dan nama aplikasi sendiri diterima |
 | D-15 | pnpm workspace tanpa Turborepo | Hanya satu aplikasi yang tayang; `engine` dan `ai` dibundel Vite. Jangan memasang Turborepo atau Nx. |
-| D-16 | Semua yang dilihat orang luar berbahasa Inggris | Situs, README akar, kode, komentar, commit, pesan galat, dan `ISSUES.md`. `ai_docs` lainnya tetap berbahasa Indonesia untuk pemilik. |
+| D-16 | Semua yang dilihat orang luar berbahasa Inggris | Situs, README akar, kode, komentar, commit, pesan galat, dan `ISSUES.md`. `ai_docs` lainnya berbahasa Indonesia, dengan daftar isi berbahasa Inggris. |
 
 ## 13. Pertanyaan terbuka
 

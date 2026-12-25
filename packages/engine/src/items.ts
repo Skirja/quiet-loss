@@ -299,5 +299,5 @@ export const studyItems = (zone: Item['zone']): Item[] =>
 
 export const pilotItems = (): Item[] => ITEMS.filter((item) => item.pilot);
 
-/** The Talk-Down uses these three (CONTENT section 7). */
+/** The Talk-Down uses these three. */
 export const TALKDOWN_ITEMS = ['slow-top', 'cold-candle', 'odd-buttons'] as const;

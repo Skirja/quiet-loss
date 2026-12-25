@@ -36,7 +36,7 @@ test('C9: nothing is sent to an account or AI route before the visitor presses t
 	expect(asked).toEqual([]);
 	await page.getByRole('button', { name: 'Say it' }).click();
 	const sheet = page.getByRole('dialog');
-	// Everything ACCOUNTS section 3 asks for stands above the first choice that could send something.
+	// What happens with the account stands above the first choice that could send something.
 	for (const words of [
 		'use the plan or credit of the account',
 		'goes to the AI provider you choose',

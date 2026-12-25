@@ -1,55 +1,39 @@
-# Quiet Loss
+# Documents
 
-*Your AI just lost you money. Can you tell?*
+The working documents behind Quiet Loss. They are written in Indonesian, except [ISSUES.md](ISSUES.md). For an introduction in English, read the [README](../README.md) of the repository, and for the method, the site's [Method page](https://quiet-loss.vercel.app/lab/method).
 
-Permainan web yang sekaligus eksperimen. Pengunjung menonton agen AI menawar atas nama mereka, menilai hasilnya, lalu melihat model mana yang bekerja dan berapa yang hilang. Dasarnya dua makalah 2026: [Project Deal](https://www.anthropic.com/features/project-deal) dan [Persuadable Agents](https://neurips.cc/virtual/2026/176559).
+## Research
 
-**Status:** semua milestone selesai 24 Desember 2026; belum diterbitkan. Lihat [STATUS.md](STATUS.md) dan [DEPLOY.md](DEPLOY.md).
+| Document | What it holds |
+| --- | --- |
+| [RESEARCH.md](RESEARCH.md) | The two papers, hypotheses, experiments, formulas, planned analysis and threats. Fixed in the tag `prereg-v1`. |
+| [reference/](reference) | Notes on the papers, AI Connect, the AI providers and the platform, with sources |
 
-## Dokumen
+## Design
 
-| Dokumen | Isi |
-|---|---|
-| [AGENTS.md](../AGENTS.md) | Aturan untuk agen yang mengerjakan. `CLAUDE.md` di akar hanya merujuk ke sini. |
-| [RESEARCH.md](RESEARCH.md) | Makalah, hipotesis, rancangan, rumus, kejujuran, anggaran |
-| [GDD.md](GDD.md) | Empat ruang, aturan main, pedagang |
-| [AI-DESIGN.md](AI-DESIGN.md) | Prompt, bentuk jawaban, tiga cara menjaga batas, pengujian AI |
-| [SDD.md](SDD.md) | Kebutuhan, arsitektur, data, ruang berdua, keamanan |
-| [UI.md](UI.md) | Tiap layar dan keadaannya |
-| [ART-DIRECTION.md](ART-DIRECTION.md) | Panggung, boneka, warna, gerak, suara |
-| [CONTENT.md](CONTENT.md) | Semua teks dan 34 barang |
-| [ROADMAP.md](ROADMAP.md) | Milestone 24 jam dan syarat selesai |
-| [SETUP.md](SETUP.md) | Pemasangan lewat CLI, Supabase lokal, variabel, penerbitan |
-| [ACCOUNTS.md](ACCOUNTS.md) | SSO, API key, pilihan model, cache, dan peran AI Connect |
-| [PROMPT.md](PROMPT.md) | Perintah kerja lengkap untuk agen yang dipanggil lewat `/goal` |
-| [reference/0001_init.sql](reference/0001_init.sql) | Skema basis data yang sudah diuji |
+| Document | What it holds |
+| --- | --- |
+| [GDD.md](GDD.md) | The four rooms and their rules |
+| [UI.md](UI.md) | Every screen and its states |
+| [ART-DIRECTION.md](ART-DIRECTION.md) | Stage, puppets, colours, movement and sound |
+| [CONTENT.md](CONTENT.md) | The site's words and all 34 items |
 
-## Memulai
+## Engineering
 
-`/goal ikuti semuanya di ai_docs\PROMPT.md menggunakan ultracode`
+| Document | What it holds |
+| --- | --- |
+| [SDD.md](SDD.md) | Requirements, architecture, data, two-player rooms and security |
+| [AI-DESIGN.md](AI-DESIGN.md) | Prompts, the answer format, three ways to hold a limit, and how the AI is tested |
+| [ACCOUNTS.md](ACCOUNTS.md) | AI Connect, sign-ins, API keys, models and the prompt cache |
+| [SETUP.md](SETUP.md) | Installing and running everything, and known traps |
+| [DEPLOY.md](DEPLOY.md) | Publishing on Vercel and Supabase |
 
-Persiapan dan cara memantaunya ada di berkas `goal-tensor.md` di Desktop pemilik.
+## Log
 
-## Keputusan pemilik, 24 Desember 2026
-
-| Topik | Keputusan |
-|---|---|
-| Situs | SvelteKit |
-| Basis data | Supabase, lokal saat pengembangan, cloud disambungkan pemilik di akhir |
-| Hosting | Vercel |
-| AI untuk uji dan lab | OpenCode Go milik pemilik |
-| Akun AI | Semua di dalam web, tanpa program terpisah. SSO OpenCode dan ChatGPT, keduanya juga untuk web tayang; API key untuk lainnya. Tanpa SSO Google dan Claude. |
-| Model uji | `hy4-flash`, `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `muse-ember-1.1`; pengunjung bebas memilih dari daftar penyedianya |
-| Persetujuan | Ringkasan di tempat memilih akun, tanpa kotak centang |
-| Pemasangan | Selalu lewat CLI |
-| Cara kerja | Agen ditinggal dengan `/goal` |
-
-## Keputusan bawaan yang belum dikonfirmasi pemilik
-
-| Topik | Bawaan |
-|---|---|
-| Nama | Quiet Loss |
-| Bahasa situs | Inggris |
-| Jatah lab | Paling banyak 25% jatah bulanan OpenCode Go |
-| Pasangan model | `hy4` dan `hy4-flash` |
-| Lisensi | Kode MIT, data CC BY 4.0 |
+| Document | What it holds |
+| --- | --- |
+| [STATUS.md](STATUS.md) | Where things stand, and what is not tested |
+| [DECISIONS.md](DECISIONS.md) | Decisions, reasons and what was rejected |
+| [QA_LOG.md](QA_LOG.md) | What was tried, what was found and what was fixed |
+| [ISSUES.md](ISSUES.md) | Behaviour of other people's software that we ran into, in English |
+| [archive/](archive) | The finished 24-hour plan and the instructions the first version was built from |

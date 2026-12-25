@@ -2,7 +2,7 @@ import { createRng, getItem, type HeardMove, type Side } from '@quiet-loss/engin
 import { loadReplay, loadReplayIndex } from './published.js';
 
 /**
- * One recording for the front page and How to Play. It comes from the style experiment, never from
+ * One recording for How to Play. It comes from the style experiment, never from
  * the Blind Stall's material, and leaves the server without any model name.
  */
 export async function loadDemo() {

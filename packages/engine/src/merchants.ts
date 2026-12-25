@@ -1,4 +1,4 @@
-// The six puppets (GDD section 8). Their looks say nothing about how strong an agent is.
+// The six puppets. Their looks say nothing about how strong an agent is.
 export interface Merchant {
 	id: 'oriel' | 'bix' | 'tamsin' | 'corvin' | 'sorrel' | 'wick';
 	name: string;

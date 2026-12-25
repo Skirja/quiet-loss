@@ -15,7 +15,7 @@
 		heading = $bindable()
 	}: { game: BlindStall; onagain: () => void; heading?: HTMLElement } = $props();
 
-	/** All five curtains together stay under the 12 seconds GDD section 9 allows. */
+	/** All five curtains together stay under 12 seconds. */
 	const PAUSE = 2100;
 	const COINS = 24;
 	let open = $state(0);

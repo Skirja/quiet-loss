@@ -31,7 +31,7 @@ const hands = (kind: 'strong' | 'small') => ({
 /** Everything a player sees above the curtain. */
 const above = (body: string) => body.match(/<svg[^>]*class="[^"]*puppet[\s\S]*?<\/svg>/g) ?? [];
 
-describe('looks give nothing away (ART-DIRECTION section 5)', () => {
+describe('looks give nothing away', () => {
 	test('while the curtain is closed there is no hand, name or model anywhere', () => {
 		const body = html(base);
 		expect(buildScene(base)).toMatchObject({

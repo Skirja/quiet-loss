@@ -123,7 +123,7 @@ class Connection {
 		await this.refresh();
 		const client = new sdk.AiConnect({
 			signInCallback: CALLBACK,
-			// The owner's decision: every visitor plays on an AI plan of their own.
+			// Every visitor plays on an AI plan of their own.
 			freeAnswers: false,
 			...(PUBLIC_TENSORPASS_SITE_KEY ? { siteKey: PUBLIC_TENSORPASS_SITE_KEY } : {})
 		});

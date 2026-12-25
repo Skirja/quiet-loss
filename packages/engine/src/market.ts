@@ -1,4 +1,4 @@
-// The Market (GDD section 6): what a player may set, and what the merchant brings.
+// The Market: what a player may set, and what the merchant brings.
 import type { Item, Side } from './types.ts';
 
 export interface LimitRange {

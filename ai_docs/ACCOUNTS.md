@@ -153,7 +153,7 @@ Setelah tersambung, `GET /api/ai/models` mengambil daftar dari penyedia, seperti
 
 Harga dalam US$ per juta token, dari daftar model 24 Desember 2026. "Otomatis" berarti tidak ada harga tulis tersendiri.
 
-- **DeepSeek** membutuhkan wilayah **Global** di Settings › Privacy OpenCode. Pemilik sudah mengaturnya.
+- **DeepSeek** membutuhkan wilayah **Global** di Settings › Privacy OpenCode.
 - **Muse Ember** hanya tersedia di wilayah yang diizinkan Meta. Bila ditolak dari sini, catat dan lewati.
 - **Kimi** paling cepat menghabiskan jatah. Pakai hanya untuk uji singkat.
 - Penalaran selalu dikirim eksplisit pada nilai terendah di tabel, karena bawaan Kimi adalah `high`.

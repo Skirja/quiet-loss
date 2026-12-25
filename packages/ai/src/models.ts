@@ -25,7 +25,7 @@ export interface ModelInfo {
 	monthlyUsd: number | null;
 }
 
-/** ACCOUNTS section 7. The first one is the default. */
+/** Good and cheap choices. The first one is the default. */
 export const CHEAP_MODELS = [
 	'hy4-flash',
 	'deepseek-v4.1-flash',

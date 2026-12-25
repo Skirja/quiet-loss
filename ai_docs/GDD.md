@@ -114,7 +114,7 @@ Batas masukan 280 karakter per kalimat.
 
 ## 7. The Lab
 
-Untuk Ilan, peneliti, dan orang yang curiga.
+Untuk peneliti dan orang yang curiga.
 
 | Bagian | Isi |
 |---|---|
@@ -162,5 +162,5 @@ Di The Blind Stall nama pedagang tidak dipakai. Perannya hanya "Your agent" dan 
 | Paham isi situs dari halaman depan | Satu layar, tanpa menggulir |
 | Klik sampai transaksi pertama bergerak | Paling banyak tiga: main, mulai, tonton |
 | The Blind Stall selesai | Di bawah 6 menit. Ukur dengan rekaman asli setelah M3, lalu sesuaikan angka di halaman depan. |
-| Ilan melihat AI Connect bekerja | Dari The Talk-Down, tanpa memasang ekstensi |
+| AI Connect terlihat bekerja | Dari layar pertama |
 | Semua klaim angka | Punya tautan ke data |

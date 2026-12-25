@@ -1,4 +1,6 @@
-# ROADMAP: 24 jam kerja agen tanpa ditunggu
+# ROADMAP: rencana 24 jam
+
+> **Arsip.** Semua milestone selesai pada 24 Desember 2026. Keadaan sekarang ada di [STATUS.md](../STATUS.md).
 
 Angka jam adalah **batas**, bukan ramalan. Bila satu milestone melewati batasnya, potong menurut bagian 5, jangan memotong pengujian.
 
@@ -103,5 +105,25 @@ Diperiksa 24 Desember 2026. Waktu bermain adalah perkiraan dari 144 rekaman pada
 ## 7. Setelah publikasi, oleh pemilik
 
 - E3 baru bisa disimpulkan setelah minimal 80 orang mengirim jawaban. Saat terbit, kartunya berstatus "Not enough data yet".
-- Bahan untuk Ilan: tautan situs, kode sumber, satu temuan dengan rekamannya, dan `site-wallet` sebagai contoh akun baru yang masuk lewat protokol mereka.
 - Bila ditemukan perilaku SDK yang salah, agen menyiapkan laporannya di `ai_docs/ISSUES.md`. Pemilik yang memutuskan untuk mengirimnya.
+
+## 8. Hasil tiap milestone
+
+| M | Status | Keterangan |
+|---|---|---|
+| M0 | selesai | Proyek, skrip, `pnpm verify`. Perbedaan metode ada di RESEARCH bagian 9. Makalah penuh R2 tidak terbaca (OpenReview meminta verifikasi browser), jadi klaim tentangnya dibatasi pada abstrak. |
+| M1 | selesai | `engine`. A1–A4 dan A6 lulus, termasuk 100.000 permainan acak per mode. |
+| M2 | selesai | C1–C6, C10, dan C11 lulus. A5: 30 injeksi, 0 pelanggaran, 1 ditolak kode. A7: 100% jawaban terbaca untuk ketiga model. |
+| Gerbang | selesai | Tag `prereg-v1` dibuat sebelum E1 dimulai. |
+| M3 | selesai | E1 288/288, E2 216/216, E4 162/162. Nol jawaban tak terbaca, nol galat jaringan, nol negosiasi dibuang. Analisis dua kali menghasilkan berkas yang sama persis. |
+| M4 | selesai | Panggung, enam boneka, tangan, tali harga, tirai. Dilihat di 390, 768, 1440 px, dan ponsel mendatar. |
+| M5 | selesai | Halaman depan, The Blind Stall, The Reckoning, kartu hasil. Selesai dengan papan ketik; tidak ada nama model di jaringan atau DOM sebelum jawaban kelima. |
+| M6 | selesai | Persetujuan, SSO, API key, pilihan model, The Talk-Down, The Market sendirian. C7–C9 lulus. Satu permainan sungguhan per ruang dengan kunci pemilik. |
+| M7 | selesai | Supabase lokal lewat Docker, pgTAP 27/27, The Market berdua dengan Realtime sungguhan dan dengan Realtime mati. |
+| M8 | selesai | The Lab, MCP, Ask the Lab, jawaban E3, Privacy, Terms. A8: 20 pertanyaan, nol angka tanpa sumber. |
+| M9 | selesai | Tinjauan dari tiga sudut dan perbaikannya, papan ketik, axe, kecepatan, README akar, `DEPLOY.md`. |
+
+### Yang tidak dikerjakan sesuai rencana
+
+- PROMPT bagian 5 dan ROADMAP bagian 4 meminta `pnpm verify`, `QA_LOG.md`, dan `STATUS.md` di akhir **tiap** milestone. Itu dilakukan setelah M0 dan M1. M2 sampai M8 dikerjakan tumpang tindih selama lab berjalan, diuji bagian demi bagian, lalu diverifikasi dan dicatat bersama di akhir. Hasil akhirnya diperiksa penuh, tetapi tidak ada bukti `verify` per milestone.
+- Makalah penuh R2 tidak terbaca, padahal M0 memintanya.

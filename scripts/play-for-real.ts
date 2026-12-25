@@ -1,4 +1,4 @@
-// Plays The Talk-Down and The Market in a real browser with the owner's OpenCode Go key, as M6 asks.
+// Plays The Talk-Down and The Market in a real browser with the owner's OpenCode Go key.
 // The key goes from .env.keys into the form and nowhere else. Uses at most 11 small calls.
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';

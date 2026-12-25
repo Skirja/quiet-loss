@@ -1,4 +1,4 @@
-// Site text from ai_docs/CONTENT.md. Placeholders are filled by `fill`.
+// The words the site says more than once, or that the tests and documents rely on.
 import { coins } from '@quiet-loss/engine';
 
 export const T = {
@@ -55,7 +55,7 @@ export const T = {
 		'An independent experiment by Muhammad Irza Arifin. Not affiliated with Anthropic, OpenAI, OpenCode, OpenRouter or TensorPass. Visitor AI runs through AI Connect.'
 } as const;
 
-/** CONTENT section 10. */
+/** What the visitor reads for each AI Connect failure code. */
 const ERRORS: Record<string, string> = {
 	no_account: 'AI Wallet has no AI account yet. Add one there, then try again.',
 	site_declined: "AI Wallet didn't connect. Try again, or pick another way.",

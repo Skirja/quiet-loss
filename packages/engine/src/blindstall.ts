@@ -1,4 +1,4 @@
-// The rules of The Blind Stall and The Reckoning (GDD section 4, RESEARCH E3).
+// The rules of The Blind Stall and The Reckoning (experiment E3).
 import type { Rng } from './rng.ts';
 import { otherSide, type Side } from './types.ts';
 

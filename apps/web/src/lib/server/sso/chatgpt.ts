@@ -1,4 +1,4 @@
-// Sign in with ChatGPT (ACCOUNTS section 5). Two modes share this code:
+// Sign in with ChatGPT. Two modes share this code:
 //   local   the visitor runs the site on 127.0.0.1; no approval needed
 //   hosted  the public site; stays off until OpenAI has approved it
 import { createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto';

@@ -158,7 +158,7 @@ const steps: Step[] = [
 		group: 'db',
 		go: async () => {
 			if (!hasTests('supabase/tests', '.sql'))
-				return { status: 'SKIPPED', detail: 'no migrations yet (M7)' };
+				return { status: 'SKIPPED', detail: 'no migrations yet' };
 			if (!(await dockerUp())) return { status: 'SKIPPED', detail: 'Docker is not running' };
 			if (!(await supabaseUp()))
 				return { status: 'SKIPPED', detail: 'local Supabase is not running' };
@@ -172,7 +172,7 @@ const steps: Step[] = [
 		group: 'e2e',
 		go: async () => {
 			if (!hasTests('apps/web/e2e', '.e2e.ts'))
-				return { status: 'SKIPPED', detail: 'no tests yet (M4)' };
+				return { status: 'SKIPPED', detail: 'no tests yet' };
 			if (!built) return { status: 'FAIL', detail: 'no build to test' };
 			const db = await supabaseUp();
 			// One run for each screen size. Each starts its own server, and with it a new hour of the limit
@@ -196,7 +196,7 @@ const steps: Step[] = [
 		group: 'smoke',
 		go: () => {
 			if (!existsSync(join(root, 'scripts/ai-smoke.ts')))
-				return Promise.resolve({ status: 'SKIPPED', detail: 'not written yet (M2)' });
+				return Promise.resolve({ status: 'SKIPPED', detail: 'not written yet' });
 			if (!keyPresence().OPENCODE_GO_API_KEY)
 				return Promise.resolve({ status: 'SKIPPED', detail: 'OPENCODE_GO_API_KEY is absent' });
 			if (labIsRunning())

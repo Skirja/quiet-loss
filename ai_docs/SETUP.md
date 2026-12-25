@@ -88,7 +88,7 @@ Pertama kali akan mengunduh beberapa gigabyte. Layanan yang dilewati tidak dipak
 pnpm exec supabase migration new init
 ```
 
-Salin isi [reference/0001_init.sql](reference/0001_init.sql) ke berkas yang baru dibuat. ✔ Skema itu sudah diuji di Postgres dalam memori: tulisan ganda ditolak, bel berbunyi, `anon` dan `authenticated` ditolak, pembatas laju dan pembersihan bekerja. **Yang belum diuji:** `realtime.send` asli, karena pengujian memakai tiruannya.
+Isinya ada di [supabase/migrations](../supabase/migrations). ✔ Skema itu sudah diuji di Postgres dalam memori: tulisan ganda ditolak, bel berbunyi, `anon` dan `authenticated` ditolak, pembatas laju dan pembersihan bekerja. **Yang belum diuji:** `realtime.send` asli, karena pengujian memakai tiruannya.
 
 ```powershell
 pnpm exec supabase db reset
@@ -108,7 +108,7 @@ Uji basis data memakai pgTAP di `supabase/tests/database/*.sql` dan dijalankan d
 
 ### Bila Docker mati
 
-Jalankan `docker info`. Bila gagal, lanjutkan pekerjaan yang tidak membutuhkan basis data, uji migrasi dengan `@electric-sql/pglite`, catat di `STATUS.md`, dan coba lagi di milestone berikutnya. Jangan memasang ulang atau mengubah pengaturan Docker.
+Jalankan `docker info`. Bila gagal, lanjutkan pekerjaan yang tidak membutuhkan basis data, uji migrasi dengan `@electric-sql/pglite`, catat di `STATUS.md`, dan coba lagi nanti. Jangan memasang ulang atau mengubah pengaturan Docker.
 
 ## 4. Variabel lingkungan
 
@@ -163,74 +163,13 @@ Pakai kunci baru `sb_…`. Kunci lama `anon` dan `service_role` akan dihentikan 
 | `pnpm e2e` | Playwright dan axe terhadap hasil build |
 | `pnpm verify` | Semua di atas ditambah build produksi, lalu satu tabel ringkasan PASS, FAIL, atau SKIPPED beserta alasannya |
 
-`pnpm verify` adalah bukti yang diminta PROMPT bagian 2. Ia keluar dengan kode 0 hanya bila tidak ada FAIL, dan selalu mencetak yang SKIPPED.
+`pnpm verify` membuktikan keadaan repo. Ia keluar dengan kode 0 hanya bila tidak ada FAIL, dan selalu mencetak yang SKIPPED.
 
-## 6. Penerbitan, dikerjakan pemilik
+## 6. Penerbitan
 
-Agen **tidak** menjalankan bagian ini. Agen hanya memastikan `pnpm --filter web build` berhasil dan menulis langkah terbarunya di `ai_docs/DEPLOY.md`.
-
-### Supabase Cloud
-
-1. Buat proyek di dasbor Supabase. Pilih wilayah Singapura.
-2. Hubungkan dan kirim migrasi:
-
-```powershell
-pnpm exec supabase login
-```
-
-```powershell
-pnpm exec supabase link --project-ref ID_PROYEK
-```
-
-```powershell
-pnpm exec supabase db push --dry-run --remote
-```
-
-```powershell
-pnpm exec supabase db push --remote
-```
-
-**Jangan pernah** menjalankan `supabase db reset --remote`. Perintah itu menghapus basis data cloud.
-
-### Vercel
-
-```powershell
-pnpm dlx vercel@69.10.0 login
-```
-
-```powershell
-pnpm dlx vercel@69.10.0 link --repo
-```
-
-1. Atur **Root Directory** ke `apps/web` di pengaturan proyek, dan biarkan opsi untuk menyertakan berkas di luar Root Directory menyala. Build membutuhkan `packages/` dan `data/published/`. Turborepo tidak dipakai.
-2. Isi variabel dari bagian 4 dengan nilai cloud, lewat dasbor atau `vercel env add NAMA production`, dan juga untuk `preview`.
-3. Periksa isi unggahan dengan `pnpm dlx vercel@69.10.0 deploy --dry --json | Select-String '\.env'`, yang tidak boleh mencetak apa pun. CLI tidak membaca `.gitignore`; yang menahan `.env.keys` adalah `.vercelignore` di akar.
-4. Coba dulu, lalu terbitkan. Terbitan pertama proyek baru selalu menjadi Production, juga tanpa `--prod`:
-
-```powershell
-pnpm dlx vercel@69.10.0 deploy
-```
-
-```powershell
-pnpm dlx vercel@69.10.0 --prod
-```
-
-5. Buat site key TensorPass untuk domainnya, isi `PUBLIC_TENSORPASS_SITE_KEY`, lalu terbitkan ulang:
-
-```powershell
-pnpm dlx @tensorpass/aiconnect@0.1.27 site-key DOMAIN
-```
-
-### ChatGPT di web tayang
-
-1. Isi [formulir minat OpenAI](https://openai.com/form/sign-in-with-chatgpt-interest/), sebutkan aplikasi yang dihosting dan *ChatGPT plan usage*.
-2. Setelah diberi akses, daftarkan aplikasi di [OAuth apps](https://platform.openai.com/oauth-apps) dengan alamat kembali `https://DOMAIN/api/accounts/chatgpt/callback`, lalu tunggu tinjauan dan terbitkan.
-3. Isi `OPENAI_SIWC_CLIENT_ID`, rahasianya bila ada, dan `CHATGPT_HOSTED_APPROVED=true` di Vercel, lalu terbitkan ulang.
-
-### Yang perlu diketahui
+Semuanya ada di [DEPLOY.md](DEPLOY.md). Yang mudah terlupa:
 
 - Wilayah fungsi diatur `regions: ['sin1']` di adaptor, supaya dekat dengan Supabase Singapura.
-- **Supabase gratis menjeda proyek** yang sepi sekitar 7 hari. Pembersihan harian memberi sedikit aktivitas, tetapi belum tentu cukup untuk mencegahnya. Saat itu The Market berdua dan pengiriman jawaban mati. The Blind Stall, The Talk-Down, dan The Lab tetap jalan karena tidak memakai basis data.
 - Realtime gratis: 200 koneksi bersamaan dan 100 pesan per detik.
 - Periksa syarat paket Hobby Vercel sebelum memakainya untuk hal komersial.
 

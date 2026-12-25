@@ -1,4 +1,4 @@
-// OpenCode sign-in with the device flow (ACCOUNTS section 4). No callback address, so it works on
+// OpenCode sign-in with the device flow. No callback address, so it works on
 // any host, and it uses our own name.
 import * as v from 'valibot';
 import { providerFetch } from '../outbound.js';

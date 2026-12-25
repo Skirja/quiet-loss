@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 
-// SDD N-03 and N-04, on Lighthouse's slow 4G numbers: 1.6 Mbit/s, 150 ms, a CPU four times slower.
+// On Lighthouse's slow 4G numbers: 1.6 Mbit/s, 150 ms, a CPU four times slower.
 test('the front page is small and fast, and brings no AI or database code', async ({ page }) => {
 	const client = await page.context().newCDPSession(page);
 	await client.send('Network.enable');

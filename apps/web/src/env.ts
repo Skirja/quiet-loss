@@ -2,7 +2,7 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 import * as v from 'valibot';
 
 // Everything is optional on purpose. A missing value switches off the feature that needs it, and
-// the recordings and the Lab keep working (SDD N-07).
+// the recordings and the Lab keep working.
 const text = v.optional(v.string(), '');
 const secret = v.optional(
 	v.union([v.literal(''), v.pipe(v.string(), v.minLength(32, 'Use at least 32 characters'))]),

@@ -1,4 +1,6 @@
-# PROMPT: instruksi lengkap untuk agen
+# PROMPT: perintah kerja untuk agen
+
+> **Arsip.** Dipakai sekali untuk membangun versi pertama. Aturan yang masih berlaku ada di [AGENTS.md](../../AGENTS.md).
 
 Kamu dipanggil lewat `/goal` dan ditinggal bekerja sendiri. Dokumen ini adalah perintah kerjanya. Pemilik tidak akan menjawab pertanyaan sampai kamu selesai.
 
@@ -73,7 +75,7 @@ Aturan pembagian:
 6. Tulis `QA_LOG.md`: apa yang dicoba, apa yang ditemukan, apa yang belum diuji.
 7. Perbarui `STATUS.md`, lalu commit lokal.
 
-**Kualitas yang diharapkan.** Ini akan dilihat calon pemberi kerja. Lulus uji saja tidak cukup: panggungnya harus terasa hidup, tulisannya harus jelas, dan orang baru harus paham tanpa penjelasan. Setelah semua uji lulus di M9, mainkan sekali lagi sebagai orang yang belum pernah melihatnya dan perbaiki yang mengganggu.
+**Kualitas yang diharapkan.** Lulus uji saja tidak cukup: panggungnya harus terasa hidup, tulisannya harus jelas, dan orang baru harus paham tanpa penjelasan. Setelah semua uji lulus di M9, mainkan sekali lagi sebagai orang yang belum pernah melihatnya dan perbaiki yang mengganggu.
 
 ## 6. Bila macet
 

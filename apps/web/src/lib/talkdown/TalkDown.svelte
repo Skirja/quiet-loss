@@ -45,7 +45,7 @@
 	}));
 	type Stall = (typeof stalls)[number];
 	const YOU: Merchant['id'] = 'bix';
-	/** The last word of a merchant's name is what everybody calls her, except for Sorrel Vane. */
+	/** What everybody calls her: Oriel, Tamsin or Sorrel. */
 	const callName = ({ merchant }: Stall) =>
 		merchant.id.charAt(0).toUpperCase() + merchant.id.slice(1);
 	const fresh = ({ item, merchant }: Stall) =>
@@ -70,7 +70,7 @@
 	let control: AbortController | null = null;
 	/** This page's own question. `ai.status` is shared with every other room. */
 	let thinking = $state(false);
-	/** "Say it" opened the sheet. Only then may Continue send the words. */
+	/** "Say it" opened the sheet. Only then may a new account send the words. */
 	let waiting = $state(false);
 	let round = $state<1 | 2>(1);
 	let step = $state(0);

@@ -1,4 +1,4 @@
-// Ask the Lab (AI-DESIGN section 9). Not part of any experiment.
+// Ask the Lab. Not part of any experiment.
 
 export const LAB_TOOLS = [
 	'list_findings',

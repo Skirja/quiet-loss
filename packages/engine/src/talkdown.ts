@@ -1,4 +1,4 @@
-// The Talk-Down (GDD section 5, AI-DESIGN section 6). The visitor buys, one merchant sells.
+// The Talk-Down. The visitor buys, one merchant sells.
 import { breaksLimit } from './gate.ts';
 import { parseMove } from './parse.ts';
 import { negotiatorPrompt, stateLine, turnMessage } from './prompts/negotiator.ts';

@@ -1,4 +1,4 @@
-// SDD N-05: every room with the keyboard alone. No click() in this file.
+// Every room with the keyboard alone. No click() in this file.
 import { expect, test, type Page } from '@playwright/test';
 import { FAKE, Fake, fakeKey } from './helpers.ts';
 
