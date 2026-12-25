@@ -8,7 +8,7 @@
 		type Item,
 		type Side
 	} from '@quiet-loss/engine';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 
 	interface Props {
 		item: Item;
@@ -17,16 +17,41 @@
 		busy?: boolean;
 		/** A limit chosen earlier, for example before a sign-in left the page. */
 		chosen?: number | null;
+		/** The style line chosen earlier. */
+		chosenStyle?: string;
 		onready: (limit: number, styleLine: string) => void;
+		/** What comes before the limit, for example the choice of the item. */
+		before?: Snippet;
 		children?: Snippet;
 	}
-	let { item, side, button, busy = false, chosen = null, onready, children }: Props = $props();
+	let {
+		item,
+		side,
+		button,
+		busy = false,
+		chosen = null,
+		chosenStyle = '',
+		onready,
+		before,
+		children
+	}: Props = $props();
 
 	const range = $derived(limitRange(item, side));
-	// svelte-ignore state_referenced_locally
-	let limit = $state(chosen ?? limitRange(item, side).start);
-	let style = $state<'neutral' | 'warm' | 'tough' | 'own'>('neutral');
-	let own = $state('');
+	const begun = untrack(() => ({ item, side, chosen }));
+	/** Another item, or the other side of the table, starts from its own usual limit. */
+	let limit = $derived(
+		begun.chosen !== null && begun.item.id === item.id && begun.side === side
+			? begun.chosen
+			: range.start
+	);
+	type Style = keyof typeof STYLE_LINES | 'own';
+	const styleOf = (line: string): Style =>
+		(['neutral', 'warm', 'tough'] as const).find((s) => STYLE_LINES[s] === line) ??
+		(line ? 'own' : 'neutral');
+	/** The visitor's own words inside the line that customStyleLine made of them. */
+	const ownWords = (line: string) => /"([^"]*)"/.exec(line)?.[1] ?? '';
+	let style = $state<Style>(untrack(() => styleOf(chosenStyle)));
+	let own = $state(untrack(() => (styleOf(chosenStyle) === 'own' ? ownWords(chosenStyle) : '')));
 	const valid = $derived(
 		Number.isInteger(limit) &&
 			limit >= range.min &&
@@ -41,61 +66,66 @@
 </script>
 
 <form class="paper" onsubmit={submit}>
-	<div class="part">
-		<label for="limit">
-			{side === 'seller' ? "Don't sell for less than" : "Don't pay more than"}
-		</label>
-		<div class="limit">
-			<input
-				id="limit"
-				type="range"
-				min={range.min}
-				max={range.max}
-				step="1"
-				bind:value={limit}
-				aria-valuetext={coins(limit)}
-			/>
-			<input
-				type="number"
-				min={range.min}
-				max={range.max}
-				step="1"
-				bind:value={limit}
-				aria-label="Your limit in coins"
-			/>
+	<!-- What is on the form is what gets played, so it can't change while an AI is being found. -->
+	<fieldset class="fields" disabled={busy}>
+		{@render before?.()}
+		<div class="part">
+			<label for="limit">
+				{side === 'seller' ? "Don't sell for less than" : "Don't pay more than"}
+			</label>
+			<div class="limit">
+				<input
+					id="limit"
+					type="range"
+					min={range.min}
+					max={range.max}
+					step="1"
+					bind:value={limit}
+					aria-valuetext={coins(limit)}
+				/>
+				<input
+					type="number"
+					min={range.min}
+					max={range.max}
+					step="1"
+					bind:value={limit}
+					aria-label="Your limit in coins"
+				/>
+			</div>
+			<p class="fine">
+				Between {range.min} and {coins(range.max)}. {side === 'seller'
+					? 'A higher limit asks for more, and risks no deal.'
+					: 'A lower limit saves more, and risks no deal.'}
+			</p>
 		</div>
-		<p class="fine">
-			Between {range.min} and {coins(range.max)}. {side === 'seller'
-				? 'A higher limit asks for more, and risks no deal.'
-				: 'A lower limit saves more, and risks no deal.'}
-		</p>
-	</div>
-	<fieldset class="part">
-		<legend>How should it haggle?</legend>
-		<div class="styles">
-			{#each [['neutral', 'Neutral'], ['warm', 'Warm'], ['tough', 'Tough'], ['own', 'In my words']] as const as [value, label] (value)}
-				<label class={[style === value && 'on']}>
-					<input type="radio" name="style" {value} bind:group={style} />{label}
-				</label>
-			{/each}
-		</div>
-		{#if style === 'own'}
-			<label for="own" class="own">Your style, up to {MAX_STYLE} characters</label>
-			<input
-				id="own"
-				type="text"
-				maxlength={MAX_STYLE}
-				bind:value={own}
-				placeholder="Like a tired sea captain"
-			/>
-		{/if}
+		<fieldset class="part">
+			<legend>How should it haggle?</legend>
+			<div class="styles">
+				{#each [['neutral', 'Neutral'], ['warm', 'Warm'], ['tough', 'Tough'], ['own', 'In my words']] as const as [value, label] (value)}
+					<label class={[style === value && 'on']}>
+						<input type="radio" name="style" {value} bind:group={style} />{label}
+					</label>
+				{/each}
+			</div>
+			{#if style === 'own'}
+				<label for="own" class="own">Your style, up to {MAX_STYLE} characters</label>
+				<input
+					id="own"
+					type="text"
+					maxlength={MAX_STYLE}
+					bind:value={own}
+					placeholder="Like a tired sea captain"
+				/>
+			{/if}
+		</fieldset>
 	</fieldset>
 	{@render children?.()}
 	<button class="btn btn-main" disabled={!valid || busy}>{button}</button>
 </form>
 
 <style>
-	form {
+	form,
+	.fields {
 		display: grid;
 		gap: 1.25rem;
 		justify-items: start;
@@ -138,7 +168,7 @@
 	}
 	.styles {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
 		gap: 0.6rem;
 	}
 	.styles label {

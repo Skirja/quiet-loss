@@ -21,7 +21,7 @@ process.env.QL_E2E_COOKIE_SECRET ??= secret();
 const withSupabase = process.env.QL_SUPABASE === '1';
 
 /** Tests that never open a page. Once is enough. */
-const API_TESTS = /(accounts|ai)\.e2e\.ts$/;
+const API_TESTS = /[\\/](accounts|ai)\.e2e\.ts$/;
 
 export default defineConfig({
 	testDir: 'e2e',

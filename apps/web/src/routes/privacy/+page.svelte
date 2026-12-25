@@ -29,7 +29,7 @@
 			A random ID, a deletion code, and which recordings you have seen. Clear your browser's data to
 			remove them.
 		</li>
-		<li>That you accepted the terms for using an AI.</li>
+		<li>That you connected an AI here, so the site can look for it on your next visit.</li>
 		<li>
 			If you sign in with OpenRouter or TensorPass, AI Connect keeps that key in this browser.
 			Disconnect removes it here. You can delete the key itself in your account there.
@@ -53,9 +53,8 @@
 		site. It lasts 30 days.
 	</p>
 	<p>
-		TensorPass's free answers, where they are offered, come from free providers, and some of those
-		may train on what you type. To count free answers fairly, TensorPass computes a fingerprint of
-		your device and reads your network address. Don't write anything private.
+		With AI Wallet, your words go from your browser to your provider. They don't pass through our
+		server, and this site never sees the account's key or sign-in.
 	</p>
 
 	<h2>If you share your five answers</h2>

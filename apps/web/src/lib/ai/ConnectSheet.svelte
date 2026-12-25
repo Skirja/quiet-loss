@@ -1,28 +1,28 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { errorText, T } from '#lib/text.js';
 	import { ai, type SiteAccount } from './connect.svelte.js';
-	import { giveConsent, hasConsent } from './consent.js';
-	import { keepHash } from './draft.js';
+	import { giveConsent } from './consent.js';
+	import { leaving, stayed } from './draft.js';
 	import ModelPicker from './ModelPicker.svelte';
 
 	/** `cost` tells the visitor what one game may use, before they connect anything. */
 	let {
 		cost,
-		free = false,
+		auto = false,
 		onclose,
 		onready
 	}: {
 		cost: string;
-		/** This room can also play on TensorPass's free answers. */
-		free?: boolean;
+		/** The visitor already pressed the room's button. Go on with that as soon as an AI is connected. */
+		auto?: boolean;
 		onclose: () => void;
 		onready: () => void;
 	} = $props();
 
-	type View = 'consent' | 'choose' | 'opencode' | 'key' | 'ways' | 'models' | 'connected';
+	type View = 'choose' | 'opencode' | 'key' | 'ways' | 'models' | 'connected';
 	type KeyProvider = 'opencode-go' | 'openai' | 'gemini' | 'anthropic';
 	const KEYS: Record<KeyProvider, string> = {
 		'opencode-go': 'OpenCode Go',
@@ -31,6 +31,8 @@
 		anthropic: 'Anthropic'
 	};
 
+	/** Whoever opens the sheet with an AI in use wants to change it, not to go on with it. */
+	let inUse = ai.connected;
 	let title = $state<HTMLElement>();
 	/** Each step replaces the button that led to it. The heading takes the focus and says what's next. */
 	let before: View | null = null;
@@ -40,8 +42,7 @@
 	});
 
 	let dialog = $state<HTMLDialogElement>();
-	let view = $state<View>('consent');
-	let agreed = $state(false);
+	let view = $state<View>('choose');
 	let problem = $state<string | null>(null);
 	let busy = $state(false);
 	/** The AI part or our server did not answer. Not the same as "nothing is connected". */
@@ -50,7 +51,6 @@
 	let keyFor = $state<KeyProvider>('opencode-go');
 	let key = $state('');
 	const TITLES = $derived<Record<View, string>>({
-		consent: 'Before you use your AI',
 		choose: 'Connect your AI',
 		opencode: 'Sign in with OpenCode',
 		key: `Use your ${KEYS[keyFor]} key`,
@@ -65,19 +65,26 @@
 
 	onMount(() => {
 		dialog?.showModal();
-		if (hasConsent()) void afterConsent();
-		return () => stopPolling();
+		void look();
+		return () => {
+			gone = true;
+			stopPolling();
+		};
 	});
+	/** The sheet was closed. An answer that arrives later connects the account, but starts nothing. */
+	let gone = false;
+	/** The room has gone on, so the dialog's own closing, which arrives later, means nothing any more. */
+	let done = false;
 
-	async function afterConsent() {
-		view = 'choose';
+	/** Which accounts are there, and is one of them connected already? */
+	async function look() {
 		unreachable = false;
 		unreachable = !(await ai.start());
 		// Not page.url: clearing the address below does not change that one, and the next sheet on this
 		// page would read an old answer again.
 		const outcome = new URLSearchParams(location.search).get('chatgpt');
 		if (outcome) await readChatGpt(outcome);
-		else if (ai.status === 'ready' && ai.source !== 'free') view = 'connected';
+		else if (ai.connected) view = 'connected';
 	}
 
 	/** The ChatGPT sign-in comes back as a word in the address. Read it once, then clear it. */
@@ -99,19 +106,22 @@
 	function connected(account: SiteAccount | null) {
 		if (!account) return;
 		ai.use(account);
+		finish();
+	}
+	function finish() {
+		giveConsent();
+		stayed();
 		problem = null;
 		view = 'connected';
+		if (auto && !gone) void ai.settled().then(() => gone || proceed());
 	}
 
 	/** The dialog reports its closing a moment later, so onready still finds what the room was waiting for. */
 	function proceed() {
+		if (done) return;
+		done = true;
 		dialog?.close();
 		onready();
-	}
-
-	function agree() {
-		giveConsent();
-		void afterConsent();
 	}
 
 	async function openCode() {
@@ -193,7 +203,9 @@
 			problem =
 				response?.status === 400 && !answer?.error
 					? "That doesn't look like an API key."
-					: errorText(answer?.error?.code ?? null);
+					: response?.status === 429 && !answer?.error
+						? 'Too many keys were tried from here. Try again in an hour.'
+						: errorText(answer?.error?.code ?? null);
 	}
 
 	function chatGpt() {
@@ -202,7 +214,8 @@
 			return;
 		}
 		// A whole page change, not a fetch: the visitor signs in on OpenAI's own page.
-		keepHash();
+		giveConsent();
+		leaving(auto);
 		location.href = `/api/accounts/chatgpt/start?back=${encodeURIComponent(page.url.pathname)}`;
 	}
 
@@ -217,21 +230,33 @@
 		problem = null;
 		pressed = true;
 		begun = true;
+		// Where the browser blocks the window, this page itself goes to the sign-in and comes back.
+		giveConsent();
+		leaving(auto);
 		ai.signIn(account);
 	}
 	function cancelSignIn() {
 		pressed = false;
 		begun = false;
+		stayed();
 		ai.cancelSignIn();
+		ai.leaveWallet();
 	}
+	async function useWallet() {
+		problem = null;
+		await ai.connectWallet();
+	}
+	// AI Wallet can say yes at any time, also after its window seemed lost.
+	$effect(() => {
+		if (view === 'choose' && ai.source === 'wallet' && ai.connected && !inUse) untrack(finish);
+	});
 	$effect(() => {
 		if (ai.signingIn) reported = true;
-		else if (begun && ai.source === 'web') {
+		else if ((begun || reported) && ai.source === 'web' && !inUse) {
 			reported = false;
 			pressed = false;
 			begun = false;
-			problem = null;
-			view = 'connected';
+			untrack(finish);
 		} else if (reported) {
 			reported = false;
 			pressed = false;
@@ -255,7 +280,9 @@
 		problem = gone
 			? null
 			: "That didn't work, and your account is still connected. Check your connection and try again.";
-		if (gone) view = 'choose';
+		if (!gone) return;
+		inUse = false;
+		view = 'choose';
 	}
 	function pickKey(provider: KeyProvider) {
 		keyFor = provider;
@@ -266,7 +293,7 @@
 
 <svelte:window {onfocus} />
 
-<dialog bind:this={dialog} {onclose} aria-labelledby="sheet-title">
+<dialog bind:this={dialog} onclose={() => done || onclose()} aria-labelledby="sheet-title">
 	<div class="top">
 		<h2 id="sheet-title" tabindex="-1" bind:this={title}>
 			{TITLES[view]}
@@ -276,86 +303,89 @@
 
 	{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
 
-	{#if view === 'consent'}
-		<ul class="points">
-			<li>{T.ac_consent_1}</li>
-			<li>{T.ac_consent_2}</li>
-			<li>{T.ac_consent_3}</li>
-			<li>You can disconnect at any time. That deletes the cookie.</li>
-		</ul>
-		<label class="agree">
-			<input type="checkbox" bind:checked={agreed} />
-			<span>
-				I understand, and I accept the <a href="/terms" target="_blank">Terms</a> and the
-				<a href="/privacy" target="_blank">Privacy page</a>.
-			</span>
-		</label>
-		<button class="btn btn-main" disabled={!agreed} onclick={agree}>Continue</button>
-	{:else if view === 'choose'}
-		<p>{cost}</p>
-		{#if page.url.pathname !== '/how-to-play'}<p>
-				<a href="/how-to-play#connect" target="_blank">Which account should I use?</a>
-			</p>{/if}
+	{#if view === 'choose'}
 		{#if unreachable}
 			<p class="problem" role="alert">
 				Your accounts couldn't be checked. Try again, or reload the page.
 			</p>
-			<button class="btn" onclick={afterConsent}>Try again</button>
+			<button class="btn" onclick={look}>Try again</button>
 		{/if}
-		{#if ai.status === 'checking' && !waiting}
-			{#if !unreachable}<p role="status">Looking for your AI…</p>{/if}
-		{:else if waiting}
-			<p role="status">Finish signing in in the other window.</p>
+		{#if waiting}
+			<p role="status">Finish in the other window.</p>
 			<button class="btn" onclick={cancelSignIn}>Cancel</button>
+		{:else if ai.status === 'checking'}
+			{#if !unreachable}<p role="status">Looking for your AI…</p>{/if}
 		{:else}
-			{#if ai.error}<p class="problem" role="alert">
+			{#if ai.error?.declined}
+				<p class="problem" role="status">
+					AI Wallet didn't connect. Try again, or pick another way.
+				</p>
+			{:else if ai.error}<p class="problem" role="alert">
 					{ai.error.code === 'wallet_locked'
-						? 'Unlock AI Wallet, then press Continue.'
+						? 'Unlock AI Wallet, then press Use AI Wallet.'
 						: errorText(ai.error.code)}
 				</p>{:else if ai.endedBecause && !problem}<p class="problem" role="status">
 					{errorText(ai.endedBecause)}
 				</p>{/if}
-			{#if ai.hasRealWallet}
-				<h3>In this browser</h3>
-				<div class="list">
-					<button
-						class="btn"
-						onclick={() =>
-							void ai.connectWallet().then(() => ai.status === 'ready' && (view = 'connected'))}
-					>
-						{ai.error?.code === 'wallet_locked' ? 'Continue' : 'Use AI Wallet'}
-					</button>
-				</div>
-			{/if}
-			{#if free && ai.status === 'ready' && ai.source === 'free'}
-				<h3>Without an account</h3>
-				<div class="list">
-					<button class="btn" onclick={proceed}>Use free answers</button>
-				</div>
-				<p>{T.td_free}</p>
-			{/if}
-			<h3>Sign in</h3>
+			<p>{T.ac_lead} {cost}</p>
+			<div class="first">
+				{#if ai.hasRealWallet}
+					<button class="btn btn-main" onclick={useWallet}>Use AI Wallet</button>
+				{:else}
+					{#each ai.walletDoors as { label, url }, i (label)}
+						{#if url}<a
+								class={['btn', !i && 'btn-main']}
+								href={url}
+								target={url.startsWith('http') ? '_blank' : undefined}
+								rel="noopener noreferrer"
+							>
+								{label}
+							</a>{:else}<button class="btn btn-main" onclick={() => ai.openApp()}>
+								{label}
+							</button>{/if}
+					{/each}
+				{/if}
+				<p>{T.ac_wallet}</p>
+				{#if !ai.hasRealWallet}<p class="fine">
+						Just added it? <button class="btn-link" onclick={() => location.reload()}>
+							Reload this page
+						</button>
+					</p>{/if}
+			</div>
+			<h3>Or sign in with</h3>
 			<div class="list">
-				{#if ai.ways.enabled}<button class="btn" disabled={busy} onclick={openCode}>
-						OpenCode
-					</button>{/if}
 				{#each ai.webAccounts as account (account)}
 					<button class="btn" onclick={() => signIn(account)}>
 						{account === 'openrouter' ? 'OpenRouter' : 'TensorPass'}
 					</button>
 				{/each}
-				<button class="btn" onclick={chatGpt}>Continue with ChatGPT</button>
+				{#if ai.ways.enabled}<button class="btn" disabled={busy} onclick={openCode}>
+						OpenCode
+					</button>{/if}
 			</div>
-			{#if ai.ways.enabled}
-				<h3>Use an API key</h3>
+			<details>
+				<summary>More ways</summary>
 				<div class="list">
-					{#each Object.entries(KEYS) as [provider, name] (provider)}
-						<button class="btn" onclick={() => pickKey(provider as KeyProvider)}>{name}</button>
-					{/each}
+					<button class="btn" onclick={chatGpt}>Continue with ChatGPT</button>
 				</div>
-			{:else if !unreachable}
-				<p>Accounts that need our server are switched off on this copy of the site.</p>
-			{/if}
+				{#if ai.ways.enabled}
+					<h3>Use your own API key</h3>
+					<div class="list">
+						{#each Object.entries(KEYS) as [provider, name] (provider)}
+							<button class="btn" onclick={() => pickKey(provider as KeyProvider)}>{name}</button>
+						{/each}
+					</div>
+				{:else if !unreachable}
+					<p>Accounts that need our server are switched off on this copy of the site.</p>
+				{/if}
+			</details>
+			<p class="fine">
+				{T.ac_consent_1}
+				{T.ac_consent_3}
+				{T.ac_consent_2} You can disconnect at any time. By connecting you accept the
+				<a href="/terms" target="_blank">Terms</a> and the
+				<a href="/privacy" target="_blank">Privacy page</a>.
+			</p>
 		{/if}
 	{:else if view === 'opencode' && device}
 		<p>{T.ac_opencode_code}</p>
@@ -407,20 +437,24 @@
 			{#if ai.hasRealWallet}
 				<button
 					class="btn"
-					onclick={() =>
-						void ai.connectWallet().then(() => ai.status === 'ready' && (view = 'connected'))}
+					onclick={() => {
+						view = 'choose';
+						void useWallet();
+					}}
 				>
 					Use AI Wallet
 				</button>
 			{:else}
-				<a
-					class="btn"
-					href="https://tensorpass.app/wallet"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Use AI Wallet
-				</a>
+				{#each ai.walletDoors as { label, url } (label)}
+					{#if url}<a
+							class="btn"
+							href={url}
+							target={url.startsWith('http') ? '_blank' : undefined}
+							rel="noopener noreferrer"
+						>
+							{label}
+						</a>{:else}<button class="btn" onclick={() => ai.openApp()}>{label}</button>{/if}
+				{/each}
 			{/if}
 			<button class="btn" onclick={() => pickKey('openai')}>Use an OpenAI API key</button>
 			<a class="btn" href="/privacy#self">Run Quiet Loss yourself</a>
@@ -491,9 +525,6 @@
 	h2:focus {
 		outline: none;
 	}
-	.agree a {
-		padding: 0.6rem 0;
-	}
 	.top {
 		display: flex;
 		align-items: center;
@@ -506,24 +537,25 @@
 		border-radius: 6px;
 		font-weight: 600;
 	}
-	.points {
+	.first {
 		display: grid;
+		justify-items: start;
 		gap: 0.5rem;
-		padding-left: 1.2rem;
 	}
-	.agree {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: 0.75rem;
-		align-items: start;
+	.first > .btn {
+		width: 100%;
+	}
+	.fine {
+		font-size: 0.9375rem;
+	}
+	summary {
+		display: list-item;
 		padding: 0.6rem 0;
+		font-weight: 650;
 		cursor: pointer;
 	}
-	.agree input {
-		width: 26px;
-		height: 26px;
-		margin: 0;
-		accent-color: var(--ink);
+	details > :global(* + *) {
+		margin-top: 0.75rem;
 	}
 	.list {
 		display: grid;
@@ -549,9 +581,6 @@
 	}
 	label {
 		font-weight: 650;
-	}
-	.agree {
-		font-weight: 400;
 	}
 	form input {
 		min-height: 48px;

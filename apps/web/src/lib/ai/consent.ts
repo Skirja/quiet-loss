@@ -1,5 +1,8 @@
-/** Change this when the words in the sheet change: everyone is then asked again. */
-export const CONSENT_VERSION = '1';
+/**
+ * Remembers that the visitor connected an AI here, after reading what happens with it. Rooms then look
+ * for that AI on their own. Change the version when those words change.
+ */
+export const CONSENT_VERSION = '2';
 const KEY = 'ql:ai-consent';
 /** Browsers may refuse to store anything. A yes then holds for as long as the page is open. */
 let given = false;

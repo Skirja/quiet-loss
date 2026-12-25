@@ -200,7 +200,6 @@ test("Ask the Lab: the chat reads our tools through the visitor's account", asyn
 	await page.goto('/lab');
 	await page.getByRole('button', { name: 'Ask with your AI' }).click();
 	await connectFake(page);
-	await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
 	const chat = page.locator('aiconnect-chat');
 	await expect(chat).toBeVisible();
 	await chat.getByRole('button', { name: 'Did the stronger model win?' }).click();

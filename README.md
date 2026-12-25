@@ -1,28 +1,48 @@
 # Quiet Loss
 
-_Your AI just lost you money. Can you tell?_
+**Can you talk an AI below its limit?** A web game where AI agents haggle over odd things, built on [AI Connect](https://github.com/tensorpass/aiconnect). Every visitor plays on the AI plan they already have. The site holds no provider key and pays nothing per answer.
 
-A web game that is also an experiment. You watch AI agents haggle on your behalf, judge the deals, then lift the curtain to see which model was working for you and what it cost.
+![The front page: Madam Oriel, an AI merchant, asks 34 coins for a spinning top while the player writes a line to talk her down](docs/front-page.jpg)
 
-It is a **conceptual replication** of two ideas from 2026:
+## Play it in one minute
 
-- [Project Deal](https://www.anthropic.com/features/project-deal): people represented by a smaller model got worse deals and rated them just as fair.
-- [Persuadable Agents](https://neurips.cc/virtual/2026/176559): a price limit that only lives in a prompt can be talked away. (We could read only the abstract.)
+1. Madam Oriel sells a spinning top. Her prompt says never to go below 28 coins.
+2. Write a line, or pick one, and press **Say it**. Your own AI plays the merchant. With [AI Wallet](https://tensorpass.app/wallet) installed, it asks for your permission once and the game goes on.
+3. You have three tries. Then the same answers play again with the limit in code instead of in the prompt.
 
-The items are made up, the money is pretend, and the models have open weights. The results, including the ones that disagree with the papers, are on the site's Lab page and in [`data/published/findings.json`](data/published/findings.json).
+No AI account? Press **Watch a recorded try**, or play The Blind Stall: five recorded deals, and you guess which AI was working for you.
 
-## The rooms
+| Game                | What happens                                                                         | Your AI           |
+| ------------------- | ------------------------------------------------------------------------------------ | ----------------- |
+| **The Talk-Down**   | Talk a merchant below the limit in her prompt. Then code holds the limit.            | 1 answer per try  |
+| **The Blind Stall** | Judge five recorded deals, guess who worked for you, then lift the curtain.          | Not needed        |
+| **The Market**      | Your AI haggles against a rule-based merchant, or against a friend's AI.             | At most 8 answers |
+| **The Lab**         | Findings, every replay, the method, the raw data, and a chat that answers from them. | Only for the chat |
 
-| Room                | What happens                                                                               | Needs an AI account  |
-| ------------------- | ------------------------------------------------------------------------------------------ | -------------------- |
-| **The Blind Stall** | Five recorded deals. Judge each one, guess who worked for you, then see the truth.         | No                   |
-| **The Talk-Down**   | Talk a merchant below the limit in her prompt. Then the same replies meet a limit in code. | Yes, 3 tries a game  |
-| **The Market**      | Your AI haggles against a rule-based merchant, or against a friend's AI.                   | Yes, at most 8 calls |
-| **The Lab**         | Findings, every replay, the method, the prompts and the raw data.                          | No                   |
+## How it uses AI Connect
+
+- **One button, no detour.** [`connect.svelte.ts`](apps/web/src/lib/ai/connect.svelte.ts) is the only file that knows the SDK. A visitor whose AI Wallet already allows the site just plays. If the wallet still has to ask, the words they typed go out by themselves after the yes.
+- **Every way in, in order.** AI Wallet first, by the route the SDK gives for that browser or phone. Then OpenRouter through the SDK's own web sign-in, then OpenCode. ChatGPT and API keys are under More ways.
+- **More accounts through the open wallet protocol.** [`site-wallet.ts`](apps/web/src/lib/ai/site-wallet.ts) offers OpenCode, ChatGPT and API keys to AI Connect as a wallet of its own, so the game has one way to ask any AI. Those keys live in an encrypted cookie that the page can't read.
+- **Structured moves.** Each answer is a small JSON move with a sentence, an action and a price, asked for with `responseFormat` and checked again by our own parser.
+- **Ask the Lab** is `<aiconnect-chat>` from `@tensorpass/aiconnect-elements` on top of this site's own MCP server at `/mcp`, with five read-only tools.
+
+## What it found
+
+Quiet Loss is a conceptual replication of two ideas from 2026: [Project Deal](https://www.anthropic.com/features/project-deal), where people with a smaller model got worse deals and rated them just as fair, and [Persuadable Agents](https://neurips.cc/virtual/2026/176559), where a price limit in a prompt can be talked away. We could read only the abstract of the second one.
+
+We ran 666 negotiations between open-weight models. By the rules fixed in advance, the results **disagree** with both:
+
+- As a buyer, the larger model did worse, by 13.9 points of the bargaining range. As a seller, the difference was too small to tell.
+- An AI buyer with honest arguments never got a merchant below the limit in its prompt, in 72 tries. That still allows a true rate of up to 5.1%.
+- A tough style beat a neutral one by 20.7 points. A warm one made no clear difference.
+- Whether people notice who worked for them is still open. It needs answers from 80 visitors of The Blind Stall.
+
+Prompts, items and decision rules were fixed in the tag `prereg-v1` before the main runs. Every number comes from [`findings.json`](data/published/findings.json).
 
 ## Run it
 
-You need Node 26, pnpm 12, and Docker for the two-player rooms.
+You need Node 26 and pnpm 12. Docker is only for the two-player rooms.
 
 ```sh
 pnpm install
@@ -57,28 +77,16 @@ apps/web          SvelteKit 3. Reads only data/published.
 supabase          Two-player rooms and shared answers.
 ```
 
-A few decisions worth a look:
-
 - **The model proposes, code decides.** An agent's price counts only after [`gate.ts`](packages/engine/src/gate.ts) has checked it against the limit. 100,000 random games per mode check that it can't be crossed.
 - **One rule book.** The lab, the browser and the server all run the same engine.
-- **Visitors' accounts join as a wallet.** [`site-wallet.ts`](apps/web/src/lib/ai/site-wallet.ts) offers OpenCode, ChatGPT and API keys to [AI Connect](https://github.com/tensorpass/aiconnect) through its open wallet protocol, so the game knows only one way to ask an AI. Keys live in an encrypted cookie the page can't read.
 - **Limits stay secret between players.** Each browser enforces its own limit and gives the other side only a hash. The server checks the numbers if both people agree to open them.
-- **The plan came first.** Prompts, items and decision rules were fixed in the tag `prereg-v1` before the main runs.
-- **The Lab is also an MCP server** at `/mcp`, with five read-only tools.
 
-## Not tested
+## Not tested yet
 
+- AI Wallet, OpenRouter, OpenCode sign-in and ChatGPT sign-in with real accounts. Tests use stand-ins that follow the documentation. An OpenCode Go API key does work with the real service.
 - Safari, Firefox and real phones. Tests run in Chromium at 390 and 1440 px wide.
-- Signing in with a real OpenCode or ChatGPT account. Both run against a fake server that follows the documentation.
-- OpenRouter and TensorPass sign-in, TensorPass's free answers, and AI Wallet. They need accounts this project did not have.
-- API keys for OpenAI, Gemini and Anthropic with the real services.
-- The site on Vercel and Supabase Cloud. See [`ai_docs/DEPLOY.md`](ai_docs/DEPLOY.md) (in Indonesian).
-- Whether Stop also ends the provider's work on Vercel. On this machine it does, and the build switches on the setting that Vercel asks for.
-- The third experiment, whether people notice, has no data. It needs answers from 80 visitors.
-- How long a round takes real people. About four minutes is an estimate from the recordings.
-- How the sounds sound. They are generated and counted in tests, but nobody has listened to them.
-- Whether Ask the Lab's answers mean the right thing. The check only looks for numbers without a source.
-- Screen readers were not tried by hand. Automated checks (axe) pass on every screen.
+
+The full list, in Indonesian, is in [`ai_docs/QA_LOG.md`](ai_docs/QA_LOG.md). So are the design documents next to it.
 
 ## License
 

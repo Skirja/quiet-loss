@@ -60,22 +60,39 @@ export async function checkWidth(page: Page, where: string): Promise<void> {
 export const shot = (page: Page, name: string, project: string) =>
 	page.screenshot({ path: `test-results/shots/${name}-${project}.png`, fullPage: true });
 
-/** Goes through consent and the key form, whichever of them is on screen. */
+/**
+ * Connects a fake API key in the sheet that is open. After a room's own button the sheet then closes by
+ * itself and the room goes on. Opened from the header it `stays`, and says what is connected.
+ */
 export async function connectFake(
 	page: Page,
-	kind: Parameters<typeof fakeKey>[0] = 'ok'
+	{ kind = 'ok', stays = false }: { kind?: Parameters<typeof fakeKey>[0]; stays?: boolean } = {}
 ): Promise<string> {
 	const sheet = page.getByRole('dialog');
 	await expect(sheet).toBeVisible();
-	const consent = sheet.getByRole('checkbox');
-	if (await consent.isVisible()) {
-		await consent.check();
-		await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
-	}
+	await moreWays(page);
 	await sheet.getByRole('button', { name: 'OpenCode Go' }).click();
 	const key = fakeKey(kind, 'ui');
 	await sheet.getByLabel('OpenCode Go API key').fill(key);
 	await sheet.getByRole('button', { name: 'Connect', exact: true }).click();
-	await expect(sheet.getByText('OpenCode Go, Hy4.1')).toBeVisible();
+	if (stays) await expect(sheet.getByText('OpenCode Go, Hy4.1')).toBeVisible();
+	else await expect(sheet).toHaveCount(0);
+	return key;
+}
+
+/** ChatGPT and API keys are folded away in the sheet. */
+export async function moreWays(page: Page): Promise<void> {
+	const fold = page.getByRole('dialog').getByText('More ways');
+	await expect(fold).toBeVisible();
+	if (!(await page.getByRole('button', { name: 'Continue with ChatGPT' }).isVisible()))
+		await fold.click();
+}
+
+/** Connects an account from the header, before any room asks for one. */
+export async function connectFirst(page: Page): Promise<string> {
+	await page.getByRole('banner').getByRole('button', { name: 'Connect AI' }).click();
+	const key = await connectFake(page, { stays: true });
+	await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 	return key;
 }

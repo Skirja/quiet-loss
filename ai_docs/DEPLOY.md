@@ -1,6 +1,25 @@
 # DEPLOY: menerbitkan Quiet Loss
 
-Dikerjakan pemilik. Agen tidak menjalankan satu pun langkah di sini. Semua perintah dari akar repo, di PowerShell.
+Dikerjakan pemilik. Agen hanya mengurus GitHub, dengan izin pemilik. Semua perintah dari akar repo, di PowerShell.
+
+## Jalan cepat: tayang tanpa Supabase
+
+Cukup untuk ditunjukkan kepada orang. Yang belum jalan hanya permainan berdua dan pengiriman jawaban The Blind Stall; tombol permainan berdua tidak tampil. Supabase bisa menyusul lewat bagian 2.
+
+1. Buka <https://vercel.com/new>, masuk dengan GitHub, lalu **Import** repo `Skirja/quiet-loss`.
+2. **Root Directory:** `apps/web`. Pilihan lain biarkan seperti bawaannya.
+3. Di **Environment Variables**, isi empat ini. Buat tiga nilai acak yang berbeda dengan perintah di bawah tabel bagian 3.
+
+| Nama | Isi |
+|---|---|
+| `ACCOUNT_COOKIE_SECRET` | Nilai acak pertama |
+| `RATE_LIMIT_SECRET` | Nilai acak kedua |
+| `CRON_SECRET` | Nilai acak ketiga |
+| `PUBLIC_SOURCE_URL` | `https://github.com/Skirja/quiet-loss` |
+
+4. Tekan **Deploy**. Setelah jadi, buka alamatnya dan coba: rekaman, lalu **Say it** dengan AI Wallet, lalu dengan OpenCode.
+
+Jalan ini mengambil kode dari GitHub, jadi `.env.keys` tidak mungkin ikut terunggah. Tiap push ke `main` menerbitkan ulang situsnya.
 
 ## 0. Sebelum mulai
 
@@ -15,7 +34,7 @@ pnpm verify
 
 ## 1. Kode sumber
 
-Terbitkan repo ini di GitHub. Syarat ChatGPT mewajibkan kode terbuka. Alamatnya diisi di `PUBLIC_SOURCE_URL` pada langkah 3; selama kosong, tautan "Source code" tidak tampil.
+Repo ada di <https://github.com/Skirja/quiet-loss>. Syarat ChatGPT mewajibkan kode terbuka. Alamatnya diisi di `PUBLIC_SOURCE_URL` pada langkah 3; selama kosong, tautan "Source code" tidak tampil.
 
 `.env.keys` tidak ikut ke GitHub: ia ada di `.gitignore`, dan `pnpm verify` mencari nilainya di berkas, riwayat git, dan hasil build. **`vercel deploy` tidak membaca `.gitignore`.** Untuk itu ada `.vercelignore`; lihat bagian 3 butir 3.
 
@@ -106,13 +125,15 @@ Yang kosong mematikan bagiannya sendiri saja: tanpa Supabase, ruang berdua dan p
 | Dasbor Vercel, **Cron Jobs** | `/api/cron/sweep` sekali sehari |
 | `https://DOMAIN/mcp/server-card` | JSON dengan alamat situsmu |
 
-## 5. Jawaban gratis TensorPass
+## 5. Site key TensorPass (boleh dilewati)
+
+Menyalakan tombol masuk **TensorPass** di lembar akun dan mendaftarkan situs di Explore. Jawaban gratisnya tetap mati, karena kode memakai `freeAnswers: false`.
 
 ```powershell
 pnpm dlx @tensorpass/aiconnect@0.1.27 site-key DOMAIN
 ```
 
-Isi `PUBLIC_TENSORPASS_SITE_KEY`, lalu terbitkan ulang. Satu kunci berlaku untuk satu domain, jadi alamat pratinjau Vercel tidak mendapat jawaban gratis. Jalur ini belum diuji, karena membutuhkan akun TensorPass. Setelah menyala, coba The Talk-Down tanpa akun: tiga kesempatan harus pas dengan tiga jawaban gratis.
+Isi `PUBLIC_TENSORPASS_SITE_KEY`, lalu terbitkan ulang. Belum diuji, karena membutuhkan akun TensorPass.
 
 ## 6. ChatGPT di web tayang
 

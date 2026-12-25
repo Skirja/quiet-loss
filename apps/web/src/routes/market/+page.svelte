@@ -11,29 +11,35 @@
 		Seat,
 		sideToMove,
 		STYLE_LINES,
+		studyItems,
 		type Game,
 		type Item,
 		type Side
 	} from '@quiet-loss/engine';
+	import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import Account from '#lib/ai/Account.svelte';
 	import { ai } from '#lib/ai/connect.svelte.js';
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { hasConsent } from '#lib/ai/consent.js';
-	import { readDraft, saveDraft } from '#lib/ai/draft.js';
+	import { cameBack, readDraft, saveDraft } from '#lib/ai/draft.js';
 	import { SessionNegotiator } from '#lib/ai/session-negotiator.js';
 	import Gain from '#lib/market/Gain.svelte';
-	import ItemPicker from '#lib/market/ItemPicker.svelte';
+	import ItemFields from '#lib/market/ItemFields.svelte';
 	import Setup from '#lib/market/Setup.svelte';
 	import { buildScene, pickPuppets, scaleFor, turnText } from '#lib/show/scene.js';
 	import { deal as dealSound, tap } from '#lib/stage/sound.js';
 	import Puppet from '#lib/stage/Puppet.svelte';
 	import Stage from '#lib/stage/Stage.svelte';
 	import { coins, errorText, T } from '#lib/text.js';
+	import { holdFocus } from '#lib/ui/focus.js';
 
-	type Step = 'door' | 'item' | 'limit' | 'show';
-	let step = $state<Step>('door');
-	let item = $state.raw<Item | null>(null);
+	/** Two-player rooms live in the database. A copy of the site without one doesn't offer them. */
+	const withSomeone = Boolean(PUBLIC_SUPABASE_URL && PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+	type Step = 'setup' | 'show';
+	let step = $state<Step>('setup');
+	let item = $state.raw<Item>(studyItems('wide')[0]);
 	let side = $state<Side>('buyer');
 	let limit = $state(0);
 	let game = $state.raw<Game>(newGame());
@@ -59,32 +65,39 @@
 		saveDraft('market', wish);
 	}
 	let heading = $state<HTMLElement>();
+	/** What was chosen before a sign-in left the page is back. The form then starts again from it. */
+	let restored = $state(false);
 	/** The page was left. Whatever was still waiting must not start anything. */
 	let gone = false;
-	let style = '';
+	let style = $state('');
 
 	const calls8 = maxCalls(MAX_TURNS);
 	const puppets = $derived(pickPuppets(seed));
 	const theirs = $derived(otherSide(side));
 	const over = $derived(game.end !== null || stopped);
-	const merchantLimit = $derived(item ? (theirs === 'seller' ? item.floor : item.cap) : 0);
+	const merchantLimit = $derived(theirs === 'seller' ? item.floor : item.cap);
 	const limits = $derived({
 		floor: side === 'seller' ? limit : merchantLimit,
 		cap: side === 'buyer' ? limit : merchantLimit
 	});
 
 	onMount(async () => {
-		if (page.url.searchParams.has('chatgpt')) {
-			// The sign-in left the page. Put back what was chosen before it.
-			const wish = readDraft<Wish>('market');
-			if (wish) {
-				item = getItem(wish.item);
-				side = wish.side;
-				pending = wish;
-				step = 'limit';
-			}
-			sheet = true;
-		} else if (hasConsent()) await ai.start();
+		const back = cameBack();
+		const wish = readDraft<Wish>('market');
+		if (wish) {
+			// The page was left for a sign-in, or loaded again. Put back what was chosen.
+			({ side, limit } = wish);
+			item = getItem(wish.item);
+			style = wish.styleLine;
+			restored = true;
+			if (back) pending = wish;
+		}
+		if (page.url.searchParams.has('chatgpt')) sheet = true;
+		else if (hasConsent()) {
+			await ai.start();
+			// OpenRouter came back to this page. Its answer is read by now.
+			if (pending && !gone) void begin(pending.limit, pending.styleLine);
+		}
 	});
 	// Whoever leaves has stopped the game: nobody is left to press Stop.
 	onDestroy(() => {
@@ -98,16 +111,14 @@
 		heading?.focus();
 	}
 
-	/** Free answers are for The Talk-Down: three a day do not carry a whole game. */
-	const canPlay = () => ai.status === 'ready' && ai.source !== 'free';
-
 	async function begin(chosenLimit: number, styleLine: string) {
-		if (!item) return;
+		const refocus = holdFocus();
 		starting = true;
-		if (hasConsent()) await ai.start();
+		const ready = await ai.prepare();
 		starting = false;
 		if (gone) return;
-		if (!hasConsent() || !canPlay()) {
+		await refocus();
+		if (!ready) {
 			want({ item: item.id, side, limit: chosenLimit, styleLine });
 			sheet = true;
 			return;
@@ -183,7 +194,7 @@
 
 	/** A ChatGPT sign-in leaves the page and ends this game. What was chosen for it comes back. */
 	function reconnect() {
-		if (item) want({ item: item.id, side, limit, styleLine: style });
+		want({ item: item.id, side, limit, styleLine: style });
 		sheet = true;
 	}
 
@@ -219,50 +230,48 @@
 	<meta name="description" content="Send your own AI to haggle, alone or against a friend's." />
 </svelte:head>
 
-{#if step === 'door'}
-	<h1 bind:this={heading} tabindex="-1">Send your AI to haggle</h1>
-	<div class="doors">
-		<div class="paper">
-			<div class="portrait corvin" aria-hidden="true"><Puppet who="corvin" /></div>
-			<h2>Haggle alone</h2>
-			<p>Your AI against a rule-based merchant.</p>
-			<button class="btn btn-main" onclick={() => go('item')}>Haggle alone</button>
-		</div>
-		<div class="paper">
-			<div class="portrait duo" aria-hidden="true">
+{#if step === 'setup'}
+	<div class="setup">
+		<div class="words">
+			<h1 bind:this={heading} tabindex="-1">Send your AI to haggle</h1>
+			<p>
+				Your AI against a merchant that follows fixed rules. Pick a deal and a limit, then watch.
+				Code makes sure your AI never goes past the limit.
+			</p>
+			{#if withSomeone}<p>
+					Or <a href="/market/room">haggle with someone</a>: your AI against theirs.
+				</p>{/if}
+			<div class="duo" aria-hidden="true">
 				<Puppet who="tamsin" /><Puppet who="wick" side="buyer" />
 			</div>
-			<h2>Haggle with someone</h2>
-			<p>Your AI against theirs. You both watch, and nothing is sold until you both shake on it.</p>
-			<a class="btn btn-main" href="/market/room">Haggle with someone</a>
 		</div>
+		{#key restored}<Setup
+				{item}
+				{side}
+				button="Send my AI"
+				busy={starting}
+				chosen={limit || null}
+				chosenStyle={style}
+				onready={begin}
+			>
+				{#snippet before()}<ItemFields bind:item bind:side />{/snippet}
+				<p class="fine" role="status">
+					{starting
+						? ai.signingIn
+							? 'Say yes in the AI Wallet window.'
+							: 'Looking for your AI…'
+						: `Uses up to ${calls8} answers on your own AI plan. ${T.mk_coins}`}
+					{#if starting && ai.signingIn}<button
+							type="button"
+							class="btn-link"
+							onclick={() => ai.leaveWallet()}
+						>
+							Use another way
+						</button>{/if}
+				</p>
+			</Setup>{/key}
 	</div>
-	<p class="coins">{T.mk_coins}</p>
-{:else if step === 'item'}
-	<h1 bind:this={heading} tabindex="-1">What is on the table?</h1>
-	<ItemPicker
-		button="Next"
-		onpick={(i: Item, s: Side) => {
-			item = i;
-			side = s;
-			void go('limit');
-		}}
-	/>
-{:else if step === 'limit' && item}
-	<h1 bind:this={heading} tabindex="-1">{side === 'seller' ? 'Selling' : 'Buying'} {item.name}</h1>
-	<Setup
-		{item}
-		{side}
-		button={starting ? 'Looking for your AI…' : 'Send my AI'}
-		busy={starting}
-		chosen={pending?.limit ?? null}
-		onready={begin}
-	>
-		<p>
-			Uses up to {calls8} calls on your AI account. Your limit is checked by code, not only by the prompt.
-		</p>
-	</Setup>
-{:else if item}
+{:else}
 	<h1 class="small" bind:this={heading} tabindex="-1">
 		{#if game.end?.kind === 'deal'}Sold for <span class="price">{coins(game.end.price)}</span>
 		{:else if stopped}You stopped the haggling.
@@ -286,7 +295,7 @@
 				{calls} of at most {calls8} calls used.
 			</p>
 			{#if problem}<p role="alert">{problem}</p>
-				{#if canPlay() || ai.status === 'busy'}
+				{#if ai.connected}
 					<button class="btn btn-main" onclick={play}>Try again</button>
 				{:else}
 					<button class="btn btn-main" onclick={reconnect}>Connect your AI</button>
@@ -309,26 +318,27 @@
 					).length} times.
 				</p>{/if}
 			<div class="row">
-				<button class="btn btn-main" onclick={() => go('item')}>Haggle again</button>
-				<a class="btn" href="/market/room">Haggle with someone</a>
+				<button class="btn btn-main" onclick={() => go('setup')}>Haggle again</button>
+				{#if withSomeone}<a class="btn" href="/market/room">Haggle with someone</a>{/if}
 			</div>
 		</div>
 	{/if}
-	{#if ai.status === 'ready' || ai.status === 'busy'}<Account onopen={() => (sheet = true)} />{/if}
+	{#if ai.connected}<Account onopen={() => (sheet = true)} />{/if}
 {/if}
 
 {#if sheet}
 	<ConnectSheet
-		cost="One game uses up to {calls8} AI calls."
+		cost="One game uses up to {calls8} answers."
+		auto={pending !== null}
 		onclose={() => {
 			sheet = false;
 			want(null);
 		}}
 		onready={() => {
 			sheet = false;
-			if (!canPlay()) return;
-			if (pending && step === 'limit') void begin(pending.limit, pending.styleLine);
-			else if (step === 'show' && problem && !over) {
+			if (!ai.connected) return;
+			if (pending && step === 'setup') void begin(pending.limit, pending.styleLine);
+			else if (pending && problem && !over) {
 				want(null);
 				void play();
 			}
@@ -337,8 +347,18 @@
 {/if}
 
 <style>
-	h1 {
-		padding: 1rem 0 1.25rem;
+	.setup {
+		display: grid;
+		gap: 1.25rem 2.5rem;
+		padding-top: 1rem;
+	}
+	.words {
+		display: grid;
+		align-content: start;
+		gap: 0.9rem;
+	}
+	.fine {
+		font-size: 0.9375rem;
 	}
 	h1:focus {
 		outline: none;
@@ -348,32 +368,21 @@
 		font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem);
 		text-align: center;
 	}
-	.doors {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
-		gap: 1.25rem;
-	}
-	.doors > div {
-		display: grid;
-		grid-template-rows: auto auto 1fr auto;
-		justify-items: start;
-		gap: 0.75rem;
-	}
-	.doors .portrait {
-		height: 200px;
-		justify-self: stretch;
-		padding-top: 14px;
-		margin-bottom: 0.25rem;
-	}
-	.portrait > :global(.puppet) {
-		width: min(210px, 40vw);
-	}
 	.duo {
-		grid-template-columns: auto auto;
-		justify-content: center;
+		display: none;
 	}
-	.coins {
-		padding-top: 1.25rem;
+	@media (min-width: 900px) {
+		.setup {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+		}
+		.duo {
+			display: flex;
+			justify-content: space-around;
+			padding-top: 1.5rem;
+		}
+		.duo > :global(.puppet) {
+			width: 190px;
+		}
 	}
 	.stage {
 		max-width: var(--stage);

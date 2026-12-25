@@ -175,13 +175,18 @@ const steps: Step[] = [
 				return { status: 'SKIPPED', detail: 'no tests yet (M4)' };
 			if (!built) return { status: 'FAIL', detail: 'no build to test' };
 			const db = await supabaseUp();
-			const outcome = await command(
-				'pnpm --filter web exec playwright test',
-				/^\s*\d+ (passed|skipped|flaky|failed).*/,
-				{
-					QL_SUPABASE: db ? '1' : ''
-				}
-			);
+			// One run for each screen size. Each starts its own server, and with it a new hour of the limit
+			// on connecting accounts: together the tests connect more than one address may.
+			const outcome: Outcome = { status: 'PASS', detail: '' };
+			for (const project of ['desktop', 'phone']) {
+				const one = await command(
+					`pnpm --filter web exec playwright test --project=${project}`,
+					/^\s*\d+ (passed|skipped|flaky|failed).*/,
+					{ QL_SUPABASE: db ? '1' : '' }
+				);
+				if (one.status !== 'PASS') outcome.status = 'FAIL';
+				outcome.detail += `${outcome.detail && '; '}${project}: ${one.detail}`;
+			}
 			if (!db) outcome.detail += '; two-player tests skipped, local Supabase is not running';
 			return outcome;
 		}

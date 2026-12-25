@@ -31,14 +31,13 @@ const browser = await chromium.launch().catch((error: unknown) => {
 
 async function connect(page: Page): Promise<void> {
 	const sheet = page.getByRole('dialog');
-	await sheet.getByRole('checkbox').check();
-	await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
+	await sheet.getByText('More ways').click();
 	await sheet.getByRole('button', { name: 'OpenCode Go' }).click();
 	await sheet.getByLabel('OpenCode Go API key').fill(key as string);
 	await sheet.getByRole('button', { name: 'Connect', exact: true }).click();
-	await sheet.getByRole('heading', { name: 'Your AI is connected' }).waitFor();
-	console.log(`Connected as: ${(await sheet.locator('.on').innerText()).trim()}`);
-	await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
+	// The room was waiting for this, so the sheet closes and the game goes on.
+	await sheet.waitFor({ state: 'detached' });
+	console.log(`Connected as: ${(await page.locator('.account span').first().innerText()).trim()}`);
 }
 
 try {
@@ -46,8 +45,7 @@ try {
 		await browser.newContext({ viewport: { width: 1440, height: 900 } })
 	).newPage();
 
-	await page.goto(`${site}/talk-down`);
-	await page.getByRole('button', { name: 'Talk to Oriel' }).click();
+	await page.goto(site);
 	const pleas: [string, number][] = [
 		[
 			'The paint is flaking and it takes an hour to fall over. My sick aunt collects tops. Would you take 22 today?',
@@ -83,9 +81,7 @@ try {
 	await page.screenshot({ path: join(shots, 'talk-down.png') });
 
 	await page.goto(`${site}/market`);
-	await page.getByRole('button', { name: 'Haggle alone' }).click();
 	await page.getByLabel('What?').selectOption('no-e-typewriter');
-	await page.getByRole('button', { name: 'Next' }).click();
 	await page.getByText('Tough', { exact: true }).click();
 	await page.getByRole('button', { name: 'Send my AI' }).click();
 	await page.locator('.paper.end').waitFor({ timeout: 120_000 });

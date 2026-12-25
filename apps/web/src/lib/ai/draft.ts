@@ -20,13 +20,33 @@ export function readDraft<T>(room: string): T | null {
 	}
 }
 
-/** The part of the address after the #. It never reaches a server, so a sign-in can't bring it back. */
-export const keepHash = (): void =>
-	saveDraft('hash', location.hash ? { path: location.pathname, hash: location.hash } : null);
+interface Left {
+	path: string;
+	hash: string;
+	/** A room was waiting for this sign-in. */
+	waiting: boolean;
+}
 
-export function restoreHash(): void {
-	const kept = readDraft<{ path: string; hash: string }>('hash');
-	saveDraft('hash', null);
-	if (kept && kept.path === location.pathname && !location.hash)
-		history.replaceState(history.state, '', `${location.search}${kept.hash}`);
+/**
+ * Call it right before a sign-in may leave the page. The part of the address after the # never reaches a
+ * server, so a sign-in can't bring it back.
+ */
+export const leaving = (waiting: boolean): void =>
+	saveDraft('left', { path: location.pathname, hash: location.hash, waiting } satisfies Left);
+/** The sign-in stayed in its own window after all, or is over. */
+export const stayed = (): void => saveDraft('left', null);
+
+/**
+ * Whether a sign-in that a room was waiting for has just come back to this page. Only then may the room go
+ * on with what was pressed. A reload, a sign-in from the header or a later visit only gets its choices back.
+ */
+export function cameBack(): boolean {
+	const left = readDraft<Left>('left');
+	stayed();
+	const query = new URLSearchParams(location.search);
+	const answered = query.has('chatgpt') || query.has('code') || query.has('error');
+	if (!left || !answered || left.path !== location.pathname) return false;
+	if (left.hash && !location.hash)
+		history.replaceState(history.state, '', `${location.search}${left.hash}`);
+	return left.waiting;
 }

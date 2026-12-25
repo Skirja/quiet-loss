@@ -6,18 +6,8 @@
 </script>
 
 <p class="account">
-	{#if ai.source === 'free'}
-		<span>
-			{ai.freeLeft === null
-				? 'Free answers today, from TensorPass'
-				: `${ai.freeLeft} free answers left today, from TensorPass`}
-		</span>
-	{:else}
-		<span>{ai.name}, as reported by your account</span>
-	{/if}
-	<button class="btn-link" onclick={onopen}>
-		{ai.source === 'free' ? 'Use my own AI' : 'Change or disconnect'}
-	</button>
+	<span>{ai.name}, as reported by your account</span>
+	<button class="btn-link" onclick={onopen}>Change or disconnect</button>
 	{#if ai.lastUsage?.meta && ai.lastUsage.meta.cacheRead !== null}
 		<span class="cache">
 			Last answer: {ai.lastUsage.meta.cacheRead} tokens read from cache, {ai.lastUsage.meta

@@ -40,7 +40,7 @@ Persiapan dan cara memantaunya ada di berkas `goal-tensor.md` di Desktop pemilik
 | AI untuk uji dan lab | OpenCode Go milik pemilik |
 | Akun AI | Semua di dalam web, tanpa program terpisah. SSO OpenCode dan ChatGPT, keduanya juga untuk web tayang; API key untuk lainnya. Tanpa SSO Google dan Claude. |
 | Model uji | `hy4-flash`, `deepseek-v4.1-flash`, `kimi-k3.2-flash`, `muse-ember-1.1`; pengunjung bebas memilih dari daftar penyedianya |
-| Persetujuan | Kotak centang di awal sebelum memakai AI |
+| Persetujuan | Ringkasan di tempat memilih akun, tanpa kotak centang |
 | Pemasangan | Selalu lewat CLI |
 | Cara kerja | Agen ditinggal dengan `/goal` |
 

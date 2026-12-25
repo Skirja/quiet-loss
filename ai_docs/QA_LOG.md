@@ -81,3 +81,14 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 - Halaman `/how-to-play` dicoba di 390 dan 1440 px, tanpa JavaScript, dengan axe, dan sampai AI tersambung di sana lalu dipakai di The Market (penyedia tiruan).
 - Dua sub agent mencoba membantah tiap kalimatnya dengan kode. Enam pernyataan keliru dan delapan hal yang terlewat ditemukan. Yang keliru diperbaiki, yang penting ditambahkan, misalnya batas 10 menit untuk menyegel di ruang berdua.
 - **Ditemukan dan diperbaiki:** setelah persetujuan, lembar akun tidak menawarkan jawaban gratis TensorPass sama sekali. Sekarang ada tombol **Use free answers** di The Talk-Down. **Belum diuji**, karena membutuhkan site key TensorPass.
+
+## Alur baru: langsung bermain, AI Wallet didahulukan
+
+- Uji baru dengan AI Wallet tiruan di browser: sudah mengizinkan, belum mengizinkan, menolak, dan jendelanya hilang. Uji baru dengan `openrouter.ai` tiruan: jendelanya terbuka, dan jendelanya diblokir sehingga halaman pergi lalu kembali. Di semua kasus itu kalimat pemain terkirim tepat sekali.
+- Satu sub agent meninjau perubahannya dan menemukan 12 masalah. Semuanya diperbaiki atau diberi keterangan di layar. Yang terpenting: mengganti barang saat situs mencari AI membuat permainan memakai batas barang lama; mengganti akun di tengah permainan ikut melanjutkan permainannya; pilihan lama bisa memulai permainan setelah login yang tidak berhubungan; ruang berdua tidak punya jalan keluar bila jendela AI Wallet hilang.
+- **Ditemukan di konfigurasi uji dan diperbaiki:** pola `ai.e2e.ts` juga cocok dengan `rooms-ai.e2e.ts`, jadi uji The Talk-Down dan The Market sendirian selama ini tidak pernah berjalan di ukuran ponsel. Sekarang berjalan.
+- `pnpm ai:play` dengan OpenCode Go asli: satu permainan tiap ruang selesai lewat alur baru.
+- **Belum diuji:** AI Wallet asli di komputer dan ponsel, aplikasi TensorPass, OpenRouter asli, dan hasil terbit di Vercel.
+- **Diketahui dan dibiarkan:** Ask the Lab memakai elemen AI Connect, yang selalu memilih AI Wallet bila terpasang; halamannya mengatakan itu. Masuk ChatGPT dari `localhost` pindah ke `127.0.0.1` dan kehilangan kalimat yang sudah ditulis.
+- Hasil akhir: `pnpm check` lulus (182 + 225 uji unit), `pnpm e2e` lulus dengan Supabase lokal (95 uji di 1440 px, 65 di 390 px), dan 7.913 berkas build bersih. Halaman depan: sekitar 87 KB JavaScript, LCP sekitar 1,1 detik. `pnpm db:test` tidak dijalankan karena basis data tidak berubah.
+- Uji browser kini berjalan sekali per ukuran layar, masing-masing dengan server sendiri, karena bersama-sama melewati batas 60 percobaan API key per jam. Batasnya sendiri tidak diubah.

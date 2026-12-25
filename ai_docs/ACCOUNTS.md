@@ -6,14 +6,14 @@ Dokumen ini menang untuk login, API key, pemilihan model, rute `/api/ai` dan `/a
 
 | Bagian | Tugas |
 |---|---|
-| **AI Connect** (`@tensorpass/aiconnect`) | Satu antarmuka untuk semua akun: `connect`, `session.chat`, aliran teks, Stop, kode galat. Membawa jawaban gratis TensorPass, SSO TensorPass, SSO OpenRouter, dan AI Wallet. |
+| **AI Connect** (`@tensorpass/aiconnect`) | Satu antarmuka untuk semua akun: `connect`, `session.chat`, aliran teks, Stop, kode galat. Membawa AI Wallet, SSO OpenRouter, dan SSO TensorPass bila site key terpasang. |
 | **Quiet Loss** | Menambah akun yang tidak dimiliki AI Connect: OpenCode, ChatGPT, dan API key |
 
 Akun tambahan itu masuk ke AI Connect sebagai *wallet* di halaman, menurut [protokol terbuka TensorPass](https://tensorpass.app/docs/protocol/wallet-provider). Jadi permainan hanya mengenal satu cara memanggil AI.
 
 ```
-permainan ─► AI Connect ─┬─► jawaban gratis, TensorPass, OpenRouter     (bawaan SDK)
-                         ├─► AI Wallet, bila terpasang                   (ekstensi)
+permainan ─► AI Connect ─┬─► AI Wallet, bila terpasang                   (ekstensi)
+                         ├─► OpenRouter, TensorPass                     (bawaan SDK)
                          └─► site-wallet.ts ─► /api/ai/chat ─► OpenCode, ChatGPT, API key
                                                     │
                                              cookie terenkripsi
@@ -25,17 +25,19 @@ permainan ─► AI Connect ─┬─► jawaban gratis, TensorPass, OpenRouter 
 
 | Akun | Masuk | Di web publik | Di komputer sendiri |
 |---|---|---|---|
-| Jawaban gratis TensorPass | Tidak perlu | Ya | Ya |
-| TensorPass, OpenRouter | SSO lewat AI Connect | Ya | Ya |
+| **AI Wallet** | Ekstensi TensorPass, atau aplikasinya di ponsel | Ya, jalan utama | Ya |
+| OpenRouter, dan TensorPass bila site key terpasang | SSO lewat AI Connect | Ya | Ya |
 | **OpenCode Go** | **SSO** atau API key | Ya | Ya |
 | **ChatGPT** | **SSO** | Ya, **setelah disetujui OpenAI**. Sebelum itu lewat AI Wallet. Lihat bagian 5. | Ya |
 | OpenAI, Gemini, Anthropic | API key | Ya | Ya |
 
 **Tidak dibuat:** SSO Google dan Claude. Keputusan pemilik, dan aturan keduanya tidak mengizinkannya untuk aplikasi ini. Agen tidak boleh menambahkannya, juga tidak dengan meniru aplikasi lain.
 
-## 3. Persetujuan di awal
+**Jawaban gratis TensorPass dimatikan** (`freeAnswers: false`). Keputusan pemilik 25 Desember 2026: setiap pengunjung bermain dengan akunnya sendiri.
 
-Sebelum pilihan akun muncul, pengunjung melihat ringkasan dan satu kotak centang yang **kosong sejak awal**. Tombol lanjut aktif setelah dicentang. Teksnya di CONTENT bagian Accounts.
+## 3. Persetujuan
+
+Ringkasannya tampil di tempat pengunjung memilih, tanpa kotak centang dan tanpa layar tersendiri: di lembar akun, dan di dekat **Say it** untuk pengunjung dengan AI Wallet, yang tidak pernah melihat lembar itu. Menyambungkan akun berarti setuju. Teksnya di CONTENT bagian Accounts. Kotak centang yang lama dihapus atas permintaan pemilik supaya lebih mudah.
 
 Isi yang wajib ada:
 1. Jawaban AI memakai jatah atau saldo akun pengunjung.
@@ -43,9 +45,11 @@ Isi yang wajib ada:
 3. Kalimat yang ditulis dikirim ke penyedia AI yang dipilih.
 4. Tautan ke halaman Terms dan Privacy, serta cara memutuskan akun.
 
-Persetujuan disimpan di `localStorage` dengan nomor versi teksnya. Teks berubah berarti ditanya lagi.
+Sebelum tombol ditekan, tidak ada permintaan ke rute akun atau AI. Setelah akun pernah tersambung, `localStorage` mengingatnya dengan nomor versi teks, dan ruang mencari akun itu sendiri saat dibuka.
 
-**Centang ini tidak mengubah aturan penyedia.** Ia menjelaskan apa yang terjadi kepada pengunjung; kewajiban kita kepada OpenAI dan lainnya tetap berlaku.
+AI Wallet punya jendela izinnya sendiri untuk tiap situs, dan kuncinya tidak pernah melewati server kita.
+
+**Ringkasan ini tidak mengubah aturan penyedia.** Ia menjelaskan apa yang terjadi kepada pengunjung; kewajiban kita kepada OpenAI dan lainnya tetap berlaku.
 
 ## 4. SSO OpenCode
 
@@ -242,7 +246,7 @@ Go dirancang untuk agen coding dan lalu lintasnya dipantau. Memanggilnya dari ap
 | `GET /api/ai/models`, `PUT /api/ai/model` | Daftar dan pilihan model |
 | `POST /api/ai/chat` | Memanggil AI |
 
-`site-wallet.ts` mengumumkan diri lewat event `aiwallet:announce` **setelah** akun tersambung. Bila lebih awal, AI Connect berhenti menawarkan jawaban gratis dan masuk lewat web. Bila AI Wallet asli sudah ada, objeknya tidak bisa diganti; `connect.ts` lalu memakai sesi `site-wallet` secara langsung dan pengunjung memilih salah satu.
+`site-wallet.ts` mengumumkan diri lewat event `aiwallet:announce` **setelah** akun tersambung. Bila lebih awal, AI Connect berhenti menawarkan masuk lewat web. Bila AI Wallet asli sudah ada, objeknya tidak bisa diganti; `connect.ts` lalu memakai sesi `site-wallet` secara langsung dan pengunjung memilih salah satu.
 
 ## 12. Pengujian
 
@@ -256,6 +260,7 @@ Go dirancang untuk agen coding dan lalu lintasnya dipantau. Memanggilnya dari ap
 | C6 | Aliran terbelah di tiap posisi byte | Hasil selalu sama |
 | C7 | SSO OpenCode dengan server tiruan: berhasil, ditolak, kedaluwarsa, `slow_down`, token diperbarui | Semua keadaan UI benar |
 | C8 | SSO ChatGPT dengan server tiruan: mode lokal, mode tayang disetujui, mode tayang belum disetujui, mode lokal di lingkungan `VERCEL` | Dua pertama berhasil; ketiga membuka panel; keempat ditolak |
-| C9 | Persetujuan belum dicentang | Tidak ada permintaan ke rute akun atau AI |
+| C9 | Tombol belum ditekan | Tidak ada permintaan ke rute akun atau AI |
+| C12 | AI Wallet tiruan: sudah mengizinkan, belum mengizinkan, menolak, dan jendelanya hilang | Dua pertama bermain tanpa lembar; dua lainnya membuka lembar, dan kalimatnya tetap ada |
 | C10 | Empat giliran dengan penyedia tiruan yang mencatat awalan pesan | Awalan tiap giliran sama persis dengan giliran sebelumnya |
 | C11 | `pnpm ai:smoke` dengan kunci pemilik | Hasil keempat model dilaporkan, termasuk yang ditolak |

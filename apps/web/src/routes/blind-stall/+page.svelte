@@ -76,6 +76,7 @@
 {:else if game.step === 'intro'}
 	<div class="intro paper">
 		<h1 bind:this={heading} tabindex="-1">The Blind Stall</h1>
+		<p class="tagline">{T.bs_title}</p>
 		<p>{T.bs_intro}</p>
 		<p>{T.bs_intro_data}</p>
 		<button class="btn btn-main" onclick={start}>Start</button>
@@ -173,6 +174,10 @@
 	}
 	.dots .now {
 		scale: 1.25;
+	}
+	.tagline {
+		font-size: 1.1875rem;
+		font-weight: 650;
 	}
 	.note,
 	.intro {

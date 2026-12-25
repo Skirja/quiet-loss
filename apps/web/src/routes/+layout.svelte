@@ -3,6 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { PUBLIC_SOURCE_URL } from '$app/env/public';
 	import { page } from '$app/state';
+	import AiButton from '#lib/ai/AiButton.svelte';
 	import { setSound, soundOn } from '#lib/stage/sound.js';
 	import { T } from '#lib/text.js';
 	import type { LayoutProps } from './$types';
@@ -10,11 +11,18 @@
 	let { children }: LayoutProps = $props();
 
 	const rooms = [
-		['/blind-stall', 'Blind Stall'],
 		['/talk-down', 'Talk-Down'],
+		['/blind-stall', 'Blind Stall'],
 		['/market', 'Market'],
-		['/lab', 'Lab']
+		['/lab', 'Lab'],
+		['/how-to-play', 'How to Play']
 	] as const;
+	/** The pages where an AI does something. Everywhere else the button would only raise questions. */
+	const usesAi = $derived(
+		/^\/(talk-down|market|market\/room|lab|how-to-play)?$/.test(page.url.pathname)
+	);
+	const here = (href: string) =>
+		page.url.pathname.startsWith(href) || (href === '/talk-down' && page.url.pathname === '/');
 	const day = $derived(page.url.pathname.startsWith('/lab'));
 	/** Moves on without touching the address: a two-player room keeps its invite code after the #. */
 	function skip(event: MouseEvent) {
@@ -39,19 +47,13 @@
 	<a class="skip" href="#main" onclick={skip}>Skip to content</a>
 	<header>
 		<a class="name" href="/">Quiet Loss</a>
-		<a
-			class="guide"
-			href="/how-to-play"
-			aria-current={page.url.pathname === '/how-to-play' ? 'page' : undefined}
-		>
-			How to Play
-		</a>
 		<!-- No preloading: The Lab's data names the models, and a player must not have it yet. -->
 		<nav aria-label="Rooms" data-sveltekit-preload-data="false">
 			{#each rooms as [href, label] (href)}
-				<a {href} aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>
+				<a {href} aria-current={here(href) ? 'page' : undefined}>{label}</a>
 			{/each}
 		</nav>
+		{#if usesAi}<AiButton />{/if}
 	</header>
 
 	<main id="main" tabindex="-1">
@@ -93,7 +95,7 @@
 	header {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem 2rem;
+		gap: 0.25rem 1.25rem;
 		width: 100%;
 		max-width: calc(var(--page) + 2.5rem);
 		margin: 0 auto;
@@ -111,13 +113,10 @@
 	header nav {
 		display: flex;
 		gap: 0.25rem;
+		margin-left: auto;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
-	.guide {
-		margin-left: auto;
-	}
-	.guide,
 	header nav a {
 		display: grid;
 		place-items: center;
@@ -127,11 +126,9 @@
 		text-decoration: none;
 		font-weight: 600;
 	}
-	.guide:hover,
 	header nav a:hover {
 		text-decoration: underline;
 	}
-	.guide[aria-current],
 	header nav a[aria-current] {
 		text-decoration: underline;
 		text-decoration-thickness: 3px;
@@ -176,21 +173,22 @@
 	@media (max-width: 640px) {
 		header {
 			flex-wrap: wrap;
+			justify-content: space-between;
 			padding-bottom: 0;
 		}
 		.name {
 			font-size: 1.4rem;
 		}
-		.guide {
-			padding-right: 0;
-		}
 		header nav {
+			order: 1;
 			flex: 0 0 calc(100% + 2.5rem);
 			margin: 0 -1.25rem;
-			padding: 0 0.6rem;
+			padding: 0 0.5rem;
+			gap: 0;
 		}
 		header nav a {
-			padding: 0 0.65rem;
+			padding: 0 0.5rem;
+			font-size: 0.9375rem;
 		}
 	}
 </style>

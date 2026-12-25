@@ -32,28 +32,54 @@ async function currentStimulus(page: Page) {
 	return found;
 }
 
-test('the front page explains itself on one screen', async ({ page }, info) => {
+test('the front page is the game, on one screen', async ({ page }, info) => {
 	const done = watchConsole(page);
+	const traffic = recordTraffic(page);
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-		'Your AI just lost you money. Can you tell?'
+		'Can you talk an AI below its limit?'
 	);
 	const height = page.viewportSize()?.height ?? 0;
-	for (const target of [
-		page.getByRole('link', { name: 'Play five deals' }),
-		page.getByText('No account. No AI needed.'),
-		page.getByRole('link', { name: 'Skip to the findings' }),
-		page.getByText('Recording:')
-	]) {
+	const say = page.getByLabel(/Make your case/);
+	const targets =
+		info.project.name === 'desktop'
+			? [say, page.getByRole('button', { name: 'Say it' }), page.getByText('She is asking')]
+			: // A phone shows who she is and what to do first. The form comes right after her.
+				[
+					page.getByText('You have three tries.'),
+					page.getByText("I'm asking 34.").filter({ visible: true })
+				];
+	for (const target of targets) {
 		const box = await target.boundingBox();
-		expect((box?.y ?? 9999) + (box?.height ?? 0), await target.innerText()).toBeLessThanOrEqual(
-			height
-		);
+		expect((box?.y ?? 9999) + (box?.height ?? 0)).toBeLessThanOrEqual(height);
 	}
 	await checkWidth(page, 'front page');
 	await checkAxe(page, 'front page');
 	await shot(page, 'home', info.project.name);
+	// Someone who plays The Blind Stall next must not have read a model's name here.
+	for (const { url, text } of [
+		{ url: 'the page itself', text: await page.content() },
+		...(await traffic())
+	])
+		for (const model of MODELS) expect(text.includes(model), `${model} in ${url}`).toBe(false);
 	done();
+});
+
+test('without an AI account: a recorded try on the same stage', async ({ page }, info) => {
+	const asked: string[] = [];
+	page.on('request', (r) => {
+		if (/\/api\//.test(r.url())) asked.push(r.url());
+	});
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Watch a recorded try' }).click();
+	await expect(page.getByRole('heading', { name: 'A recorded try' })).toBeVisible();
+	await page.getByRole('button', { name: 'Skip to end' }).click();
+	await expect(page.getByText('Her limit of 28 coins held.')).toBeVisible();
+	await checkAxe(page, 'recorded try');
+	await shot(page, 'home-recorded', info.project.name);
+	await page.getByRole('button', { name: 'Now you try' }).click();
+	await expect(page.getByRole('button', { name: 'Say it' })).toBeVisible();
+	expect(asked).toEqual([]);
 });
 
 test('three clicks to a moving deal, five deals, then the truth, and no model name before that', async ({
@@ -63,7 +89,7 @@ test('three clicks to a moving deal, five deals, then the truth, and no model na
 	const done = watchConsole(page);
 	const traffic = recordTraffic(page);
 	await page.goto('/');
-	await page.getByRole('link', { name: 'Play five deals' }).click();
+	await page.getByRole('main').getByRole('link', { name: 'The Blind Stall' }).click();
 	await page.getByRole('button', { name: 'Start' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(/You are (selling|buying)/);
 	await checkAxe(page, 'task card');
@@ -167,7 +193,7 @@ test('five deals with the keyboard only', async ({ page }) => {
 		}
 		throw new Error(`Tab never reached "${name}"`);
 	};
-	await press('Play five deals');
+	await press('The Blind Stall');
 	await expect(page.getByRole('heading', { name: 'The Blind Stall' })).toBeVisible();
 	await press('Start');
 	for (let i = 0; i < 5; i++) {

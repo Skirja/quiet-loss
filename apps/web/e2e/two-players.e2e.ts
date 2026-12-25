@@ -1,7 +1,7 @@
 // Two people, two browsers, one local Supabase. Skipped when it is not running.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { FAKE, Fake } from './helpers.ts';
-import { checkAxe, checkWidth, connectFake, readPublished, shot } from './ui.ts';
+import { checkAxe, checkWidth, connectFake, connectFirst, readPublished, shot } from './ui.ts';
 import type { StimulusSet } from '@quiet-loss/lab';
 
 test.skip(process.env.QL_SUPABASE !== '1', 'local Supabase is not running');
@@ -26,9 +26,7 @@ async function openRoom(browser: Browser, viewport: { width: number; height: num
 async function seal(page: Page, limit: string): Promise<string> {
 	await page.getByLabel('Your limit in coins').fill(limit);
 	await page.getByRole('button', { name: 'Seal my limit' }).click();
-	const key = await connectFake(page);
-	await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
-	return key;
+	return connectFake(page);
 }
 
 test('from the invite to two open limits', async ({ browser, viewport }, info) => {
@@ -231,9 +229,10 @@ test('Continue after changing the account does not seal a limit by itself', asyn
 	await guest.goto(link);
 	await guest.getByRole('button', { name: 'Come in' }).click();
 	await guest.getByLabel('Your limit in coins').fill('60');
+	// Asked for once, and taken back by closing the sheet.
 	await guest.getByRole('button', { name: 'Seal my limit' }).click();
-	await connectFake(guest);
 	await guest.getByRole('button', { name: 'Close', exact: true }).click();
+	await connectFirst(guest);
 	await guest.getByLabel('Your limit in coins').fill('55');
 	await guest.getByRole('button', { name: 'Change or disconnect' }).click();
 	await guest.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
@@ -255,7 +254,6 @@ test('an account that dies in the middle of a game can be connected again', asyn
 	await expect(host.getByRole('alert')).toContainText("didn't accept the key", { timeout: 15_000 });
 	await host.getByRole('button', { name: 'Connect your AI' }).click();
 	await connectFake(host);
-	await host.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
 	for (const page of [host, guest])
 		await expect(page.getByRole('heading', { name: /Shake on/ })).toBeVisible({ timeout: 60_000 });
 	await close();

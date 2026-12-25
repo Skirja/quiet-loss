@@ -7,7 +7,7 @@
 	import { ai } from '#lib/ai/connect.svelte.js';
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { hasConsent } from '#lib/ai/consent.js';
-	import { readDraft, restoreHash, saveDraft } from '#lib/ai/draft.js';
+	import { cameBack, readDraft, saveDraft } from '#lib/ai/draft.js';
 	import Gain from '#lib/market/Gain.svelte';
 	import ItemPicker from '#lib/market/ItemPicker.svelte';
 	import Setup from '#lib/market/Setup.svelte';
@@ -15,6 +15,7 @@
 	import { buildScene, pickPuppets, scaleFor, turnText } from '#lib/show/scene.js';
 	import Stage from '#lib/stage/Stage.svelte';
 	import { coins, errorText, T } from '#lib/text.js';
+	import { holdFocus } from '#lib/ui/focus.js';
 
 	const room = new Room();
 	let ready = $state(false);
@@ -28,11 +29,17 @@
 	let copied = $state(false);
 	let hideWords = $state(false);
 	interface Wish {
+		/** The room it was meant for. */
+		code: string | null;
 		limit: number;
 		styleLine: string;
 	}
 	/** What "Seal my limit" asked for, while the sheet it opened is still there. A seal can't be undone. */
 	let pending = $state.raw<Wish | null>(null);
+	/** What the form starts from when this page is loaded again. */
+	let chosen = $state.raw<Wish | null>(null);
+	/** "Connect your AI" was pressed in the middle of a game, so a new account goes on with it. */
+	let resume = $state(false);
 	function want(wish: Wish | null) {
 		pending = wish;
 		saveDraft('room', wish);
@@ -71,17 +78,24 @@
 	});
 
 	async function enter() {
-		const back = page.url.searchParams.has('chatgpt');
-		if (back) restoreHash();
+		const back = cameBack();
 		const hash = location.hash.slice(1);
 		code = /^[a-f0-9]{32}$/.test(hash) ? hash : null;
 		broken = hash !== '' && code === null;
-		if (back) {
-			pending = readDraft<Wish>('room');
-			sheet = true;
-		} else if (hasConsent()) void ai.start();
+		const wish = readDraft<Wish>('room');
+		if (wish && code && wish.code === code) {
+			chosen = wish;
+			if (back) pending = wish;
+		}
 		if (code) invited = !(await room.resume(code));
 		ready = true;
+		if (page.url.searchParams.has('chatgpt')) sheet = true;
+		else if (hasConsent()) {
+			await ai.start();
+			// OpenRouter came back to this page. Its answer is read by now.
+			if (pending && !gone && view?.phase === 'sealing' && !view.sealed[side])
+				void seal(pending.limit, pending.styleLine);
+		}
 	}
 
 	async function create(chosen: Item, chosenSide: Side) {
@@ -103,12 +117,14 @@
 		heading?.focus();
 	}
 	async function seal(limit: number, styleLine: string) {
+		const refocus = holdFocus();
 		starting = true;
-		if (hasConsent()) await ai.start();
+		const canStart = await ai.prepare();
 		starting = false;
 		if (gone) return;
-		if (!hasConsent() || ai.status !== 'ready' || ai.source === 'free') {
-			want({ limit, styleLine });
+		await refocus();
+		if (!canStart) {
+			want({ code: room.mine?.code ?? code, limit, styleLine });
 			sheet = true;
 			return;
 		}
@@ -125,7 +141,6 @@
 		);
 	}
 
-	const canPlay = $derived((ai.status === 'ready' || ai.status === 'busy') && ai.source !== 'free');
 	const over = $derived(
 		view?.phase === 'ended' || view?.phase === 'revealed' || view?.phase === 'kept_secret'
 	);
@@ -320,13 +335,27 @@
 			<Setup
 				{item}
 				{side}
-				button={starting ? 'Looking for your AI…' : 'Seal my limit'}
+				button="Seal my limit"
 				busy={busy || starting}
-				chosen={pending?.limit ?? null}
+				chosen={chosen?.limit ?? null}
+				chosenStyle={chosen?.styleLine ?? ''}
 				onready={seal}
 			>
 				<p>{T.mk_seal_note}</p>
-				<p>Uses up to {calls} calls on your AI account.</p>
+				<p role="status">
+					{starting
+						? ai.signingIn
+							? 'Say yes in the AI Wallet window.'
+							: 'Looking for your AI…'
+						: `Uses up to ${calls} answers on your own AI plan.`}
+					{#if starting && ai.signingIn}<button
+							type="button"
+							class="btn-link"
+							onclick={() => ai.leaveWallet()}
+						>
+							Use another way
+						</button>{/if}
+				</p>
 			</Setup>
 		{/if}
 	{:else if scene}
@@ -360,10 +389,18 @@
 							? "Your AI's move didn't arrive."
 							: errorText(room.aiProblem)}
 					</p>
-					{#if room.aiProblem === 'not_sent' || canPlay}
+					{#if room.aiProblem === 'not_sent' || ai.connected}
 						<button class="btn btn-main" onclick={() => room.retry()}>Try again</button>
 					{:else}
-						<button class="btn btn-main" onclick={() => (sheet = true)}>Connect your AI</button>
+						<button
+							class="btn btn-main"
+							onclick={() => {
+								resume = true;
+								sheet = true;
+							}}
+						>
+							Connect your AI
+						</button>
 					{/if}
 				</div>
 			{/if}
@@ -437,21 +474,24 @@
 				Against {view.agents[theirs]}, as reported by their account
 			</p>{/if}
 	{/if}
-	{#if view && !over && canPlay}<Account onopen={() => (sheet = true)} />{/if}
+	{#if view && !over && ai.connected}<Account onopen={() => (sheet = true)} />{/if}
 {/if}
 
 {#if sheet}
 	<ConnectSheet
-		cost="One game uses up to {calls} AI calls."
+		cost="One game uses up to {calls} answers."
+		auto={pending !== null || resume}
 		onclose={() => {
 			sheet = false;
+			resume = false;
 			want(null);
 		}}
 		onready={() => {
 			sheet = false;
 			if (pending && view?.phase === 'sealing' && !view.sealed[side])
 				void seal(pending.limit, pending.styleLine);
-			else if (room.aiProblem) room.retry();
+			else if (resume && room.aiProblem) room.retry();
+			resume = false;
 		}}
 	/>
 {/if}

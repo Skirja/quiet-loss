@@ -16,12 +16,12 @@ test.describe('without JavaScript', () => {
 	});
 });
 
-test('the menu and the front page lead to the guide', async ({ page }, info) => {
+test('the menu leads to the guide', async ({ page }, info) => {
 	const done = watchConsole(page);
 	await page.goto('/');
-	await page.getByRole('main').getByRole('link', { name: 'How to play' }).click();
-	await expect(page).toHaveURL(/\/how-to-play$/);
 	const menu = page.getByRole('banner').getByRole('link', { name: 'How to Play' });
+	await menu.click();
+	await expect(page).toHaveURL(/\/how-to-play$/);
 	await expect(menu).toBeInViewport({ ratio: 1 });
 	await expect(menu).toHaveAttribute('aria-current', 'page');
 	await checkAxe(page, 'how to play');
@@ -38,11 +38,11 @@ test('an AI connected here is ready in The Market', async ({ page }, info) => {
 		if (/\/api\/(accounts|ai)|openrouter|tensorpass/.test(r.url())) asked.push(r.url());
 	});
 	await page.goto('/how-to-play');
+	await page.waitForTimeout(300);
+	expect(asked).toEqual([]);
 	await page.getByRole('button', { name: 'Connect your AI' }).click();
 	const sheet = page.getByRole('dialog');
-	await expect(sheet.getByRole('checkbox')).not.toBeChecked();
-	expect(asked).toEqual([]);
-	await connectFake(page);
+	await connectFake(page, { stays: true });
 	await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
 	await expect(page.getByText('OpenCode Go, Hy4.1')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Connect your AI' })).toHaveCount(0);
@@ -51,8 +51,6 @@ test('an AI connected here is ready in The Market', async ({ page }, info) => {
 	await shot(page, 'how-to-play-connected', info.project.name);
 
 	await page.getByRole('link', { name: 'Go to The Market' }).click();
-	await page.getByRole('button', { name: 'Haggle alone' }).click();
-	await page.getByRole('button', { name: 'Next' }).click();
 	await page.getByRole('button', { name: 'Send my AI' }).click();
 	await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
 	await expect(sheet).toHaveCount(0);
@@ -61,8 +59,6 @@ test('an AI connected here is ready in The Market', async ({ page }, info) => {
 
 test('a ChatGPT sign-in that needs another way comes back to the guide', async ({ page }) => {
 	await page.goto('/how-to-play?chatgpt=ways');
-	await page.getByRole('checkbox').check();
-	await page.getByRole('button', { name: 'Continue', exact: true }).click();
 	await expect(
 		page.getByRole('heading', { name: 'Three ways to play with ChatGPT' })
 	).toBeVisible();

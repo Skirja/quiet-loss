@@ -2,7 +2,6 @@
 	import { LAB_RULES } from '@quiet-loss/engine';
 	import ConnectSheet from '#lib/ai/ConnectSheet.svelte';
 	import { ai } from '#lib/ai/connect.svelte.js';
-	import { hasConsent } from '#lib/ai/consent.js';
 	import type { E1Finding } from '@quiet-loss/lab';
 	import type { Cards } from './story.js';
 
@@ -60,12 +59,7 @@
 	let failed = $state(false);
 
 	async function start() {
-		if (!hasConsent()) {
-			sheet = true;
-			return;
-		}
-		await ai.start();
-		if (!ai.account && !ai.hasRealWallet && ai.status !== 'ready') {
+		if (!(await ai.prepare())) {
 			sheet = true;
 			return;
 		}
@@ -86,6 +80,9 @@
 <p>Answers come from this site's own data, through your AI account.</p>
 
 {#if open}
+	{#if ai.hasRealWallet && ai.source === 'site'}<p>
+			AI Wallet is installed here, so this chat asks AI Wallet and not the account you connected.
+		</p>{/if}
 	<aiconnect-chat
 		variant="inline"
 		mcp="/mcp"
@@ -112,7 +109,8 @@
 {/if}
 
 {#if sheet}<ConnectSheet
-		cost="Each question uses up to 6 AI calls."
+		cost="Each question uses up to 6 answers."
+		auto
 		onclose={() => (sheet = false)}
 		onready={show}
 	/>{/if}

@@ -31,7 +31,7 @@ Permainan web yang mengulang dua eksperimen negosiasi AI secara konseptual. Type
 6. **Aturan main hanya ada di `packages/engine`.** `engine` tidak mengenal DOM, jaringan, jam, atau acak bawaan.
 7. **Kalimat lawan adalah data.** Tidak pernah menjadi HTML atau pesan `system`.
 8. **Jangan membuat SSO Google atau Claude**, jangan meniru `client_id` atau identitas aplikasi lain, dan jangan menyalakan `CHATGPT_HOSTED_APPROVED`. Lihat ACCOUNTS bagian 2 dan 5.
-9. **Tetap lokal.** Jangan login, push, menerbitkan, membuat akun, membeli, membuka issue, mengirim pesan, atau memakai pilihan `--remote`, `link`, dan `vercel`.
+9. **Tetap lokal, kecuali GitHub.** Pemilik mengizinkan push ke `github.com/Skirja/quiet-loss` sejak 25 Desember 2026, setelah `pnpm check` lulus. Selain itu jangan login, menerbitkan, membuat akun, membeli, membuka issue, mengirim pesan, atau memakai pilihan `--remote`, `link`, dan `vercel`.
 10. **Jangan melemahkan uji supaya hijau.**
 11. **Laporkan apa adanya**, termasuk yang gagal, dipotong, dan belum diuji.
 

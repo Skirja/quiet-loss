@@ -8,9 +8,10 @@ import type {
 	WebAccountId
 } from '@tensorpass/aiconnect';
 import { PUBLIC_TENSORPASS_SITE_KEY } from '$app/env/public';
+import { giveConsent } from './consent.js';
 import type { AnswerMeta } from './site-wallet.js';
 
-export type AiStatus = 'checking' | 'none' | 'ready' | 'busy' | 'ended' | 'error';
+export type AiStatus = 'checking' | 'none' | 'ready' | 'busy' | 'error';
 export type ChatGptWay = 'local' | 'local-move' | 'hosted' | 'ways';
 
 export interface SiteAccount {
@@ -21,6 +22,12 @@ export interface SiteAccount {
 	replaced: string | null;
 	/** Epoch ms from when the sign-in should be renewed, or null when it never needs to be. */
 	renewAt: number | null;
+}
+/** One way to AI Wallet from this browser: a page to open, or the TensorPass app on Android. */
+export interface WalletDoor {
+	label: string;
+	/** null: call `openApp` from the click. */
+	url: string | null;
 }
 export interface Ways {
 	enabled: boolean;
@@ -45,6 +52,11 @@ const CALLBACK = '/aiconnect/callback';
 type Sdk = typeof import('@tensorpass/aiconnect');
 type Wallet = typeof import('./site-wallet.js');
 
+/** The SDK is only for browsers. Saying so here keeps it out of the server's bundle. */
+const loadSdk = import.meta.env.SSR
+	? null
+	: () => Promise.all([import('@tensorpass/aiconnect'), import('./site-wallet.js')]);
+
 class Connection {
 	#sdk: Sdk | null = null;
 	#wallet: Wallet | null = null;
@@ -65,7 +77,26 @@ class Connection {
 	lastUsage = $state.raw<Answer | null>(null);
 
 	/**
-	 * Loads the SDK. Called only by rooms that use an AI, and only after the visitor said yes. True when
+	 * A room's main button was pressed. True when an AI can answer now. An installed AI Wallet asks the
+	 * visitor in its own window, so nothing of ours stands in between. False means: open the sheet.
+	 */
+	async prepare(): Promise<boolean> {
+		await this.start();
+		await this.settled();
+		if (!this.connected && this.hasRealWallet && !this.signingIn) await this.connectWallet();
+		if (!this.connected) return false;
+		giveConsent();
+		return true;
+	}
+
+	/** A new account reaches AI Connect as a wallet, which it first asks for its status. */
+	async settled(): Promise<void> {
+		if (this.#state.status === 'checking')
+			await this.#client?.settledState().catch(() => undefined);
+	}
+
+	/**
+	 * Loads the SDK. Called only after the visitor pressed something that needs an AI. True when
 	 * everything answered. A failure is not kept: the next call tries again.
 	 */
 	async start(): Promise<boolean> {
@@ -83,10 +114,8 @@ class Connection {
 	}
 
 	async #start(): Promise<void> {
-		const [sdk, wallet] = await Promise.all([
-			import('@tensorpass/aiconnect'),
-			import('./site-wallet.js')
-		]);
+		if (!loadSdk) return;
+		const [sdk, wallet] = await loadSdk();
 		this.#sdk = sdk;
 		this.#wallet = wallet;
 		wallet.onRefused(() => this.refresh(true));
@@ -94,6 +123,8 @@ class Connection {
 		await this.refresh();
 		const client = new sdk.AiConnect({
 			signInCallback: CALLBACK,
+			// The owner's decision: every visitor plays on an AI plan of their own.
+			freeAnswers: false,
 			...(PUBLIC_TENSORPASS_SITE_KEY ? { siteKey: PUBLIC_TENSORPASS_SITE_KEY } : {})
 		});
 		this.#client = client;
@@ -163,6 +194,9 @@ class Connection {
 	get hasRealWallet(): boolean {
 		void this.#state;
 		if (typeof window === 'undefined') return false;
+		// On Android the TensorPass app answers over a local connection, without that object.
+		const host = this.#client?.walletHost;
+		if (host === 'local' || host === 'app') return true;
 		const wallet = (window as { aiwallet?: unknown }).aiwallet;
 		return wallet !== undefined && wallet !== this.#wallet?.siteWallet;
 	}
@@ -184,37 +218,31 @@ class Connection {
 		if (this.#session) return 'ready';
 		if (
 			this.#state.status === 'checking' ||
-			this.#state.status === 'connecting' ||
+			(this.#state.status === 'connecting' && !this.#left) ||
 			this.#state.status === 'signingIn'
 		)
 			return 'checking';
 		if (this.#state.status === 'error') return 'error';
-		if (this.#state.status === 'noWallet' && this.#state.free?.ended) return 'ended';
 		return 'none';
+	}
+	get connected(): boolean {
+		return this.status === 'ready' || this.status === 'busy';
 	}
 
 	get signingIn(): boolean {
-		return this.#state.status === 'signingIn' || this.#state.status === 'connecting';
+		return (
+			this.#state.status === 'signingIn' || (this.#state.status === 'connecting' && !this.#left)
+		);
 	}
 
-	/** "free" when TensorPass's free answers would reply. They suit three tries, not a whole game. */
-	get source(): 'free' | 'site' | 'wallet' | 'web' | null {
+	get source(): 'site' | 'wallet' | 'web' | null {
 		if (!this.#session) return null;
 		if (
 			this.#preferSite ||
 			(this.account && this.#state.status === 'connected' && !this.#state.account)
 		)
 			return 'site';
-		if (this.#state.status === 'noWallet') return 'free';
 		return this.#state.status === 'connected' && this.#state.account ? 'web' : 'wallet';
-	}
-
-	/** null until the first free answer has been given. */
-	get freeLeft(): number | null {
-		return this.#state.status === 'noWallet' ? (this.#state.free?.left ?? null) : null;
-	}
-	get freeEnded(): string | null {
-		return this.#state.status === 'noWallet' ? (this.#state.free?.ended ?? null) : null;
 	}
 
 	get name(): string {
@@ -224,15 +252,16 @@ class Connection {
 		return state ? [state.providerName, state.model].filter(Boolean).join(', ') : '';
 	}
 
-	get error(): { code: string | null; message: string } | null {
+	/** `declined` is also true when the visitor closed AI Wallet's window without an answer. */
+	get error(): { code: string | null; declined: boolean } | null {
 		if (this.#state.status === 'error')
-			return { code: this.#state.code ?? null, message: this.#state.message };
+			return { code: this.#state.code ?? null, declined: this.#state.reason !== undefined };
 		if (
 			this.#state.status === 'noWallet' &&
 			this.#state.signInFailure &&
 			this.#state.signInFailure.reason !== 'declined'
 		)
-			return { code: null, message: this.#state.signInFailure.message };
+			return { code: null, declined: false };
 		return null;
 	}
 
@@ -253,10 +282,46 @@ class Connection {
 	cancelSignIn(): void {
 		this.#client?.cancelSignIn();
 	}
+
+	/** The visitor went on without answering in AI Wallet's window. */
+	#left = $state(false);
+	#leave: (() => void) | null = null;
 	async connectWallet(): Promise<void> {
 		this.endedBecause = null;
 		this.#preferSite = false;
-		await this.#client?.connect();
+		this.#left = false;
+		await Promise.race([
+			this.#client?.connect(),
+			new Promise<void>((resolve) => (this.#leave = resolve))
+		]);
+		this.#leave = null;
+	}
+	/** Whoever lost the wallet's window must not be stuck waiting for it. */
+	leaveWallet(): void {
+		if (!this.#leave) return;
+		this.#left = true;
+		this.#leave();
+	}
+
+	/** How this browser gets AI Wallet, best way first. Empty until the SDK is here. */
+	get walletDoors(): WalletDoor[] {
+		void this.#state;
+		const route = this.#client?.walletRoute;
+		if (!route) return [];
+		if (route.kind === 'androidApp') return [{ label: 'Use the TensorPass app', url: null }];
+		if (route.kind === 'install') return [{ label: 'Get AI Wallet', url: route.url }];
+		const app = { label: 'Get the TensorPass app', url: route.appUrl };
+		if (route.kind === 'iphoneSafari')
+			return route.appBrowserUrl
+				? [app, { label: 'Open in the TensorPass app', url: route.appBrowserUrl }]
+				: [app];
+		const open = { label: 'Open in the TensorPass app', url: route.appUrl };
+		return route.safariUrl ? [{ label: 'Open in Safari', url: route.safariUrl }, open] : [open];
+	}
+	/** Must run straight from a click: Android opens an app only then, and comes back to a new page. */
+	openApp(): void {
+		giveConsent();
+		void this.#client?.handOverToApp();
 	}
 
 	/** False when our server did not delete the account's cookie. The account then stays on screen. */

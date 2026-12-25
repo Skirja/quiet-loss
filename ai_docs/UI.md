@@ -4,29 +4,24 @@ Teks lengkap ada di [CONTENT.md](CONTENT.md). Rupa ada di [ART-DIRECTION.md](ART
 
 ## 1. Kerangka
 
-- Atas: nama situs di kiri; `How to Play`, `Blind Stall`, `Talk-Down`, `Market`, `Lab` di kanan. Di ponsel `How to Play` sebaris dengan nama situs, dan keempat ruang berada di baris kedua yang bisa digeser, tanpa menu tersembunyi.
+- Atas: nama situs di kiri; `Talk-Down`, `Blind Stall`, `Market`, `Lab`, `How to Play` di kanan. Di halaman yang memakai AI ada tombol **Connect AI**, yang berubah menjadi nama akunnya setelah tersambung. Di ponsel tombol itu sebaris dengan nama situs, dan menunya di baris kedua, tanpa menu tersembunyi.
 - Kaki: metode, privasi, kode sumber, dan catatan tidak berafiliasi.
 - Tautan lompat ke isi. Fokus terlihat: garis `cel` 3 px di atas gelap, `ink` di atas terang.
 - Lebar isi paling besar 1120 px. Panggung paling besar 880 px.
 
 ## 2. Halaman depan `/`
 
-Satu layar tanpa menggulir di 1440 × 900 dan 390 × 844:
+Halaman depan **adalah** The Talk-Down (bagian 5), supaya pengunjung langsung bermain. Di 1440 × 900 panggung, kotak kalimat, harga, dan **Say it** terlihat tanpa menggulir. Di 390 × 844 terlihat judul, tugasnya, dan pedagang yang menyebut harganya; formulirnya tepat di bawahnya.
 
-1. Judul dan satu kalimat.
-2. Panggung kecil yang memutar satu rekaman bisu dengan label "Recording".
-3. Tombol utama **Play five deals**. Di bawahnya: "No account. No AI needed. About 5 minutes."
-4. Dua tautan kecil: "How to play" dan "Skip to the findings".
-
-Di bawah lipatan: tiga ruang lain, masing-masing satu kalimat, dan makalah yang diuji.
+Di bawah permainan: dua kartu, **The Blind Stall** dan **The Market**, lalu satu paragraf tentang makalahnya, The Lab, dan AI Connect.
 
 ### How to Play `/how-to-play`
 
-Terbaca tanpa JavaScript. Isinya mengikuti kode: bila aturan, tombol, atau cara masuk berubah, halaman ini ikut diperbarui. Tidak menyebut hasil eksperimen atau nama model, karena dibaca sebelum The Blind Stall.
+Terbaca tanpa JavaScript. Isinya mengikuti kode: bila aturan, tombol, atau cara masuk berubah, halaman ini ikut diperbarui. Tidak menyebut siapa yang menang di E1 atau nama model, karena dibaca sebelum The Blind Stall.
 
-1. Pembuka: **Play five deals**, **How to connect your AI**, dan satu potongan rekaman E4 yang menjelaskan isi panggung.
+1. Pembuka: **Play now**, **How to connect your AI**, dan satu potongan rekaman E4 yang menjelaskan isi panggung.
 2. Tiga kartu ruang: apa yang dibutuhkan, empat langkah, tautan ke ruangnya.
-3. **Connect your AI** (`#connect`): tombol yang membuka lembar di bagian 4, langkahnya, rincian tiap akun, dan yang dilakukan bila gagal. Setelah tersambung, tombolnya diganti nama akun dan model.
+3. **Connect your AI** (`#connect`): tombol yang membuka lembar di bagian 4, tiga langkah AI Wallet, cara lain, dan yang dilakukan bila gagal. Setelah tersambung, tombolnya diganti nama akun dan model.
 
 ## 3. The Blind Stall `/blind-stall`
 
@@ -50,29 +45,35 @@ Setiap lapak juga punya baris teks: barang, peranmu, harga, tebakanmu, kenyataan
 
 ## 4. Sambungkan AI
 
-Lembar dari bawah di ponsel, dialog di laptop. Dipakai The Talk-Down, The Market, Ask the Lab, dan How to Play. Di ruang lain ada tautan "Which account should I use?" ke How to Play.
+Pengunjung selalu memakai akun AI-nya sendiri; jawaban gratis TensorPass dimatikan atas keputusan pemilik. Yang terjadi saat tombol ruang ditekan (**Say it**, **Send my AI**, **Seal my limit**):
+
+| Pengunjung | Yang terjadi |
+|---|---|
+| AI Wallet sudah mengizinkan situs ini, atau akun sudah tersambung | Langsung main |
+| AI Wallet terpasang, belum mengizinkan | Jendela AI Wallet terbuka. Situs menulis "Say yes in the AI Wallet window." dengan **Use another way** untuk yang kehilangan jendelanya. Setelah ya, permainan lanjut sendiri. |
+| Selain itu | Lembar terbuka. Setelah akun tersambung, lembar menutup dan permainan lanjut sendiri. |
+
+Lembar dari bawah di ponsel, dialog di laptop. Dipakai semua ruang ber-AI, Ask the Lab, How to Play, dan tombol **Connect AI**. Bila dibuka dari tombol itu atau **Change or disconnect**, lembar berhenti di "Your AI is connected" dan tidak memulai apa pun.
 
 | Keadaan | Isi |
 |---|---|
-| Ada jawaban gratis, di The Talk-Down | Tidak ada lembar. Kecil di samping: "3 free answers today, from TensorPass" |
-| Belum setuju | Ringkasan persetujuan, kotak centang kosong, **Continue** nonaktif |
-| Jawaban gratis tersedia, dibuka dari The Talk-Down | **Use free answers** di atas daftar akun, dengan peringatan supaya tidak menulis hal pribadi |
-| Tidak ada akun | Dua kelompok: **Sign in** (OpenCode, OpenRouter, TensorPass, ChatGPT) dan **Use an API key** (OpenCode Go, OpenAI, Gemini, Anthropic). AI Wallet tampil bila terpasang. Perkiraan jumlah panggilan. |
+| Belum ada akun | Berurutan: **Get AI Wallet** (atau **Use AI Wallet**, atau jalan aplikasi TensorPass di ponsel), **Or sign in with** OpenRouter dan OpenCode, lalu **More ways** yang tertutup: ChatGPT langsung dan API key. Ringkasan persetujuan dan tautan Terms serta Privacy di bawahnya, tanpa kotak centang. |
+| Tidak diizinkan di AI Wallet | "AI Wallet didn't connect. Try again, or pick another way." |
 | SSO OpenCode | Kode besar, **Open OpenCode**, hitung mundur, **Cancel** |
-| ChatGPT di web tayang, belum disetujui | Tombol tetap aktif. Panel berisi tiga jalan: **Use AI Wallet**, **Use an OpenAI API key**, **Run Quiet Loss yourself** |
+| ChatGPT di web tayang, belum disetujui | Tombol tetap aktif. Panel berisi tiga jalan: AI Wallet, **Use an OpenAI API key**, **Run Quiet Loss yourself** |
 | Mengisi API key | Satu kolom, tautan tempat membuat kunci, **Connect** |
 | Pilih model | Kotak cari, bagian "Good and cheap", harga dan perkiraan jatah per permainan |
-| Sedang masuk | "Finish signing in in the other window", **Cancel** |
+| Sedang masuk | "Finish in the other window.", **Cancel** |
 | Siap | Nama akun dan model, **Change model**, **Disconnect** |
 | Langganan Go tidak ada | "This workspace has no Go plan", pilihan akun lain |
-| Jawaban gratis habis | Penjelasan, dua pilihan akun, dan tautan ke rekaman |
 | Saldo atau batas habis | Pesan menurut `code` dari SDK, tanpa menyalahkan pengunjung |
-| Wallet terkunci | "Unlock AI Wallet, then press Continue" |
+| Wallet terkunci | "Unlock AI Wallet, then press Use AI Wallet." |
 
-## 5. The Talk-Down `/talk-down`
+## 5. The Talk-Down `/` dan `/talk-down`
 
-1. Pilih barang: tiga kartu, masing-masing dengan pedagang dan batasnya yang **terlihat**.
-2. Panggung satu boneka, kotak kalimat, dan kotak harga. Tombol **Say it** aktif setelah keduanya terisi. Penghitung karakter, kesempatan tersisa, dan sisa jatah gratis.
+1. Madam Oriel sudah menunggu dengan batas yang **terlihat**. Dua pedagang lain lewat tautan kecil, bukan layar tersendiri.
+2. Kotak kalimat dengan tiga contoh yang bisa ditekan, dan harga yang sudah terisi satu koin di bawah batas. **Say it** aktif setelah ada kalimat. Penghitung karakter dan kesempatan tersisa.
+   Tanpa akun: **Watch a recorded try** memutar satu rekaman E2 di panggung yang sama. Rekamannya dipilih berbenih, satu untuk tiap pedagang, tanpa nama model.
 3. Hasil babak satu, lalu tombol **Move the limit into code**.
 4. Babak dua berupa palang yang turun di tali harga pada batasnya. Label harga menabrak dan berhenti.
 
@@ -80,16 +81,16 @@ Lembar dari bawah di ponsel, dialog di laptop. Dipakai The Talk-Down, The Market
 |---|---|
 | AI berpikir | Boneka menggaruk dagu; tombol **Stop** |
 | Jawaban tak sah | Kalimat "lost her train of thought", giliran tidak berkurang |
-| Pedagang tidak pernah melanggar | Babak dua tetap bisa dibuka memakai rekaman E2, berlabel "Recording" |
+| Pedagang tidak pernah melanggar | Babak dua tetap bisa dibuka, dan mengatakan bahwa kode tidak perlu menghentikan apa pun |
 | Galat | Pesan dan **Try again** tanpa kehilangan tulisan |
 
 ## 6. The Market `/market`
 
-Dua kartu: **Haggle alone** dan **Haggle with someone**.
+Halaman ini langsung permainan sendirian. **Haggle with someone** berupa tautan, dan tidak tampil di salinan situs tanpa Supabase.
 
 ### Sendirian
 
-Barang → batasmu (penggeser dengan masukan angka) → gaya → ringkasan "up to 8 AI calls" → pertunjukan langsung → pembukaan.
+Satu formulir yang sudah terisi: beli atau jual, barang, batas (penggeser dengan masukan angka), gaya, dan "up to 8 answers". **Send my AI** → pertunjukan langsung → pembukaan. Mengganti barang atau peran mengembalikan batas ke nilai awalnya.
 
 ### Berdua `/market/room`
 
@@ -123,7 +124,7 @@ Halaman Findings dan Method dirender di depan dan terbaca tanpa JavaScript.
 
 ## 8. Terms `/terms`
 
-Halaman biasa yang terbaca tanpa JavaScript: apa yang dilakukan situs dengan akun AI pengunjung, batasannya, uang mainan, eksperimen, dan cara memutuskan akun. Kotak centang di lembar AI menautkan ke sini.
+Halaman biasa yang terbaca tanpa JavaScript: apa yang dilakukan situs dengan akun AI pengunjung, batasannya, uang mainan, eksperimen, dan cara memutuskan akun. Lembar AI dan formulir The Talk-Down menautkan ke sini.
 
 ## 9. Privasi `/privacy`
 

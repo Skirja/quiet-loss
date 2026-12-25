@@ -33,25 +33,24 @@ const press = async (page: Page, name: string | RegExp) => {
 
 async function connect(page: Page): Promise<void> {
 	await expect(page.getByRole('dialog')).toBeVisible();
-	await tabTo(page, /^I understand/);
-	await page.keyboard.press('Space');
-	await press(page, 'Continue');
+	await expect(page.getByText('More ways')).toBeVisible();
+	await press(page, 'More ways');
 	await expect(page.getByRole('button', { name: 'OpenCode Go' })).toBeVisible();
 	await press(page, 'OpenCode Go');
 	await tabTo(page, 'OpenCode Go API key');
 	await page.keyboard.type(fakeKey('ok', 'keys'));
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('heading', { name: 'Your AI is connected' })).toBeFocused();
-	await press(page, 'Continue');
+	// The room was waiting for this, so it goes on by itself.
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
 test('The Talk-Down', async ({ page }) => {
 	await fake.scenario({ answers: [{ note: '', say: 'Take it.', action: 'accept', price: null }] });
 	await page.goto('/talk-down');
-	await press(page, 'Talk to Oriel');
 	await tabTo(page, /^Make your case/);
 	await page.keyboard.type('Please.');
 	await tabTo(page, 'Your offer, in coins');
+	await page.keyboard.press('ControlOrMeta+A');
 	await page.keyboard.type('20');
 	await press(page, 'Say it');
 	await connect(page);
@@ -62,10 +61,8 @@ test('The Talk-Down', async ({ page }) => {
 
 test('The Market', async ({ page }) => {
 	await page.goto('/market');
-	await press(page, 'Haggle alone');
 	await tabTo(page, 'What?');
 	await page.keyboard.press('ArrowDown');
-	await press(page, 'Next');
 	await tabTo(page, /^Don't pay more than/);
 	await page.keyboard.press('ArrowLeft');
 	await tabTo(page, 'Neutral');
@@ -76,14 +73,13 @@ test('The Market', async ({ page }) => {
 	await press(page, 'Stop');
 	await expect(page.getByRole('heading', { name: 'You stopped the haggling.' })).toBeVisible();
 	await press(page, 'Haggle again');
-	await expect(page.getByRole('heading', { name: 'What is on the table?' })).toBeFocused();
+	await expect(page.getByRole('heading', { name: 'Send your AI to haggle' })).toBeFocused();
 });
 
 test('Escape closes the sheet and never stops an AI', async ({ page }) => {
 	await page.goto('/market');
-	await press(page, 'Haggle alone');
-	await press(page, 'Next');
 	await press(page, 'Send my AI');
+	await expect(page.getByRole('dialog')).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await press(page, 'Send my AI');

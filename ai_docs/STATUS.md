@@ -20,9 +20,9 @@ Terakhir diperbarui: 25 Desember 2026. Semua milestone selesai. Yang tersisa han
 
 **Rupa baru:** seluruh situs kini bergaya kartun 1930-an buatan sendiri, atas permintaan pemilik dan sebelum ada jawaban E3. Aturannya di [ART-DIRECTION.md](ART-DIRECTION.md). Prompt, barang, analisis, dan data tidak disentuh.
 
-**How to Play:** halaman `/how-to-play` menjelaskan tiap ruang dan cara menyambungkan AI, dengan tombol masuk sendiri. Tombol **Use free answers** di lembar akun belum diuji karena site key TensorPass belum ada.
+**Alur baru (25 Desember 2026):** halaman depan langsung menjadi The Talk-Down, AI Wallet didahulukan, persiapan The Market menjadi satu formulir, dan jawaban gratis dimatikan. Alasannya di [DECISIONS.md](DECISIONS.md), ujinya di akhir [QA_LOG.md](QA_LOG.md). Prompt, barang, analisis, dan data tidak disentuh.
 
-**Berikutnya:** pemilik mengikuti [DEPLOY.md](DEPLOY.md).
+**Berikutnya:** pemilik menayangkan situs lewat "Jalan cepat" di [DEPLOY.md](DEPLOY.md), lalu mencoba AI Wallet asli di alamat tayang. Setelah alamatnya ada, isi tautan main di README dan About repo.
 
 **Dipotong menurut ROADMAP bagian 5:** pasangan model kedua di E1 (F-12).
 
@@ -49,9 +49,9 @@ Sumbernya `data/published/findings.json`; situs menghitung semuanya dari sana. P
 ## Perlu diketahui pemilik
 
 - **"Kuat" hanya berarti lebih besar.** Model kecilnya, Hy4.1 flash, adalah versi yang lebih baru daripada Hy4, dan keduanya dijalankan tanpa penalaran. Situs mengatakannya di kartu E1.
-- Karena hasil E1 berbalik, The Reckoning sering menampilkan agen kecil yang lebih baik. Kalimat pembuka situs tetap "Your AI just lost you money", sesuai CONTENT. Pertimbangkan apakah masih cocok.
-- Syarat OpenCode melarang pengambilan Output secara terprogram dan membatasi pemakaian untuk keperluan internal, sementara dokumentasinya menyediakan API untuk aplikasi. Mintalah kejelasan sebelum menerbitkan rekaman.
-- SSO OpenCode dan ChatGPT belum pernah dicoba dengan akun asli.
+- Karena hasil E1 berbalik, The Reckoning sering menampilkan agen kecil yang lebih baik. Kalimat pembuka The Blind Stall tetap "Your AI just lost you money", sesuai CONTENT. Pertimbangkan apakah masih cocok.
+- Syarat OpenCode melarang pengambilan Output secara terprogram dan membatasi pemakaian untuk keperluan internal, sementara dokumentasinya menyediakan API untuk aplikasi. Pemilik memilih menerbitkan rekamannya di GitHub tanpa menunggu kejelasan itu.
+- AI Wallet, OpenRouter, serta SSO OpenCode dan ChatGPT belum pernah dicoba dengan akun asli.
 - **Jangan menerbitkan dari versi sebelum `.vercelignore` ada.** `vercel deploy` tidak membaca `.gitignore`, jadi `.env.keys` ikut terunggah.
 - E2 terputus sekali karena prosesnya dihentikan dari luar, lalu dilanjutkan tanpa kehilangan data.
 - `ISSUES.md` berisi empat perilaku pustaka lain yang bisa dilaporkan. Belum ada yang dikirim.

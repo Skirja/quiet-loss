@@ -115,7 +115,9 @@ for (const [name, scenario, status] of [
 
 test('C8: ChatGPT sign-in on this computer, in a real browser', async ({ page, context }) => {
 	await page.goto('/api/accounts/chatgpt/start?back=/market');
-	await expect(page).toHaveURL(`${SITE}/market?chatgpt=done`);
+	// The page reads the answer once and takes it out of the address.
+	await expect(page.getByRole('heading', { name: 'Your AI is connected' })).toBeVisible();
+	await expect(page).toHaveURL(`${SITE}/market`);
 	const cookies = await context.cookies();
 	const account = cookies.find((cookie) => cookie.name === 'ql_account.0');
 	expect(account).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/' });
@@ -130,7 +132,8 @@ test('C8: ChatGPT sign-in on this computer, in a real browser', async ({ page, c
 test('C8: a ChatGPT sign-in with a wrong state is refused', async ({ page }) => {
 	await fake.scenario({ chatgpt: { state: 'someone-elses-state' } });
 	await page.goto('/api/accounts/chatgpt/start?back=/market');
-	await expect(page).toHaveURL(`${SITE}/market?chatgpt=unexpected`);
+	await expect(page.getByRole('alert')).toContainText("The ChatGPT sign-in didn't finish.");
+	await expect(page).toHaveURL(`${SITE}/market`);
 	expect(await fake.calls('/oauth/token')).toEqual([]);
 });
 

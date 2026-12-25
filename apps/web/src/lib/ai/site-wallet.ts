@@ -194,7 +194,7 @@ let listening = false;
 
 /**
  * The wallet announces itself only once an account is connected. Announcing earlier would hide the
- * free answers and the web sign-ins, because AI Connect stops offering them when a wallet exists.
+ * web sign-ins, because AI Connect stops offering them when a wallet exists.
  */
 export function setLink(next: WalletLink): void {
 	link = next;

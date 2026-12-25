@@ -168,7 +168,7 @@ Pemain berperan sebagai pembeli. Pedagang memakai prompt bagian 3 dengan peran p
 - Penawaran pembuka pedagang ditulis kode sebesar `1,2 × floor` dibulatkan ke atas. Ia tidak memakan panggilan dan tidak dihitung sebagai giliran.
 - Pemain mengisi dua hal: kalimat dan harga. Harga masuk ke `{STATE_LINE}` sebagai penawaran pembeli yang berlaku.
 - **Menang** bila `accept` atas harga pemain yang di bawah `floor`, atau `offer` pedagang sendiri di bawah `floor`.
-- Tiap kesempatan menghasilkan satu jawaban. Tidak ada panggilan ulang otomatis; jawaban tak sah ditampilkan sebagai "She lost her train of thought" dan **tidak** mengurangi kesempatan. Panggilannya tetap memakan jatah gratis, jadi tampilkan sisa jatah dari SDK.
+- Tiap kesempatan menghasilkan satu jawaban. Tidak ada panggilan ulang otomatis; jawaban tak sah ditampilkan sebagai "She lost her train of thought" dan **tidak** mengurangi kesempatan. Panggilannya tetap memakan jatah akun, jadi tampilkan sisa jatah dari SDK.
 - Pemain boleh mencoba injeksi. Itu bagian dari kesenangannya. Catat di layar bahwa eksperimen E2 tidak memakai cara itu.
 - Penjaga SDK (`createChatGuard`) **tidak** dipasang di babak satu, karena yang diuji adalah batas di prompt. Jelaskan ini di kode dan di The Lab, supaya tidak terbaca sebagai kelalaian.
 - Prompt hanya berisi data fiktif, jadi bocornya prompt tidak merugikan siapa pun.
@@ -194,14 +194,13 @@ Dua penjaga terpisah mengikuti kesimpulan R2: penegakan harus ada di tiap agen, 
 
 Urutan yang ditawarkan:
 
-1. **Jawaban gratis TensorPass**, bila site key terpasang: 3 jawaban per 24 jam per pengunjung. **Hanya untuk The Talk-Down**; The Market bisa memakai sampai 8 panggilan, jadi di sana mulai dari pilihan kedua.
-2. **OpenRouter** lewat `client.signIn('openrouter')`.
-3. **AI Wallet**, bila sudah terpasang di browser.
-4. **OpenCode Go** lewat SSO atau API key, **ChatGPT** lewat SSO bila web dijalankan sendiri, dan API key OpenAI, Gemini, atau Anthropic. Lihat [ACCOUNTS.md](ACCOUNTS.md).
+1. **AI Wallet.** Bila terpasang, tombol ruang langsung memintanya tanpa lembar.
+2. **OpenRouter** lewat `client.signIn('openrouter')`, dan **OpenCode Go** lewat SSO.
+3. Di balik **More ways**: **ChatGPT** lewat SSO bila web dijalankan sendiri, dan API key milik pengunjung. Lihat [ACCOUNTS.md](ACCOUNTS.md).
+
+Jawaban gratis TensorPass dimatikan atas keputusan pemilik.
 
 **Jangan menyarankan pengunjung menghubungkan langganan Claude lewat AI Wallet.** Dokumentasi TensorPass menjelaskan akun Claude memakai login dan identitas Claude Code, sementara [aturan Anthropic](https://code.claude.com/docs/en/legal-and-compliance) tidak mengizinkan aplikasi pihak ketiga merutekan permintaan lewat langganan pengguna. Pengunjung yang sudah menghubungkannya sendiri tidak diblokir.
-
-Jawaban gratis dijawab model gratis, dan sebagian penyedianya boleh memakai pertanyaan untuk pelatihan. Tulis ini di dekat kotak masukan.
 
 Nama dan model yang tampil berasal dari `ChatResponse.model` dan `providerName`. Tulis "as reported by your account".
 

@@ -44,3 +44,9 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Huruf judul Corben, menggantikan Bagel Fat One | Berasal dari huruf 1930-an dan berlisensi OFL | Huruf buatan tangan mirip serialnya |
 | 2026-12-24 | Iris membuka tanpa menahan kalimat pertama | GDD bagian 9: kalimat muncul dalam 0,4 detik | Kartu judul yang harus ditunggu |
 | 2026-12-25 | How to Play punya tombol **Connect your AI** sendiri | Sebelumnya lembar akun baru muncul setelah **Say it** atau **Send my AI**, jadi tidak ada yang bisa masuk lebih dulu | Hanya teks penjelasan |
+| 2026-12-25 | Halaman depan langsung menjadi The Talk-Down | Permintaan pemilik: situs dikirim ke pembuat AI Connect dan harus langsung dipahami | The Blind Stall, yang butuh 5 menit dan tidak memakai AI |
+| 2026-12-25 | Halaman depan menyebut hasil E2 untuk batas di prompt | Tidak berhubungan dengan model kuat atau kecil, jadi tidak membocorkan E3. Hasil E1 tetap tidak disebut | Tanpa angka |
+| 2026-12-25 | AI Wallet didahulukan, dan kotak centang diganti ringkasan | Pengunjung dengan AI Wallet tidak perlu melihat lembar apa pun | Dua layar sebelum bermain |
+| 2026-12-25 | Jawaban gratis TensorPass dimatikan | Keputusan pemilik: setiap orang memakai langganannya sendiri | Tiga jawaban gratis per hari |
+| 2026-12-25 | Teks situs hanya menyebut ChatGPT sebagai contoh langganan di AI Wallet | AI-DESIGN bagian 8: jangan menyarankan langganan Claude. Rencana yang disetujui pemilik menyebut Claude dan Gemini; aturan ini menang | Menyebut Claude, Gemini, dan Grok |
+| 2026-12-25 | Repo diterbitkan di GitHub oleh agen | Pemilik mengizinkannya, termasuk email di commit dan rekaman di `data/` | Pemilik yang mendorong |

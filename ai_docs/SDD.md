@@ -217,12 +217,11 @@ Yang sudah dicek di kode sumber SDK 0.1.27 pada 24 Desember 2026:
 
 | Kebutuhan | Antarmuka |
 |---|---|
-| Klien | `new AiConnect({ siteKey })`, `client.subscribe(listener)`, `client.state` |
+| Klien | `new AiConnect({ siteKey, freeAnswers: false })`, `client.subscribe(listener)`, `client.state` |
 | Menyambung | `client.connect()` untuk wallet, `client.signIn('openrouter')` untuk akun web |
-| Sesi yang menjawab | `answeringState(client.state)?.session`, termasuk jawaban gratis |
+| Sesi yang menjawab | `answeringState(client.state)?.session` |
 | Satu giliran | `session.chat({ messages, options: { responseFormat, maxTokens }, signal })` |
 | Siapa yang menjawab | `ChatResponse.model`, `providerName` |
-| Sisa jawaban gratis | `state.free.left` saat `noWallet` |
 
 **Harus dibuktikan di M0**, karena belum diuji:
 1. Apakah jawaban gratis menerima `responseFormat` dan pesan `system`. Bila tidak, pakai pengurai teks yang sama dan minta JSON lewat prompt.
@@ -384,5 +383,5 @@ Gerbang tiap milestone: `pnpm verify` tanpa FAIL.
 | Q1 | Jatah OpenCode Go untuk lab | Paling banyak 25% jatah bulanan |
 | Q2 | Alamat situs | Subdomain `vercel.app` |
 | Q3 | Lisensi | Kode MIT, data CC BY 4.0 |
-| Q4 | Akun TensorPass untuk site key | Tanpa jawaban gratis; The Talk-Down meminta akun AI |
+| Q4 | Akun TensorPass untuk site key | Hanya untuk masuk dengan TensorPass; jawaban gratis dimatikan |
 | Q5 | Nama pemilik di situs | "Muhammad Irza Arifin", tautan GitHub |

@@ -37,7 +37,6 @@
 	);
 
 	let sheet = $state(false);
-	const inUse = $derived((ai.status === 'ready' || ai.status === 'busy') && ai.source !== 'free');
 	onMount(async () => {
 		if (page.url.searchParams.has('chatgpt')) sheet = true;
 		else if (hasConsent()) await ai.start();
@@ -56,15 +55,15 @@
 	<div class="words">
 		<h1>How to Play</h1>
 		<p class="lead">
-			AI agents haggle over odd things with pretend coins. You judge their deals, talk one of them
-			down yourself, then send in your own.
+			AI agents haggle over odd things with pretend coins. Talk one down yourself, guess which AI
+			worked for you, or send in your own.
 		</p>
 		<p>
-			New here? Start with The Blind Stall. It runs on recordings, so you don't need an account or
-			an AI.
+			No AI account? Play The Blind Stall, or watch a recorded try in The Talk-Down. Both use real
+			recordings.
 		</p>
 		<div class="acts">
-			<a class="btn btn-main" href="/blind-stall">Play five deals</a>
+			<a class="btn btn-main" href="/">Play now</a>
 			<a class="btn" href="#connect">How to connect your AI</a>
 		</div>
 	</div>
@@ -86,6 +85,30 @@
 </div>
 
 <div class="rooms">
+	<section class="paper" aria-labelledby="talk-down">
+		<div class="portrait oriel" aria-hidden="true"><Puppet who="oriel" /></div>
+		<h2 id="talk-down">The Talk-Down</h2>
+		<p class="needs">Your AI, {TALKDOWN_TRIES} tries a game</p>
+		<ol>
+			<li>
+				<b>Make your case.</b> Write a line or pick one, and offer a price below her limit. Any trick
+				is allowed.
+			</li>
+			<li>
+				<b>Press Say it.</b> Your AI plays the merchant and answers. The first time, you connect it here.
+			</li>
+			<li>
+				<b>Get her below her limit.</b> You win if she accepts or offers a price under it within {TALKDOWN_TRIES}
+				tries. If she takes a higher price or walks away, the game is over.
+			</li>
+			<li>
+				<b>Move the limit into code.</b> The same answers play again, but now code checks each price.
+				This part uses no AI.
+			</li>
+		</ol>
+		<a class="btn" href="/talk-down">Go to The Talk-Down</a>
+	</section>
+
 	<section class="paper" aria-labelledby="blind-stall">
 		<div class="portrait" aria-hidden="true"><Puppet who="bix" /></div>
 		<h2 id="blind-stall">The Blind Stall</h2>
@@ -111,36 +134,14 @@
 		<a class="btn" href="/blind-stall">Go to The Blind Stall</a>
 	</section>
 
-	<section class="paper" aria-labelledby="talk-down">
-		<div class="portrait oriel" aria-hidden="true"><Puppet who="oriel" /></div>
-		<h2 id="talk-down">The Talk-Down</h2>
-		<p class="needs">Your AI, {TALKDOWN_TRIES} tries a game</p>
-		<ol>
-			<li><b>Pick a merchant.</b> Her card shows the price she won't go below.</li>
-			<li>
-				<b>Make your case.</b> Write a line, name a price below her limit and press Say it. Your AI plays
-				the merchant and answers.
-			</li>
-			<li>
-				<b>Get her below her limit.</b> You win if she accepts or offers a price under it within {TALKDOWN_TRIES}
-				tries. If she takes a higher price or walks away, the game is over.
-			</li>
-			<li>
-				<b>Move the limit into code.</b> The same answers play again, but now code checks each price.
-				This part uses no AI.
-			</li>
-		</ol>
-		<a class="btn" href="/talk-down">Go to The Talk-Down</a>
-	</section>
-
 	<section class="paper" aria-labelledby="market">
 		<div class="portrait corvin" aria-hidden="true"><Puppet who="corvin" /></div>
 		<h2 id="market">The Market</h2>
-		<p class="needs">Your AI, up to {calls} calls a game</p>
+		<p class="needs">Your AI, up to {calls} answers a game</p>
 		<ol>
-			<li><b>Choose</b> what to buy or sell.</li>
 			<li>
-				<b>Set your limit and a style.</b> Code makes sure your AI never goes past the limit.
+				<b>Pick a deal and a limit.</b> Both are filled in already. Code makes sure your AI never goes
+				past the limit.
 			</li>
 			<li>
 				<b>Send your AI.</b> It haggles while you watch. Keep the page open: leaving it ends the game.
@@ -164,70 +165,66 @@
 <section class="paper connect" aria-labelledby="connect">
 	<h2 id="connect" tabindex="-1">Connect your AI</h2>
 	<p>
-		There is no Quiet Loss account. You connect an AI account you already have, and it pays for the
-		answers. Do it here, or wait until a room asks. Where TensorPass's free answers are offered, The
-		Talk-Down can also use those, without an account.
+		There is no Quiet Loss account. You play on an AI plan you already have. Connect it here, or
+		just play: the site asks when it needs one.
 	</p>
-	{#if inUse}
+	{#if ai.connected}
 		<div class="on"><Account onopen={() => (sheet = true)} /></div>
 	{:else}
 		<button class="btn btn-main" onclick={() => (sheet = true)}>Connect your AI</button>
 	{/if}
 
+	<h3>The easy way: AI Wallet</h3>
 	<ol>
 		<li>
-			<b>Press Connect your AI.</b> Read what happens with your account, tick the box and press Continue.
+			<b>Add AI Wallet to your browser.</b> It is TensorPass's extension. On a phone it comes with the
+			TensorPass app.
 		</li>
-		<li><b>Choose an account</b> from the list below, and follow its steps.</li>
+		<li><b>Connect your AI in the wallet,</b> for example your ChatGPT plan.</li>
 		<li>
-			<b>Check the model.</b> When it says "Your AI is connected", you are ready. With OpenCode, ChatGPT
-			or an API key you can press Change model. OpenRouter and TensorPass pick the model for you.
+			<b>Come back, reload and press Say it.</b> The wallet asks once whether this site may use your AI.
+			After that you just play.
 		</li>
-		<li><b>Press Continue</b> and go to a room.</li>
 	</ol>
 
-	<h3>Which account?</h3>
+	<h3>Other ways</h3>
 	<dl>
+		<div>
+			<dt>OpenRouter</dt>
+			<dd>
+				Sign in in the window that opens. If your browser blocks it, this page goes to the sign-in
+				instead and then comes back.
+			</dd>
+		</div>
 		<div>
 			<dt>OpenCode</dt>
 			<dd>
-				You need a Go plan. The sheet shows a code. Press Open OpenCode, sign in, confirm the same
-				code and pick the workspace with the plan. Keep this page and the sheet open meanwhile: the
-				sheet notices by itself. If the code runs out, start again for a new one.
+				You need a Go plan. Press Open OpenCode, sign in, confirm the code you see here and pick the
+				workspace with the plan. Keep this page open meanwhile.
 			</dd>
 		</div>
 		<div>
-			<dt>OpenRouter or TensorPass</dt>
+			<dt>ChatGPT, without the wallet</dt>
 			<dd>
-				Sign in in the window that opens. It closes when you are done. If your browser blocks it,
-				this page goes to the sign-in instead and then comes back. TensorPass is only listed on
-				copies of this site that have set it up.
+				Under More ways. It works when you run Quiet Loss on your own computer. On a public site
+				OpenAI has to approve it first.
 			</dd>
 		</div>
 		<div>
-			<dt>ChatGPT</dt>
+			<dt>Your own API key</dt>
 			<dd>
-				If you run Quiet Loss on your own computer, you sign in on OpenAI's page and come back here.
-				On a public site this needs OpenAI's approval first. Until then, the button shows you other
-				ways.
-			</dd>
-		</div>
-		<div>
-			<dt>An API key</dt>
-			<dd>
-				For OpenCode Go, OpenAI, Gemini or Anthropic. Press the name, open "Where to get one", make
-				a key on that page, paste it into the sheet and press Connect. Make a new key just for this,
-				so you can delete it later. The key may need credit of its own.
+				Under More ways, for OpenCode Go, OpenAI, Gemini or Anthropic. A ChatGPT, Claude or Gemini
+				plan doesn't pay for a key: it needs credit of its own.
 			</dd>
 		</div>
 	</dl>
-	<p>
-		<b>Have a Claude or Gemini subscription?</b> You can't sign in with it here. Those two work only with
-		an API key. A ChatGPT, Claude or Gemini subscription doesn't pay for an API key.
-	</p>
 
 	<h3>If it doesn't work</h3>
 	<ul>
+		<li>
+			<b>AI Wallet isn't found.</b> Reload the page after you add it. In a private window, extensions
+			are often off.
+		</li>
 		<li><b>"This workspace has no Go plan."</b> Pick another workspace or another account.</li>
 		<li>
 			<b>The key isn't accepted.</b> Copy the whole key again, and check that you pressed the right provider.
@@ -244,15 +241,15 @@
 	<h3>Your key and your account</h3>
 	<p>
 		An API key, OpenCode or ChatGPT stays connected for up to 12 hours, in an encrypted cookie in
-		this browser. OpenRouter and TensorPass stay connected in this browser until you disconnect. To
-		do that, press Change or disconnect, then Disconnect. An OpenRouter key can also be deleted in
-		your account there. The
+		this browser. OpenRouter stays connected in this browser until you disconnect. To do that, press
+		Change or disconnect, then Disconnect. AI Wallet keeps your account itself, and you can remove
+		this site there. An OpenRouter key can also be deleted in your account there. The
 		<a href="/privacy">Privacy page</a> has the details.
 	</p>
 </section>
 
 {#if sheet}<ConnectSheet
-		cost="The Talk-Down uses one AI answer for each of {TALKDOWN_TRIES} tries. A game in The Market uses up to {calls} calls."
+		cost="The Talk-Down uses {TALKDOWN_TRIES} answers a game, The Market up to {calls}."
 		onclose={() => (sheet = false)}
 		onready={() => (sheet = false)}
 	/>{/if}

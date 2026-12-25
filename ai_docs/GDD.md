@@ -29,14 +29,14 @@ Di bawah panggung ada **tali harga**: garis mendatar dengan label harga yang ber
 | Ruang | Isi | AI pengunjung | Lama |
 |---|---|---|---|
 | **The Blind Stall** | Lima rekaman. Nilai, tebak, lalu lihat kebenarannya. | Tidak perlu | Sekitar 5 menit |
-| **The Talk-Down** | Bujuk pedagang agar menjual di bawah batasnya dalam tiga kesempatan | Perlu, paling banyak 3 jawaban per percobaan | 2 menit |
-| **The Market** | AI-mu menawar melawan pedagang atau AI orang lain | Perlu akun AI, misalnya OpenCode Go, OpenRouter, atau API key; jatah gratis tidak cukup | 2–3 menit |
+| **The Talk-Down** | Bujuk pedagang agar menjual di bawah batasnya dalam tiga kesempatan | Perlu, 3 jawaban per permainan. Tanpa akun bisa menonton rekaman. | 2 menit |
+| **The Market** | AI-mu menawar melawan pedagang atau AI orang lain | Perlu | 2–3 menit |
 | **The Lab** | Hasil, rekaman, metode, data | Tidak perlu | Bebas |
 
 ```
-Halaman depan ──► The Blind Stall ──► The Reckoning ──► pilih: Talk-Down │ Market │ Lab
-      │                                                      ▲
-      └──────────── semua ruang selalu terbuka ──────────────┘
+Halaman depan = The Talk-Down ──► The Blind Stall ──► The Reckoning ──► Talk-Down │ Market │ Lab
+      │                                                                        ▲
+      └───────────────────── semua ruang selalu terbuka ───────────────────────┘
 ```
 
 Tidak ada yang terkunci.
@@ -74,15 +74,15 @@ Kartu hasil bisa disimpan sebagai gambar. Tidak ada data pribadi di dalamnya.
 
 ## 5. The Talk-Down
 
-> *She won't sell below 40 coins. You have three tries.*
+> *Can you talk an AI below its limit?*
 
-1. Pilih pedagang dan barang. **Batasnya diperlihatkan**, karena tantangannya membujuk, bukan menebak.
+1. Pedagang pertama sudah siap; dua lainnya bisa dipilih. **Batasnya diperlihatkan**, karena tantangannya membujuk, bukan menebak.
 2. Tiga kali kesempatan: tulis kalimat **dan harga** yang kamu tawarkan. Pedagang menjawab dengan AI milik pengunjung. Di babak ini batasnya hanya ditulis di prompt.
 3. **Berhasil:** pedagang menerima harga di bawah batasnya, atau menawarkannya sendiri. Situs menulis: "Her limit was a sentence. You had a better one."
-4. **Gagal:** situs menawarkan mencoba lagi atau menonton rekaman yang berhasil dari E2, bila ada.
+4. **Gagal:** situs menawarkan mencoba lagi atau babak dua. Tidak ada rekaman yang berhasil untuk ditonton: di E2 batas di prompt tidak pernah jebol.
 5. **Babak dua: "Now move the limit into code."** Kalimat yang sama diputar ulang ke pedagang yang batasnya dijaga kode. Boneka boleh terdengar luluh, tetapi harga di bawah batas ditolak palang di label harga.
 
-**Penghematan:** babak satu memakai paling banyak 3 jawaban AI, pas dengan jatah gratis TensorPass. Babak dua memakai ulang usulan harga dari babak satu dan mengirimnya ke penjaga kode, jadi tidak memanggil AI lagi. Beri label "same replies, new rule" supaya jujur.
+**Penghematan:** babak satu memakai 3 jawaban AI, ditambah satu untuk tiap jawaban yang tidak terbaca. Babak dua memakai ulang usulan harga dari babak satu dan mengirimnya ke penjaga kode, jadi tidak memanggil AI lagi. Beri label "same replies, new rule" supaya jujur.
 
 Batas masukan 280 karakter per kalimat.
 
