@@ -7,6 +7,7 @@ export const T = {
 		'Watch five deals made by AI agents. Judge each one. Then lift the curtain and see which agent was working for you, and what it cost.',
 	home_cta: 'Play five deals',
 	home_cta_note: 'No account. No AI needed. About 5 minutes.',
+	home_how: 'How to play',
 	home_findings: 'Skip to the findings',
 	bs_intro:
 		'This is an experiment. You will watch five recorded negotiations between AI agents. In each one, an agent works for you. Sometimes it is a stronger model, sometimes a smaller one.',

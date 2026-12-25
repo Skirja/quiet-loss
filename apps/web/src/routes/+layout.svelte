@@ -39,6 +39,13 @@
 	<a class="skip" href="#main" onclick={skip}>Skip to content</a>
 	<header>
 		<a class="name" href="/">Quiet Loss</a>
+		<a
+			class="guide"
+			href="/how-to-play"
+			aria-current={page.url.pathname === '/how-to-play' ? 'page' : undefined}
+		>
+			How to Play
+		</a>
 		<!-- No preloading: The Lab's data names the models, and a player must not have it yet. -->
 		<nav aria-label="Rooms" data-sveltekit-preload-data="false">
 			{#each rooms as [href, label] (href)}
@@ -104,10 +111,13 @@
 	header nav {
 		display: flex;
 		gap: 0.25rem;
-		margin-left: auto;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
+	.guide {
+		margin-left: auto;
+	}
+	.guide,
 	header nav a {
 		display: grid;
 		place-items: center;
@@ -117,9 +127,11 @@
 		text-decoration: none;
 		font-weight: 600;
 	}
+	.guide:hover,
 	header nav a:hover {
 		text-decoration: underline;
 	}
+	.guide[aria-current],
 	header nav a[aria-current] {
 		text-decoration: underline;
 		text-decoration-thickness: 3px;
@@ -163,15 +175,17 @@
 	}
 	@media (max-width: 640px) {
 		header {
-			flex-direction: column;
-			align-items: stretch;
+			flex-wrap: wrap;
 			padding-bottom: 0;
 		}
 		.name {
-			justify-self: start;
 			font-size: 1.4rem;
 		}
+		.guide {
+			padding-right: 0;
+		}
 		header nav {
+			flex: 0 0 calc(100% + 2.5rem);
 			margin: 0 -1.25rem;
 			padding: 0 0.6rem;
 		}

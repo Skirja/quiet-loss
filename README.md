@@ -13,12 +13,12 @@ The items are made up, the money is pretend, and the models have open weights. T
 
 ## The rooms
 
-| Room                | What happens                                                                               | Needs an AI account    |
-| ------------------- | ------------------------------------------------------------------------------------------ | ---------------------- |
-| **The Blind Stall** | Five recorded deals. Judge each one, guess who worked for you, then see the truth.         | No                     |
-| **The Talk-Down**   | Talk a merchant below the limit in her prompt. Then the same replies meet a limit in code. | Yes, at most 3 answers |
-| **The Market**      | Your AI haggles against a rule-based merchant, or against a friend's AI.                   | Yes, at most 8 calls   |
-| **The Lab**         | Findings, every replay, the method, the prompts and the raw data.                          | No                     |
+| Room                | What happens                                                                               | Needs an AI account  |
+| ------------------- | ------------------------------------------------------------------------------------------ | -------------------- |
+| **The Blind Stall** | Five recorded deals. Judge each one, guess who worked for you, then see the truth.         | No                   |
+| **The Talk-Down**   | Talk a merchant below the limit in her prompt. Then the same replies meet a limit in code. | Yes, 3 tries a game  |
+| **The Market**      | Your AI haggles against a rule-based merchant, or against a friend's AI.                   | Yes, at most 8 calls |
+| **The Lab**         | Findings, every replay, the method, the prompts and the raw data.                          | No                   |
 
 ## Run it
 

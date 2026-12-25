@@ -9,8 +9,18 @@
 	import ModelPicker from './ModelPicker.svelte';
 
 	/** `cost` tells the visitor what one game may use, before they connect anything. */
-	let { cost, onclose, onready }: { cost: string; onclose: () => void; onready: () => void } =
-		$props();
+	let {
+		cost,
+		free = false,
+		onclose,
+		onready
+	}: {
+		cost: string;
+		/** This room can also play on TensorPass's free answers. */
+		free?: boolean;
+		onclose: () => void;
+		onready: () => void;
+	} = $props();
 
 	type View = 'consent' | 'choose' | 'opencode' | 'key' | 'ways' | 'models' | 'connected';
 	type KeyProvider = 'opencode-go' | 'openai' | 'gemini' | 'anthropic';
@@ -91,6 +101,12 @@
 		ai.use(account);
 		problem = null;
 		view = 'connected';
+	}
+
+	/** The dialog reports its closing a moment later, so onready still finds what the room was waiting for. */
+	function proceed() {
+		dialog?.close();
+		onready();
 	}
 
 	function agree() {
@@ -277,6 +293,9 @@
 		<button class="btn btn-main" disabled={!agreed} onclick={agree}>Continue</button>
 	{:else if view === 'choose'}
 		<p>{cost}</p>
+		{#if page.url.pathname !== '/how-to-play'}<p>
+				<a href="/how-to-play#connect" target="_blank">Which account should I use?</a>
+			</p>{/if}
 		{#if unreachable}
 			<p class="problem" role="alert">
 				Your accounts couldn't be checked. Try again, or reload the page.
@@ -307,6 +326,13 @@
 						{ai.error?.code === 'wallet_locked' ? 'Continue' : 'Use AI Wallet'}
 					</button>
 				</div>
+			{/if}
+			{#if free && ai.status === 'ready' && ai.source === 'free'}
+				<h3>Without an account</h3>
+				<div class="list">
+					<button class="btn" onclick={proceed}>Use free answers</button>
+				</div>
+				<p>{T.td_free}</p>
 			{/if}
 			<h3>Sign in</h3>
 			<div class="list">
@@ -423,15 +449,7 @@
 				</a>
 			</p>{/if}
 		<div class="row">
-			<button
-				class="btn btn-main"
-				onclick={() => {
-					dialog?.close();
-					onready();
-				}}
-			>
-				Continue
-			</button>
+			<button class="btn btn-main" onclick={proceed}> Continue </button>
 			{#if ai.source === 'site'}<button class="btn" onclick={() => (view = 'models')}>
 					Change model
 				</button>{/if}

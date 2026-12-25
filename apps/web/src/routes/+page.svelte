@@ -62,7 +62,10 @@
 			<a class="btn btn-main" href="/blind-stall">{T.home_cta}</a>
 			<p>{T.home_cta_note}</p>
 		</div>
-		<a class="skip" href="/lab" data-sveltekit-preload-data="false">{T.home_findings}</a>
+		<p class="skip">
+			<a href="/how-to-play">{T.home_how}</a>
+			<a href="/lab" data-sveltekit-preload-data="false">{T.home_findings}</a>
+		</p>
 	</div>
 	<div class="show">
 		{#key showing}<Stage {scene} mode="small" iris {closing} />{/key}
@@ -125,6 +128,11 @@
 		padding-top: 0.25rem;
 	}
 	.skip {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+	}
+	.skip a {
 		display: grid;
 		place-items: center;
 		min-height: 44px;

@@ -4,7 +4,7 @@ Teks lengkap ada di [CONTENT.md](CONTENT.md). Rupa ada di [ART-DIRECTION.md](ART
 
 ## 1. Kerangka
 
-- Atas: nama situs di kiri; `Blind Stall`, `Talk-Down`, `Market`, `Lab` di kanan. Di ponsel berupa satu baris yang bisa digeser, tanpa menu tersembunyi.
+- Atas: nama situs di kiri; `How to Play`, `Blind Stall`, `Talk-Down`, `Market`, `Lab` di kanan. Di ponsel `How to Play` sebaris dengan nama situs, dan keempat ruang berada di baris kedua yang bisa digeser, tanpa menu tersembunyi.
 - Kaki: metode, privasi, kode sumber, dan catatan tidak berafiliasi.
 - Tautan lompat ke isi. Fokus terlihat: garis `cel` 3 px di atas gelap, `ink` di atas terang.
 - Lebar isi paling besar 1120 px. Panggung paling besar 880 px.
@@ -16,9 +16,17 @@ Satu layar tanpa menggulir di 1440 × 900 dan 390 × 844:
 1. Judul dan satu kalimat.
 2. Panggung kecil yang memutar satu rekaman bisu dengan label "Recording".
 3. Tombol utama **Play five deals**. Di bawahnya: "No account. No AI needed. About 5 minutes."
-4. Tautan kecil: "Skip to the findings".
+4. Dua tautan kecil: "How to play" dan "Skip to the findings".
 
 Di bawah lipatan: tiga ruang lain, masing-masing satu kalimat, dan makalah yang diuji.
+
+### How to Play `/how-to-play`
+
+Terbaca tanpa JavaScript. Isinya mengikuti kode: bila aturan, tombol, atau cara masuk berubah, halaman ini ikut diperbarui. Tidak menyebut hasil eksperimen atau nama model, karena dibaca sebelum The Blind Stall.
+
+1. Pembuka: **Play five deals**, **How to connect your AI**, dan satu potongan rekaman E4 yang menjelaskan isi panggung.
+2. Tiga kartu ruang: apa yang dibutuhkan, empat langkah, tautan ke ruangnya.
+3. **Connect your AI** (`#connect`): tombol yang membuka lembar di bagian 4, langkahnya, rincian tiap akun, dan yang dilakukan bila gagal. Setelah tersambung, tombolnya diganti nama akun dan model.
 
 ## 3. The Blind Stall `/blind-stall`
 
@@ -42,12 +50,13 @@ Setiap lapak juga punya baris teks: barang, peranmu, harga, tebakanmu, kenyataan
 
 ## 4. Sambungkan AI
 
-Lembar dari bawah di ponsel, dialog di laptop. Dipakai The Talk-Down dan The Market.
+Lembar dari bawah di ponsel, dialog di laptop. Dipakai The Talk-Down, The Market, Ask the Lab, dan How to Play. Di ruang lain ada tautan "Which account should I use?" ke How to Play.
 
 | Keadaan | Isi |
 |---|---|
 | Ada jawaban gratis, di The Talk-Down | Tidak ada lembar. Kecil di samping: "3 free answers today, from TensorPass" |
 | Belum setuju | Ringkasan persetujuan, kotak centang kosong, **Continue** nonaktif |
+| Jawaban gratis tersedia, dibuka dari The Talk-Down | **Use free answers** di atas daftar akun, dengan peringatan supaya tidak menulis hal pribadi |
 | Tidak ada akun | Dua kelompok: **Sign in** (OpenCode, OpenRouter, TensorPass, ChatGPT) dan **Use an API key** (OpenCode Go, OpenAI, Gemini, Anthropic). AI Wallet tampil bila terpasang. Perkiraan jumlah panggilan. |
 | SSO OpenCode | Kode besar, **Open OpenCode**, hitung mundur, **Cancel** |
 | ChatGPT di web tayang, belum disetujui | Tombol tetap aktif. Panel berisi tiga jalan: **Use AI Wallet**, **Use an OpenAI API key**, **Run Quiet Loss yourself** |

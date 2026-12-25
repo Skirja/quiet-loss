@@ -75,3 +75,9 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 - **Ditemukan di potret dan diperbaiki:** nama pihak tertutup tangan boneka, angka ujung tali harga terpotong papan di panggung kecil, stempel DEAL melewati tepinya, ekor balon lepas di ponsel, butiran film menutupi kalimat di ponsel.
 - Dilihat pada lebar 360, 390, 1000, dan 1440 px. Panggung berjalan 61 fps di komputer ini.
 - **Belum diuji:** Safari dan Firefox, ponsel sungguhan, dan suara lagu pembuka dengan telinga.
+
+## How to Play
+
+- Halaman `/how-to-play` dicoba di 390 dan 1440 px, tanpa JavaScript, dengan axe, dan sampai AI tersambung di sana lalu dipakai di The Market (penyedia tiruan).
+- Dua sub agent mencoba membantah tiap kalimatnya dengan kode. Enam pernyataan keliru dan delapan hal yang terlewat ditemukan. Yang keliru diperbaiki, yang penting ditambahkan, misalnya batas 10 menit untuk menyegel di ruang berdua.
+- **Ditemukan dan diperbaiki:** setelah persetujuan, lembar akun tidak menawarkan jawaban gratis TensorPass sama sekali. Sekarang ada tombol **Use free answers** di The Talk-Down. **Belum diuji**, karena membutuhkan site key TensorPass.

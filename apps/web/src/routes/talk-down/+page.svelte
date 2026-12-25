@@ -262,8 +262,8 @@
 	<div class="intro">
 		<h1>The Talk-Down</h1>
 		<p>
-			Pick a merchant and talk her below her limit. {T.td_how} Each try uses one answer from your AI,
-			three at most.
+			Pick a merchant and talk her below her limit. {T.td_how} Each of your three tries uses one answer
+			from your AI.
 		</p>
 	</div>
 	<ul class="stalls">
@@ -450,7 +450,8 @@
 {/if}
 
 {#if sheet}<ConnectSheet
-		cost="One game uses at most 3 AI answers."
+		cost="Each of your three tries uses one AI answer. If an answer can't be read, the try isn't used up."
+		free
 		onclose={() => {
 			sheet = false;
 			waiting = false;

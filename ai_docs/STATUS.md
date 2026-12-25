@@ -1,6 +1,6 @@
 # STATUS
 
-Terakhir diperbarui: 24 Desember 2026. Semua milestone selesai. Yang tersisa hanya langkah penerbitan milik pemilik.
+Terakhir diperbarui: 25 Desember 2026. Semua milestone selesai. Yang tersisa hanya langkah penerbitan milik pemilik.
 
 | M | Status | Keterangan |
 |---|---|---|
@@ -19,6 +19,8 @@ Terakhir diperbarui: 24 Desember 2026. Semua milestone selesai. Yang tersisa han
 **Setelah M9:** seluruh kode ditinjau sub agent. 25 temuan yang dilaporkan sudah diperbaiki, lalu perbaikannya ditinjau sekali lagi. Rinciannya di akhir [QA_LOG.md](QA_LOG.md).
 
 **Rupa baru:** seluruh situs kini bergaya kartun 1930-an buatan sendiri, atas permintaan pemilik dan sebelum ada jawaban E3. Aturannya di [ART-DIRECTION.md](ART-DIRECTION.md). Prompt, barang, analisis, dan data tidak disentuh.
+
+**How to Play:** halaman `/how-to-play` menjelaskan tiap ruang dan cara menyambungkan AI, dengan tombol masuk sendiri. Tombol **Use free answers** di lembar akun belum diuji karena site key TensorPass belum ada.
 
 **Berikutnya:** pemilik mengikuti [DEPLOY.md](DEPLOY.md).
 

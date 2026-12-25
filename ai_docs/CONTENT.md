@@ -21,6 +21,7 @@ Dokumen ini menang untuk teks, fakta, dan data barang. Teks situs berbahasa Ingg
 | `home_lead` | Watch five deals made by AI agents. Judge each one. Then lift the curtain and see which agent was working for you, and what it cost. |
 | `home_cta` | Play five deals |
 | `home_cta_note` | No account. No AI needed. About 5 minutes. |
+| `home_how` | How to play |
 | `home_findings` | Skip to the findings |
 | `home_paper` | In 2026, Anthropic let AI agents trade real belongings for 69 of its employees. People with the smaller model got worse deals, and rated them just as fair. Quiet Loss is a conceptual replication you can play. |
 | `home_talkdown` | **The Talk-Down.** Her limit is written in her prompt. You have three tries. |

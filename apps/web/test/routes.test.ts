@@ -1389,6 +1389,8 @@ describe('C8: sign in with ChatGPT', () => {
 					await site.call('GET', `/api/accounts/chatgpt/start?back=${encodeURIComponent(back)}`)
 				).headers.get('location')
 			).toBe('/talk-down?chatgpt=ways');
+		const guide = await site.call('GET', '/api/accounts/chatgpt/start?back=/how-to-play');
+		expect(guide.headers.get('location')).toBe('/how-to-play?chatgpt=ways');
 	});
 });
 

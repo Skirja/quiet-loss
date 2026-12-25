@@ -8,9 +8,9 @@ import {
 import { beginChatGpt, chatGptMode } from '#lib/server/sso/chatgpt.js';
 import type { RequestHandler } from './$types';
 
-/** Only pages of this site that use an AI account. */
+/** Only pages of this site that can connect an AI account. */
 const backTo = (path: string | null) =>
-	path && /^\/(talk-down|market|market\/room|lab)$/.test(path) ? path : '/talk-down';
+	path && /^\/(talk-down|market|market\/room|lab|how-to-play)$/.test(path) ? path : '/talk-down';
 
 export const GET: RequestHandler = ({ cookies, url }) => {
 	const back = backTo(url.searchParams.get('back'));

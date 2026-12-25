@@ -43,3 +43,4 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Tangan model kuat menjadi beledu ungu | Semua boneka kini bersarung tangan putih, jadi putih tidak boleh lagi menandai model kuat | Sarung tangan putih |
 | 2026-12-24 | Huruf judul Corben, menggantikan Bagel Fat One | Berasal dari huruf 1930-an dan berlisensi OFL | Huruf buatan tangan mirip serialnya |
 | 2026-12-24 | Iris membuka tanpa menahan kalimat pertama | GDD bagian 9: kalimat muncul dalam 0,4 detik | Kartu judul yang harus ditunggu |
+| 2026-12-25 | How to Play punya tombol **Connect your AI** sendiri | Sebelumnya lembar akun baru muncul setelah **Say it** atau **Send my AI**, jadi tidak ada yang bisa masuk lebih dulu | Hanya teks penjelasan |
