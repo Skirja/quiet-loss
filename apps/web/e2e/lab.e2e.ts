@@ -14,7 +14,7 @@ test.describe('without JavaScript', () => {
 		await page.goto('/lab');
 		for (const id of ['e1', 'e2', 'e4'])
 			await expect(page.locator(`#${id} .answer`)).not.toBeEmpty();
-		await expect(page.locator('#e3')).toContainText('Not enough data yet');
+		await expect(page.locator('#e3')).toContainText('Not run.');
 		await page.goto('/lab/method');
 		await expect(
 			page.getByRole('heading', { name: 'Where we differ from the papers' })

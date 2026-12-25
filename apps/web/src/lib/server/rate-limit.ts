@@ -1,30 +1,19 @@
-import { createHmac } from 'node:crypto';
-import { RATE_LIMIT_SECRET } from '$app/env/private';
-import { database } from './supabase.js';
+const HOUR_MS = 3_600_000;
+const hours = new Map<string, { hits: number; until: number }>();
 
 /**
- * Counts one hit and says whether it is still allowed. The key is scrambled with a secret and
- * today's date, so the table never holds an address. The code is of no use once that day is over, so
- * its window never outlives the day. Without a database nothing is limited here.
+ * Counts one hit and says whether it is still allowed this hour. Best effort: each server instance only
+ * knows its own, and nothing is ever written down.
  */
-export async function allowed(
-	what: string,
-	who: string,
-	limit: number,
-	seconds: number,
-	now = new Date()
-): Promise<boolean> {
-	const db = database();
-	if (!db || !RATE_LIMIT_SECRET) return true;
-	const day = now.toISOString().slice(0, 10);
-	const left = Math.ceil((Date.parse(`${day}T24:00:00Z`) - now.getTime()) / 1000);
-	const key = createHmac('sha256', RATE_LIMIT_SECRET).update(`${what}|${who}|${day}`).digest('hex');
-	const { data, error } = await db
-		.rpc('hit_rate_limit', {
-			p_key: key,
-			p_limit: limit,
-			p_seconds: Math.max(1, Math.min(seconds, left))
-		})
-		.abortSignal(AbortSignal.timeout(2500));
-	return error ? true : data;
+export function allowed(what: string, who: string, limit: number): boolean {
+	const now = Date.now();
+	// Every hour is equally long, so the oldest ones stand in front.
+	for (const [key, { until }] of hours) {
+		if (until > now) break;
+		hours.delete(key);
+	}
+	const key = `${what}|${who}`;
+	const hour = hours.get(key) ?? { hits: 0, until: now + HOUR_MS };
+	hours.set(key, hour);
+	return ++hour.hits <= limit;
 }

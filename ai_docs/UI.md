@@ -27,12 +27,12 @@ Terbaca tanpa JavaScript. Isinya mengikuti kode: bila aturan, tombol, atau cara 
 
 | Keadaan | Isi |
 |---|---|
-| Pembuka | Penjelasan eksperimen dua kalimat, apa yang dicatat, tombol **Start**. Izin mengirim data ditanya di **akhir**, bukan di sini. |
+| Pembuka | Penjelasan dua kalimat, bahwa jawaban tetap di browser, dan tombol **Start**. |
 | Tugas | Kartu peran, barang, batas. Tombol **Watch the deal**. |
 | Pertunjukan | Panggung, kecepatan (`Step`, `1×`, `2×`, `Skip to end`), penghitung `Deal 2 of 5` |
 | Pertanyaan | **Di atas panggung**, supaya langsung terlihat tanpa menggulir. Skala 1–7 sebagai grup radio berlabel di ujung dan tengah; dua tombol besar agen; tiga pilihan yakin. **Next** aktif setelah semua terisi. |
 | The Reckoning | Lima lapak; tirai terbuka berurutan dan halaman mengikutinya sampai pengunjung menggulir sendiri; mangkuk menempel di bawah layar; **Reveal all** untuk melompat |
-| Kartu hasil | Skor, kerugian sunyi, **Save as image**, izin mengirim data, tiga ruang berikutnya |
+| Kartu hasil | Skor, kerugian sunyi, **Save as image**, tiga ruang berikutnya |
 | Bahan gagal dimuat | "The recordings didn't load." dan **Try again** |
 
 - `Skip to end` tetap menampilkan seluruh kalimat sebagai daftar, supaya penilaian tidak kosong.
@@ -45,7 +45,7 @@ Setiap lapak juga punya baris teks: barang, peranmu, harga, tebakanmu, kenyataan
 
 ## 4. Sambungkan AI
 
-Pengunjung selalu memakai akun AI-nya sendiri; jawaban gratis TensorPass dimatikan atas keputusan pemilik. Yang terjadi saat tombol ruang ditekan (**Say it**, **Send my AI**, **Seal my limit**):
+Pengunjung selalu memakai akun AI-nya sendiri; jawaban gratis TensorPass dimatikan atas keputusan pemilik. Yang terjadi saat tombol ruang ditekan (**Say it**, **Send my AI**):
 
 | Pengunjung | Yang terjadi |
 |---|---|
@@ -86,32 +86,13 @@ Lembar dari bawah di ponsel, dialog di laptop. Dipakai semua ruang ber-AI, Ask t
 
 ## 6. The Market `/market`
 
-Halaman ini langsung permainan sendirian. **Haggle with someone** berupa tautan, dan tidak tampil di salinan situs tanpa Supabase.
-
-### Sendirian
-
 Satu formulir yang sudah terisi: beli atau jual, barang, batas (penggeser dengan masukan angka), gaya, dan "up to 8 answers". **Send my AI** → pertunjukan langsung → pembukaan. Mengganti barang atau peran mengembalikan batas ke nilai awalnya.
-
-### Berdua `/market/room`
-
-| Keadaan | Pembuat | Tamu |
-|---|---|---|
-| `waiting` | Tautan, QR, **Copy link** | — |
-| `sealing` | Atur batas, **Seal it** | Sama |
-| `haggling` | Panggung bersama, **Stop**, **Hide their words** | Sama |
-| `tentative` | Harga besar, **Shake on it**, **No deal** | Sama |
-| `shaken` | **Open my limit**, **Keep it secret**. Angkanya baru dikirim setelah keduanya memilih membuka. | Sama |
-| `revealed` | Dua lipatan terbuka, segel cocok | Sama |
-| Lawan pergi | "They left. No deal was made." | Sama |
-| Ruang penuh atau lama | "This stall is closed." **Open your own** | |
-
-Sebelum bergabung, tamu melihat: siapa yang bisa melihat kalimat AI-nya dan bahwa AI-nya sendiri yang akan dipakai.
 
 ## 7. The Lab `/lab`
 
 | Bagian | Keadaan |
 |---|---|
-| Findings | Kartu penuh bila ada data; bila belum: "Not run yet" atau "Not enough data (23 of 80 people)". Tidak pernah angka contoh. |
+| Findings | Kartu penuh bila ada data; bila belum: "Not run yet". E3 menulis "Not run." beserta alasannya. Tidak pernah angka contoh. |
 | Kartu temuan | Pertanyaan, jawaban satu kalimat, grafik, tabel, angka makalah, jumlah data, tautan rekaman, "What could be wrong" |
 | Replays | Daftar dengan saringan di URL; tiap rekaman punya alamat tetap |
 | Eksperimen belum selesai | "Not finished: {n} of {m} negotiations." Tanpa putusan dan grafik. |
@@ -124,7 +105,7 @@ Halaman Findings dan Method dirender di depan dan terbaca tanpa JavaScript.
 
 ## 8. Terms `/terms`
 
-Halaman biasa yang terbaca tanpa JavaScript: apa yang dilakukan situs dengan akun AI pengunjung, batasannya, uang mainan, eksperimen, dan cara memutuskan akun. Lembar AI dan formulir The Talk-Down menautkan ke sini.
+Halaman biasa yang terbaca tanpa JavaScript: apa yang dilakukan situs dengan akun AI pengunjung, batasannya, uang mainan, jawaban The Blind Stall yang tetap di browser, dan cara memutuskan akun. Lembar AI dan formulir The Talk-Down menautkan ke sini.
 
 ## 9. Privasi `/privacy`
 

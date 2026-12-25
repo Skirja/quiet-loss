@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { DEALS_PER_ROUND, getItem, type Guess } from '@quiet-loss/engine';
-	import DeleteShared from '#lib/blindstall/DeleteShared.svelte';
 	import { BlindStall } from '#lib/blindstall/game.svelte.js';
 	import Question from '#lib/blindstall/Question.svelte';
 	import Reckoning from '#lib/blindstall/Reckoning.svelte';
@@ -80,7 +79,6 @@
 		<p>{T.bs_intro}</p>
 		<p>{T.bs_intro_data}</p>
 		<button class="btn btn-main" onclick={start}>Start</button>
-		<DeleteShared {game} />
 	</div>
 {:else if game.step === 'reckoning'}
 	<Reckoning {game} onagain={start} bind:heading />

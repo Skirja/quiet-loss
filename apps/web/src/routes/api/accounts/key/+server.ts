@@ -17,7 +17,7 @@ export const POST: RequestHandler = async ({ request, cookies, url, getClientAdd
 	if (!accountsEnabled)
 		return Response.json({ message: 'Accounts are switched off here' }, { status: 503 });
 	const { provider, key } = await readBody(request, Body, 2048);
-	if (!(await allowed('key', getClientAddress(), 60, 3600)))
+	if (!allowed('key', getClientAddress(), 60))
 		return Response.json({ message: 'Too many attempts. Try again later.' }, { status: 429 });
 	const account = newAccount({ provider, kind: 'key', secret: key });
 	try {

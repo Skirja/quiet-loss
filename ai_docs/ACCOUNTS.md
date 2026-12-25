@@ -171,7 +171,7 @@ Harga dalam US$ per juta token, dari daftar model 24 Desember 2026. "Otomatis" b
 | Tanpa sesi | Go membalas 400 `MissingSessionID`, sudah dicek |
 | Bersamaan | Satu panggilan per akun |
 | Stop | Di Vercel, rute ini punya fungsi sendiri dengan `supportsCancellation`; tanpa itu putusnya pengunjung tidak pernah sampai |
-| Batas | `maxTokens` 700 ditambah 3.000 untuk model yang selalu bernalar, badan 32 KB (512 KB untuk Ask the Lab, yang mengirim ulang seluruh percakapan), 60 panggilan per jam per akun lewat `hit_rate_limit`. Bila Supabase mati, batas ini dilewati dan batas penyedia tetap berlaku. |
+| Batas | `maxTokens` 700 ditambah 3.000 untuk model yang selalu bernalar, badan 32 KB (512 KB untuk Ask the Lab, yang mengirim ulang seluruh percakapan), 60 panggilan per jam per akun dan 240 per alamat, dihitung di memori server (SDD bagian 7) |
 
 **Bukan proksi umum.** Server menolak permintaan yang pesan `system` pertamanya tidak **memuat** salah satu blok aturan tetap dari `engine`. Untuk Ask the Lab, SDK membungkus petunjuk dengan tanda acak, jadi yang dicari adalah isinya. `tools` hanya diterima untuk Ask the Lab dan hanya lima nama alat di AI-DESIGN bagian 9. Ini melindungi akun pengunjung dan memenuhi larangan OpenAI membuka API umum.
 
@@ -223,7 +223,7 @@ SDK AI Connect hanya punya `cachedInputTokens`. Isi dengan `cache_read`. Angka t
 | Enkripsi | AES-256-GCM dengan kunci turunan dari `ACCOUNT_COOKIE_SECRET`, nonce acak, dan nomor versi |
 | Umur | 12 jam. Tidak ada "ingat saya". |
 | Ukuran | Bila melebihi 3.500 byte, pecah menjadi beberapa cookie bernomor |
-| Database | **Tidak pernah** menyimpan kunci, token, atau kalimat ke AI |
+| Penyimpanan di server | Tidak ada penyimpanan tetap untuk kunci, token, atau kalimat ke AI. Token yang baru diperbarui tinggal paling lama 10 menit di memori server (bagian 4) |
 | Log | Hanya waktu, penyedia, model, jumlah token, status. Tidak pernah badan permintaan. |
 | Lintas situs | Semua `POST` dan `DELETE` memeriksa `Origin` |
 | Memutuskan | `DELETE /api/accounts` menghapus cookie, dan mencabut token bila penyedianya menyediakan caranya |
@@ -256,7 +256,7 @@ Go dirancang untuk agen coding dan lalu lintasnya dipantau. Memanggilnya dari ap
 | C2 | Stop di potongan pertama, tengah, akhir | Server tetap menjawab permintaan berikutnya |
 | C3 | Asal salah, tanpa cookie, cookie diubah, cookie kedaluwarsa, badan besar, `system` asing | Ditolak dengan kode yang benar |
 | C4 | Semua baris tabel galat | `status` dan `code` sampai ke SDK |
-| C5 | Kunci palsu dicari di balasan, HTML, log, database, dan hasil build | Tidak ditemukan |
+| C5 | Kunci palsu dicari di balasan, HTML, log, dan hasil build | Tidak ditemukan |
 | C6 | Aliran terbelah di tiap posisi byte | Hasil selalu sama |
 | C7 | SSO OpenCode dengan server tiruan: berhasil, ditolak, kedaluwarsa, `slow_down`, token diperbarui | Semua keadaan UI benar |
 | C8 | SSO ChatGPT dengan server tiruan: mode lokal, mode tayang disetujui, mode tayang belum disetujui, mode lokal di lingkungan `VERCEL` | Dua pertama berhasil; ketiga membuka panel; keempat ditolak |

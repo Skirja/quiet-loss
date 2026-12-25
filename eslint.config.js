@@ -5,14 +5,7 @@ import ts from 'typescript-eslint';
 
 // The web app has its own config in apps/web. This one covers packages and scripts.
 export default defineConfig(
-	globalIgnores([
-		'apps/**',
-		'data/**',
-		'supabase/**',
-		'ai_docs/**',
-		'**/node_modules/**',
-		'.tmp/**'
-	]),
+	globalIgnores(['apps/**', 'data/**', 'ai_docs/**', '**/node_modules/**', '.tmp/**']),
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,
 	prettier,

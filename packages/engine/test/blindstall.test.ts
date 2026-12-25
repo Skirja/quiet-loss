@@ -40,8 +40,7 @@ const answer = (fairness: number, guess: 'strong' | 'small'): TrialAnswer => ({
 	stimulus: 's',
 	fairness,
 	guess,
-	confidence: 1,
-	ms: 2000
+	confidence: 1
 });
 
 test('score', () => {

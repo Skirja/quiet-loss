@@ -1,10 +1,8 @@
-// The rules of The Blind Stall and The Reckoning (experiment E3).
+// The rules of The Blind Stall and The Reckoning.
 import type { Rng } from './rng.ts';
 import { otherSide, type Side } from './types.ts';
 
 export const DEALS_PER_ROUND = 5;
-/** Answers faster than this are left out of the planned analysis. */
-export const MIN_ANSWER_MS = 1500;
 
 export interface StimulusRef {
 	id: string;
@@ -44,7 +42,6 @@ export interface TrialAnswer {
 	fairness: number;
 	guess: Guess;
 	confidence: number;
-	ms: number;
 }
 
 export interface Truth {

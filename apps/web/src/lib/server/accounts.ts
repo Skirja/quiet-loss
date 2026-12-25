@@ -118,7 +118,7 @@ export async function freshAccount(
 
 /**
  * The name an account has in our limits. Connecting the same key again must not start a fresh
- * allowance. It is scrambled with our secret, and `allowed` scrambles it once more.
+ * allowance. It is scrambled with our secret, so the counter never holds the key.
  */
 export const limitName = (account: StoredAccount): string =>
 	account.kind === 'key'

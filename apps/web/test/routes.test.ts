@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net';
 import type { Cookies, RequestEvent } from '@sveltejs/kit';
 import { MOVE_SCHEMA, NARRATOR_RULES, NEGOTIATOR_RULES, parseMove } from '@quiet-loss/engine';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import type { StoredAccount } from '../src/lib/server/account-cookie.js';
 import { startFakeProviders, type FakeProviders, type Kind } from '../e2e/fake-providers.ts';
 import {
 	Fake,
@@ -78,10 +79,6 @@ class TestCookies {
 async function serve(env: Record<string, string> = {}, origin?: string): Promise<App> {
 	vi.resetModules();
 	vi.doMock('$app/env/private', () => ({
-		SUPABASE_URL: '',
-		SUPABASE_SECRET_KEY: '',
-		RATE_LIMIT_SECRET: '',
-		CRON_SECRET: '',
 		ACCOUNT_COOKIE_SECRET: SECRET,
 		CHATGPT_HOSTED_APPROVED: 'false',
 		OPENAI_SIWC_CLIENT_ID: '',
@@ -194,7 +191,6 @@ afterEach(async () => {
 	apps = [];
 	vi.useRealTimers();
 	vi.restoreAllMocks();
-	vi.doUnmock('#lib/server/supabase.js');
 	vi.unstubAllGlobals();
 
 	// C5, after every single test: whatever secret reached a provider reached nobody else.
@@ -690,29 +686,39 @@ describe('one answer at a time per account', () => {
 		expect((await site.chat()).status).toBe(200);
 	});
 
-	test('the hourly limit answers site_busy, holds no address and lets go of the account', async () => {
-		const app = await visitor();
-		const hits: { p_key: string; p_limit: number; p_seconds: number }[] = [];
-		let answer: { data: boolean | null; error: object | null } = { data: false, error: null };
-		vi.doMock('#lib/server/supabase.js', () => ({
-			database: () => ({
-				rpc: (_: string, args: (typeof hits)[0]) => {
-					hits.push(args);
-					return { abortSignal: () => Promise.resolve(answer) };
-				}
-			})
-		}));
-		const { site } = await serve({ RATE_LIMIT_SECRET: 'FIXTURE rate limit secret, long enough' });
-		for (const [name, value] of app.site.jar) site.jar.set(name, value);
-
-		expect((await site.chat()).error).toMatchObject({ status: 429, code: 'site_busy' });
-		expect(hits).toMatchObject([{ p_limit: 60, p_seconds: 3600 }]);
-		expect(hits[0]?.p_key).toMatch(/^[\da-f]{64}$/);
-		expect((await site.connect('openai', fakeKey('ok'))).status).toBe(429);
-		expect((await site.call('POST', '/api/accounts/opencode/start')).status).toBe(429);
-
-		answer = { data: null, error: { message: 'FIXTURE: the database is away' } };
+	test('the hourly limits answer site_busy and end after an hour', async () => {
+		const key = fakeKey('ok');
+		const { site } = await visitor({ secret: key });
+		const { allowed } = await import('#lib/server/rate-limit.js');
+		const { limitName } = await import('#lib/server/accounts.js');
+		const name = limitName({ kind: 'key', provider: 'opencode-go', secret: key } as StoredAccount);
+		for (let i = 1; i < 60; i++) allowed('ai', name, 60);
 		expect((await site.chat()).status).toBe(200);
+		expect((await site.chat()).error).toMatchObject({ status: 429, code: 'site_busy' });
+
+		// The same address with another account may still ask, until the address is full too.
+		const other = new Site(site.address);
+		plant(other, SECRET, { provider: 'opencode-go', secret: fakeKey('ok') });
+		expect((await other.chat()).status).toBe(200);
+		while (allowed('ai-address', '127.0.0.1', 240));
+		expect((await other.chat()).error).toMatchObject({ status: 429, code: 'site_busy' });
+
+		// Refused questions have not kept the accounts busy either.
+		setClock(Date.now() + HOUR);
+		expect((await site.chat()).status).toBe(200);
+		expect((await other.chat()).status).toBe(200);
+	});
+
+	test('one address can only try so many keys and sign-ins an hour', async () => {
+		const { site } = await serve();
+		for (const [what, path, options] of [
+			['key', '/api/accounts/key', { json: { provider: 'openai', key: fakeKey('ok') } }],
+			['opencode', '/api/accounts/opencode/start', {}]
+		] as const) {
+			expect((await site.call('POST', path, options)).status, what).toBe(200);
+			for (let i = 1; i < 60; i++) await site.call('POST', path, options);
+			expect((await site.call('POST', path, options)).status, what).toBe(429);
+		}
 	});
 });
 

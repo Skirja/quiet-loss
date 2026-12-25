@@ -13,6 +13,5 @@ export * from './prompts/lab.ts';
 export * from './seat.ts';
 export * from './talkdown.ts';
 export * from './merchants.ts';
-export * from './room.ts';
 export * from './blindstall.ts';
 export * from './market.ts';

@@ -6,7 +6,7 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 
 ## M0 dan M1
 
-- `pnpm run doctor`: Docker hidup, `OPENCODE_GO_API_KEY` ada, Supabase lokal bisa dinyalakan.
+- `pnpm run doctor`: `OPENCODE_GO_API_KEY` ada.
 - 100.000 permainan acak per mode (`gate`, `split`): nol pelanggaran, dan di `split` nol angka lain di `say`.
 - **Ditemukan:** pembuat permainan acak yang pertama hanya mencapai sekitar 70 kesepakatan per 25.000 permainan, jadi hampir tidak menguji penjaga. Diperbaiki dengan usulan di sekitar batas.
 - **Ditemukan dari makalah:** kurva `split` yang lama tidak mungkin sepakat di barang E2. Diperbaiki sebelum `prereg-v1`.
@@ -42,9 +42,7 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 
 ## M7
 
-- Dua browser dengan Supabase dan Realtime lokal sungguhan: undangan, segel, tawar-menawar, jabat tangan, membuka batas, orang ketiga, tautan salah, muat ulang, koneksi putus, Realtime mati, pesan ganda, dan dua penulis bersamaan.
-- Kabar sampai dalam dua detik lewat Realtime, dan tetap sampai lewat pertanyaan berkala bila Realtime mati.
-- pgTAP: 27 dari 27.
+- Ruang berdua dengan Supabase. Dihapus 25 Desember 2026, lihat [DECISIONS.md](DECISIONS.md). Catatan ujinya ada di riwayat git.
 
 ## M8
 
@@ -56,7 +54,7 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 ## M9
 
 - Dimainkan ulang oleh agen peninjau yang belum pernah melihatnya, di empat ukuran layar. 16 temuan, semuanya diperbaiki.
-- Papan ketik saja: The Blind Stall, The Talk-Down, The Market sendirian, dan The Market berdua.
+- Papan ketik saja: The Blind Stall, The Talk-Down, dan The Market.
 - axe tanpa pelanggaran serius di tiap layar yang diuji.
 - Halaman depan: 69,6 KB JavaScript (gzip), LCP sekitar 1,1 detik pada 4G lambat dan CPU empat kali lebih lambat.
 - **Ditemukan oleh `pnpm verify` terakhir dan diperbaiki:** Stop yang ditekan setelah balasan dibuka tetapi sebelum potongan pertama tidak menghentikan penyedia. `vite preview` menahan tanda putus sampai byte pertama terkirim. Server sekarang mengirim satu baris kosong saat balasan dibuka, dan ada uji tetap untuk kedua sisi saat itu.
@@ -65,7 +63,6 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 
 - Delapan sub agent membaca seluruh repo, dua lagi mencari yang terlewat. 25 temuan dilaporkan dan semuanya diperbaiki, bersama sejumlah temuan kecil di alat lab dan skrip.
 - Perbaikannya ditinjau lagi oleh tiga sub agent. Mereka menemukan 25 hal, sebagian kecil, termasuk dua yang ditimbulkan perbaikan itu sendiri: fokus tidak kembali ke kotak teks di The Talk-Down, dan masuk lewat web yang terlupakan saat jendela mendapat fokus. Semuanya diperbaiki.
-- Uji baru: satu sisi ruang berdua melawan aturan aslinya dengan koneksi yang putus di tiap titik (`apps/web/test/room-client.test.ts`), serta uji browser untuk tautan yang ditempel ulang, akun yang mati di tengah permainan, dan jawaban yang dihapus dari halaman Privacy.
 - **Belum diuji:** tanda tangan Gemini dan `supportsCancellation` hanya mengikuti dokumentasi. Keduanya butuh akun Gemini dan Vercel.
 
 ## Rupa kartun 1930-an
@@ -79,7 +76,7 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 ## How to Play
 
 - Halaman `/how-to-play` dicoba di 390 dan 1440 px, tanpa JavaScript, dengan axe, dan sampai AI tersambung di sana lalu dipakai di The Market (penyedia tiruan).
-- Dua sub agent mencoba membantah tiap kalimatnya dengan kode. Enam pernyataan keliru dan delapan hal yang terlewat ditemukan. Yang keliru diperbaiki, yang penting ditambahkan, misalnya batas 10 menit untuk menyegel di ruang berdua.
+- Dua sub agent mencoba membantah tiap kalimatnya dengan kode. Enam pernyataan keliru dan delapan hal yang terlewat ditemukan. Yang keliru diperbaiki, yang penting ditambahkan.
 - **Ditemukan dan diperbaiki:** setelah persetujuan, lembar akun tidak menawarkan jawaban gratis TensorPass sama sekali. Sekarang ada tombol **Use free answers** di The Talk-Down. **Belum diuji**, karena membutuhkan site key TensorPass.
 
 ## Alur baru: langsung bermain, AI Wallet didahulukan
@@ -92,3 +89,11 @@ Catatan M2 sampai M9 ditulis bersama menjelang akhir, bukan tepat setelah tiap m
 - **Diketahui dan dibiarkan:** Ask the Lab memakai elemen AI Connect, yang selalu memilih AI Wallet bila terpasang; halamannya mengatakan itu. Masuk ChatGPT dari `localhost` pindah ke `127.0.0.1` dan kehilangan kalimat yang sudah ditulis.
 - Hasil akhir: `pnpm check` lulus (182 + 225 uji unit), `pnpm e2e` lulus dengan Supabase lokal (95 uji di 1440 px, 65 di 390 px), dan 7.913 berkas build bersih. Halaman depan: sekitar 87 KB JavaScript, LCP sekitar 1,1 detik. `pnpm db:test` tidak dijalankan karena basis data tidak berubah.
 - Uji browser kini berjalan sekali per ukuran layar, masing-masing dengan server sendiri, karena bersama-sama melewati batas 60 percobaan API key per jam. Batasnya sendiri tidak diubah.
+
+## Supabase dihapus
+
+- Yang dihapus: ruang berdua, pengiriman jawaban The Blind Stall, cron, dan basis data. Prompt, barang, analisis, dan data tidak disentuh.
+- Tiga sub agent meninjau perubahannya dan satu lagi memeriksa temuan mereka. Yang benar diperbaiki: alamat ruang lama masih diterima setelah masuk ChatGPT, kode dan komentar yang tersisa, serta kalimat yang seolah E3 pernah dijalankan.
+- **Ditemukan dan diperbaiki:** satu uji masih mencari kotak centang pengiriman jawaban. Gantinya memastikan tidak ada jawaban yang keluar dari browser.
+- Hasil akhir: `pnpm check` lulus (159 + 207 uji unit), `pnpm e2e` lulus (84 uji di 1440 px, 54 di 390 px), dan 7.735 berkas build bersih. Uji yang berkurang hanya milik fitur yang dihapus.
+- `pnpm ai:play` dengan OpenCode Go asli: satu permainan The Talk-Down dan satu The Market selesai.

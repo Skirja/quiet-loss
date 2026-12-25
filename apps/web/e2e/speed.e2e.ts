@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 
 // On Lighthouse's slow 4G numbers: 1.6 Mbit/s, 150 ms, a CPU four times slower.
-test('the front page is small and fast, and brings no AI or database code', async ({ page }) => {
+test('the front page is small and fast, and brings no AI code', async ({ page }) => {
 	const client = await page.context().newCDPSession(page);
 	await client.send('Network.enable');
 	await client.send('Network.emulateNetworkConditions', {
@@ -37,6 +37,5 @@ test('the front page is small and fast, and brings no AI or database code', asyn
 	expect(total).toBeLessThan(120 * 1024);
 	expect(lcp).toBeGreaterThan(0);
 	expect(lcp).toBeLessThan(2000);
-	for (const { url, text } of loaded)
-		expect(/aiwallet:announce|RealtimeClient/.test(text), url).toBe(false);
+	for (const { url, text } of loaded) expect(text.includes('aiwallet:announce'), url).toBe(false);
 });

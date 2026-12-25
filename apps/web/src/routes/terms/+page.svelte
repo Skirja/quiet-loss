@@ -23,8 +23,8 @@
 	<p>Coins have no value. Nothing here is an offer to buy or sell.</p>
 	<h2>AI can be wrong</h2>
 	<p>Agents may say untrue things. Don't rely on them for real deals.</p>
-	<h2>The experiment</h2>
-	<p>Sharing your answers is optional and can be undone.</p>
+	<h2>Your answers</h2>
+	<p>What you answer in The Blind Stall stays in your browser. We don't collect it.</p>
 	<h2>Leaving</h2>
 	<p>Disconnect removes the cookie. You can also revoke access in your provider's settings.</p>
 	<p><a href="/privacy">What we store, and for how long</a></p>

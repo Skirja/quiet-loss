@@ -1,5 +1,5 @@
 // Everything the site says about results comes from data/published, written by `pnpm lab`. Vite
-// bundles the files at build time, so nothing here needs a file system or a database.
+// bundles the files at build time, so nothing here needs a file system.
 import type { Findings, ReplayEntry, ReplayFile, Reveal, StimulusSet } from '@quiet-loss/lab';
 
 interface DataFile {

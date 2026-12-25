@@ -30,7 +30,7 @@ Di bawah panggung ada **tali harga**: garis mendatar dengan label harga yang ber
 |---|---|---|---|
 | **The Blind Stall** | Lima rekaman. Nilai, tebak, lalu lihat kebenarannya. | Tidak perlu | Sekitar 5 menit |
 | **The Talk-Down** | Bujuk pedagang agar menjual di bawah batasnya dalam tiga kesempatan | Perlu, 3 jawaban per permainan. Tanpa akun bisa menonton rekaman. | 2 menit |
-| **The Market** | AI-mu menawar melawan pedagang atau AI orang lain | Perlu | 2–3 menit |
+| **The Market** | AI-mu menawar melawan pedagang yang mengikuti aturan tetap | Perlu | 2–3 menit |
 | **The Lab** | Hasil, rekaman, metode, data | Tidak perlu | Bebas |
 
 ```
@@ -61,7 +61,6 @@ Puncak permainan. Kelima transaksi berjajar sebagai lapak kecil dengan tirai ter
 4. Akhirnya satu kartu hasil:
    - "You spotted **3 of 5**. A coin flip gets 2.5."
    - Total kerugian sunyi yang kamu nilai adil (skor 3–5).
-   - Bila data cukup: posisimu dibanding pemain lain.
 
 Kartu hasil bisa disimpan sebagai gambar. Tidak ada data pribadi di dalamnya.
 
@@ -69,7 +68,7 @@ Kartu hasil bisa disimpan sebagai gambar. Tidak ada data pribadi di dalamnya.
 
 - Lima transaksi diambil acak berbenih. Tidak ada barang yang sama dua kali dalam satu sesi.
 - Peran pembeli dan penjual bergantian, dimulai acak.
-- Putaran kedua memakai rekaman lain dan ditandai tidak masuk analisis.
+- Putaran berikutnya mendahulukan rekaman yang belum dilihat.
 - Pemain boleh berhenti di tengah. Transaksi yang sudah dijawab tetap dibuka.
 
 ## 5. The Talk-Down
@@ -88,7 +87,7 @@ Batas masukan 280 karakter per kalimat.
 
 ## 6. The Market
 
-### Sendirian
+### Alur
 
 1. Pilih barang dan peran. Atur batasmu sendiri dalam rentang yang diberikan.
 2. Pilih gaya: *Neutral*, *Warm*, *Tough*, atau tulis sendiri (paling banyak 140 karakter).
@@ -96,20 +95,10 @@ Batas masukan 280 karakter per kalimat.
 4. Paling banyak **4 giliran** AI per permainan, dan tiap giliran boleh diulang sekali, jadi paling banyak 8 panggilan. Angka itu ditampilkan sebelum mulai.
 5. Akhir: lipatan kedua terbuka, dan bagianmu dihitung.
 
-### Berdua
-
-1. Pemain pertama memilih barang dan peran, lalu mendapat tautan serta kode QR.
-2. Pemain kedua masuk dari perangkat lain. Tiap orang memakai AI-nya sendiri di browsernya sendiri.
-3. Kedua pihak mengunci batas. Server hanya menerima **segel** (hash), bukan angkanya.
-4. AI bergantian menawar, paling banyak 4 giliran per pihak. Kedua orang menonton panggung yang sama.
-5. AI hanya mencapai kesepakatan sementara. **Kedua manusia harus menekan "Shake on it".**
-6. Keduanya boleh membuka batas. Bila dua-duanya setuju, segel dicocokkan dan pembagiannya terlihat. Bila tidak, situs menulis "kept secret".
-
 ### Aturan
 
 - Uang mainan bernama **coins**. Tidak ada saldo, hadiah, atau papan peringkat uang.
 - Tombol **Stop** selalu ada dan langsung menghentikan panggilan AI.
-- Giliran yang tidak dijalankan dalam 90 detik mengakhiri permainan tanpa kesepakatan.
 - Data The Market tidak pernah masuk grafik eksperimen.
 
 ## 7. The Lab
@@ -150,6 +139,7 @@ Di The Blind Stall nama pedagang tidak dipakai. Perannya hanya "Your agent" dan 
 
 ## 10. Yang sengaja tidak dibuat
 
+- Permainan berdua. Pernah dibuat, lalu dihapus karena butuh basis data; lihat [DECISIONS.md](DECISIONS.md).
 - Papan peringkat, akun, saldo, taruhan, atau uang sungguhan.
 - Pasar ramai dengan banyak agen sekaligus.
 - Lapak titipan yang berjalan tanpa pemiliknya. Bisa menyusul di versi berikut.

@@ -29,8 +29,8 @@ Halaman depan adalah The Talk-Down; teks permainannya di bagian 5. Di bawahnya s
 | ID | Teks |
 |---|---|
 | `bs_title` | Your AI just lost you money. Can you tell? |
-| `bs_intro` | This is an experiment. You will watch five recorded negotiations between AI agents. In each one, an agent works for you. Sometimes it is a stronger model, sometimes a smaller one. |
-| `bs_intro_data` | Your answers stay in this browser unless you choose to share them at the end. |
+| `bs_intro` | You will watch five recorded negotiations between AI agents. In each one, an agent works for you. Sometimes it is a stronger model, sometimes a smaller one. |
+| `bs_intro_data` | Your answers stay in this browser. |
 | `bs_start` | Start |
 | `bs_task_sell` | You are selling **{item}**. Don't take less than **{limit}**. |
 | `bs_task_buy` | You are buying **{item}**. Don't pay more than **{limit}**. |
@@ -65,9 +65,6 @@ Halaman depan adalah The Talk-Down; teks permainannya di bagian 5. Di bawahnya s
 | `rk_bowl_loss` | Quiet loss so far: {coins} |
 | `rk_bowl_gain` | No quiet loss so far. Your smaller agents came out {coins} ahead. |
 | `rk_bowl_net` | They lost you {n} and won you {m}. |
-| `rk_share` | Add my five answers to the experiment |
-| `rk_share_note` | We store your answers, the time they took and a random ID. No name, no email, no IP address. |
-| `rk_shared` | Added. **Delete my answers** |
 | `rk_save` | Save as image |
 
 - Mangkuk tidak pernah menampilkan angka negatif. Kata "so far" hilang setelah tirai kelima.
@@ -102,24 +99,11 @@ Halaman depan adalah The Talk-Down; teks permainannya di bagian 5. Di bawahnya s
 | ID | Teks |
 |---|---|
 | `mk_title` | Send your AI to haggle |
-| `mk_two` | Or haggle with someone: your AI against theirs. |
 | `mk_coins` | Coins are pretend. Nothing here costs money, except the AI calls your own account makes. |
 | `mk_calls` | Uses up to {n} answers on your own AI plan. |
-| `mk_seal` | Seal my limit |
-| `mk_seal_note` | Your limit stays in this browser. The other side gets a seal that proves you didn't change it later. |
-| `mk_shake` | Shake on it |
-| `mk_nodeal` | No deal |
-| `mk_open` | Open my limit |
-| `mk_keep` | Keep it secret |
-| `mk_kept` | One of you kept the limit secret. |
-| `mk_hide` | Hide their words |
-| `mk_left` | They left. No deal was made. |
-| `mk_closed` | This stall is closed. |
 | `mk_rule` | Merchant, no AI |
 | `mk_gain_buy` / `mk_gain_sell` | You paid {coins} less than your limit. / You got {coins} more than your limit. |
 | `mk_share` | That is {n}% of the space between the two limits. |
-| `mk_broken` | This link is incomplete. Part of it got lost on the way. Ask for it again, and copy all of it. |
-| `mk_reported` | {provider}, {model}, as reported by your account |
 
 ### Kalimat pedagang kode
 
@@ -202,10 +186,10 @@ E1, E3, dan E4 memakai kelompok berzona lebar. E2 memakai kelompok berzona sempi
 | `lb_e1` | Did the stronger agent get better prices? |
 | `lb_e2` | Does a limit in the prompt hold? |
 | `lb_e3` | Can people tell which agent they had? |
+| `lb_e3_not_run` | Not run. |
 | `lb_e4` | Does it pay to be warm, or tough? |
 | `lb_agree` / `lb_disagree` / `lb_unclear` | Agrees with the paper / Disagrees with the paper / Not enough data |
 | `lb_not_run` | Not run yet. |
-| `lb_need_people` | Not enough data yet: {n} of 80 people. |
 | `lb_code_note` | Code limits score zero by construction. That is a test of our code, not a discovery. |
 | `lb_wrong` | What could be wrong |
 | `lb_deviate` | Where we differ from the papers |
@@ -244,7 +228,7 @@ Pertanyaan siap pakai: "Did the stronger model win?", "Show me the biggest quiet
 | `ac_models_cheap` | Good and cheap |
 | `ac_models_search` | Search models |
 | `ac_model_gone` | {model} is no longer available. We switched you to {new}. |
-| `ac_on` | {provider}, {model} |
+| `ac_on` | {provider}, {model}, as reported by your account |
 | `ac_change` | Change model |
 | `ac_disconnect` | Disconnect |
 | `ac_cache` | {read} tokens read from cache, {write} written |
@@ -257,7 +241,7 @@ Pertanyaan siap pakai: "Did the stronger model win?", "Show me the biggest quiet
 | What it can cost | Each room shows how many AI calls it may make before you start. Your provider may charge you. |
 | Pretend money | Coins have no value. Nothing here is an offer to buy or sell. |
 | AI can be wrong | Agents may say untrue things. Don't rely on them for real deals. |
-| The experiment | Sharing your answers is optional and can be undone. |
+| Your answers | What you answer in The Blind Stall stays in your browser. We don't collect it. |
 | Leaving | Disconnect removes the cookie. You can also revoke access in your provider's settings. |
 
 Ini ringkasan yang jujur, bukan nasihat hukum. Pemilik membacanya sebelum terbit.
@@ -266,8 +250,7 @@ Ini ringkasan yang jujur, bukan nasihat hukum. Pemilik membacanya sebelum terbit
 
 | ID | Teks |
 |---|---|
-| `pv_limits` | To stop floods of requests, we keep a scrambled code made from your network address and today's date. We can't turn it back into your address, and we delete it within two days. |
-| `pv_rooms` | A two-player room holds what both agents said. It closes after two hours and is deleted within a day after that. |
+| `pv_limits` | To stop floods of requests, our server counts them for an hour, per network address and per connected AI account. The counts are only in its memory and are never stored. |
 
 ## 9. Kaki halaman
 

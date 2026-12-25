@@ -1,4 +1,4 @@
-// What one browser remembers about the experiment, across tabs and lost replies.
+// What one browser remembers about The Blind Stall between rounds.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ITEMS } from '@quiet-loss/engine';
 import { BlindStall } from '../src/lib/blindstall/game.svelte.js';
@@ -12,7 +12,6 @@ const stimuli = ITEMS.slice(0, 12).flatMap(({ id }) =>
 		price: 50
 	}))
 );
-let reply: () => Promise<Response>;
 const storage = () => {
 	const values = new Map<string, string>();
 	return {
@@ -27,11 +26,8 @@ beforeEach(() => {
 	vi.stubGlobal('fetch', (url: string) =>
 		url === '/data/stimuli.json'
 			? Promise.resolve(Response.json({ schema: 1, version: 'v', stimuli }))
-			: url.startsWith('/api/trials')
-				? reply()
-				: Promise.resolve(Response.json({}))
+			: Promise.resolve(Response.json({}))
 	);
-	reply = () => Promise.resolve(Response.json({ ok: true }));
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -48,36 +44,24 @@ function play(game: BlindStall): void {
 	}
 }
 
-test('two tabs never play the same round, and forget nothing of each other', async () => {
+const ids = (game: BlindStall) => game.deals.map((d) => d.id);
+
+test('two tabs know which recordings the other one has shown', async () => {
 	const [a, b] = [await open(), await open()];
 	play(a);
 	play(b);
-	expect([a.round, b.round]).toEqual([1, 2]);
-	expect([await a.share(), await b.share()]).toEqual(['ok', 'ok']);
-	expect((await open()).browser).toMatchObject({ rounds: 2, shared: [1, 2], unsure: [] });
-	expect(await a.unshare()).toBe(true);
-	expect((await open()).browser).toMatchObject({ shared: [], unsure: [] });
+	expect(ids(a)).toHaveLength(5);
+	expect(ids(b).filter((id) => ids(a).includes(id))).toEqual([]);
 });
 
-test('answers whose reply got lost can still be deleted', async () => {
+test('a browser that refuses to remember still gets other recordings in the next round', async () => {
+	const refuse = () => {
+		throw new Error('SecurityError');
+	};
+	vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
 	const game = await open();
 	play(game);
-	reply = () => Promise.reject(new TypeError('network error'));
-	expect(await game.share()).toBe('failed');
-	expect((await open()).browser).toMatchObject({ shared: [], unsure: [1] });
-	// A clear no means that nothing was stored.
-	reply = () => Promise.resolve(new Response('', { status: 429 }));
-	expect(await game.share()).toBe('busy');
-	expect((await open()).browser.unsure).toEqual([]);
-});
-
-test('an answer after a long lunch is still one the database takes', async () => {
-	vi.useFakeTimers({ toFake: ['performance'] });
-	const game = await open();
-	game.start();
-	game.go('ask');
-	vi.advanceTimersByTime(4 * 3_600_000);
-	game.answer(4, 'small', 1);
-	vi.useRealTimers();
-	expect(game.answers[0]?.ms).toBe(3_600_000);
+	const first = ids(game);
+	play(game);
+	expect(ids(game).filter((id) => first.includes(id))).toEqual([]);
 });

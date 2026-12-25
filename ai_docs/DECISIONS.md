@@ -15,8 +15,6 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Dua giliran hilang beruntun dihitung juga per pihak | "Berturut-turut" punya dua arti; pihak yang tidak pernah menjawab juga harus berakhir | Hanya urutan bersama |
 | 2026-12-24 | Cadangan pasangan model: MiMo didahulukan dari DeepSeek | Satu generasi; DeepSeek Flash yang baru mengungguli Pro di kartunya sendiri | Urutan lama |
 | 2026-12-24 | Lab dan situs memakai `opencode.ai/inference/go/...` | Alamat di dokumentasi sekarang; `zen/go/v1` adalah alamat lama | `zen/go/v1` |
-| 2026-12-24 | Langkah manusia di ruang berdua dibatasi 10 menit | Ruang tidak boleh menggantung, dan 90 detik terlalu singkat untuk orang | Tanpa batas |
-| 2026-12-24 | Setelah kedua orang berjabat tangan, kesepakatan tetap berlaku walau salah satu pergi | Yang tersisa hanya membuka batas | Membatalkan kesepakatan |
 | 2026-12-24 | Suhu tidak dikirim ke model mana pun di lab | Tidak semua model mendukungnya; bawaan penyedia berlaku sama untuk semua sel | Menetapkan suhu 0 |
 | 2026-12-24 | Pasangan `hy4` dan `hy4-flash` dipakai | Kartu model: 770B dan 220B. Uji coba: 100% jawaban terbaca untuk keduanya | Pasangan cadangan tidak diperlukan |
 | 2026-12-24 | Semua variabel lingkungan bersifat pilihan | Yang kosong mematikan bagiannya saja, jadi The Blind Stall dan The Lab tetap jalan (N-07) | Wajib saat build, seperti contoh dokumentasi |
@@ -31,8 +29,6 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-24 | Rekaman halaman depan diambil dari E4 | Bukan bahan The Blind Stall, jadi tidak membocorkan apa pun | Memakai salah satu bahan E3 |
 | 2026-12-24 | Tautan "Source code" berasal dari `PUBLIC_SOURCE_URL` | Repo belum terbit; alamatnya tidak boleh dikarang | Menebak alamat GitHub |
 | 2026-12-24 | `data/raw/allowance.json` tidak masuk git | Berisi pemakaian langganan pemilik | Menyimpannya bersama data |
-| 2026-12-24 | Token tamu dibuat di browser tamu | Balasan `join` yang hilang tidak lagi mengunci tamu di luar | Token dari server, dikirim sekali |
-| 2026-12-24 | Pesan ke ruang yang sudah selesai dijawab dengan akhirnya | Orang harus melihat hasilnya, bukan "This stall is closed" | Galat `closed` |
 | 2026-12-24 | Rute chat punya fungsi Vercel sendiri dengan pembatalan | Vercel bisa mengakhiri fungsi seketika; rute lain harus selesai | Pembatalan untuk semua rute |
 | 2026-12-24 | Meninggalkan The Market atau The Talk-Down menghentikan AI | Tidak ada lagi yang bisa menekan Stop | Terus bermain di latar belakang |
 | 2026-12-24 | Model `-pro` dan `chat-latest` tidak ditawarkan di akun OpenAI | Menolak `effort` rendah, dan `-pro` bisa berpikir lebih lama dari batas 90 detik | `effort` khusus per model |
@@ -50,3 +46,6 @@ Keputusan yang diambil agen saat bekerja sendiri. Terbaru di bawah.
 | 2026-12-25 | Jawaban gratis TensorPass dimatikan | Keputusan pemilik: setiap orang memakai langganannya sendiri | Tiga jawaban gratis per hari |
 | 2026-12-25 | Teks situs hanya menyebut ChatGPT sebagai contoh langganan di AI Wallet | AI-DESIGN bagian 8: jangan menyarankan langganan Claude. Rencana semula menyebut Claude dan Gemini; aturan ini menang | Menyebut Claude, Gemini, dan Grok |
 | 2026-12-25 | Repo diterbitkan di GitHub, dan Vercel menerbitkan situs dari `main` | Kode terbuka adalah syarat ChatGPT, dan kunci tidak mungkin ikut terunggah | `vercel deploy` dari komputer |
+| 2026-12-25 | Supabase dihapus, bersama ruang berdua dan pengiriman jawaban The Blind Stall | Permintaan pemilik. Situs tayang tidak pernah memakainya, dan kode yang mati hanya membingungkan pembaca. Keputusan khusus ruang berdua ikut dihapus dari daftar ini | Membiarkannya mati tetapi tetap ada |
+| 2026-12-25 | E3 ditulis "Not run", bukan "belum cukup data" | Tanpa pengumpulan jawaban, datanya tidak akan pernah ada. Rencana yang dikunci tidak diubah | Menghapus E3 dari situs, yang menyembunyikan bagian rencana yang tidak dijalankan |
+| 2026-12-25 | Pembatas laju menghitung di memori server | Menahan banjir tanpa layanan tambahan. Baru sekarang batas ini berlaku di situs tayang, karena versi lama butuh basis data. Tiap fungsi Vercel hanya mengenal hitungannya sendiri | Tanpa batas, atau layanan penyimpanan lain |

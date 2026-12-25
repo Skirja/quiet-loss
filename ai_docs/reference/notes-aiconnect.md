@@ -307,7 +307,7 @@ export declare const LOCAL_CONNECT_SOURCES: readonly string[];
 
 | Arahan | Isi | Untuk |
 |---|---|---|
-| `connect-src` | `'self' https://openrouter.ai https://plan.tensorpass.app` + `LOCAL_CONNECT_SOURCES` + Supabase | [DOK] README. Beacon juga lewat sini. |
+| `connect-src` | `'self' https://openrouter.ai https://plan.tensorpass.app` + `LOCAL_CONNECT_SOURCES` | [DOK] README. Beacon juga lewat sini. |
 | `script-src` | `'self'` cukup bila elemen dibundel sendiri. `eval` dan `new Function` tidak ditemukan di berkasnya. | [KODE] |
 | `style-src` | `<aiconnect-chat>` membuat dua `<style>` lewat JavaScript tanpa nonce. Butuh hash di bawah atau `'unsafe-inline'`. | [KODE] |
 | `img-src` | `'self' data:`, karena lambang penyedia adalah SVG `data:` | [KODE] |

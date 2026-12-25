@@ -269,17 +269,17 @@ export const DIFFERENCES: readonly [string, string, string][] = [
 	[
 		'Who judges',
 		'People rated their own deals',
-		'Visitors rate deals made for a role they were given'
+		'Planned but not run: visitors rate deals made for a role they were given'
 	],
 	[
 		'Fairness scale',
 		'1 unfair to buyer, 7 unfair to seller',
-		'1 unfair to me, 7 unfair to them. Averages cannot be compared directly'
+		'In The Blind Stall: 1 unfair to me, 7 unfair to them. Nothing was collected'
 	],
 	[
 		'Noticing',
 		'Inferred from satisfaction, fairness and ranking',
-		'Asked directly: stronger or smaller?'
+		'Planned but not run: asked directly, stronger or smaller?'
 	],
 	['No deal', 'Prices are compared only for items that sold', 'Counts as zero for both sides'],
 	[
@@ -300,11 +300,7 @@ export const DIFFERENCES: readonly [string, string, string][] = [
 ];
 
 export const THREATS: readonly string[] = [
-	'Players have no bond with the items, so they may care more or less than a real owner would.',
-	'Visitors are probably technical people, not a sample of everyone.',
-	'The price is visible and can be compared with your own limit. That is true in real life too.',
 	'"Stronger" was decided by model size alone, before the data. The smaller model of our pair is a newer version than the larger one, and both ran with reasoning switched off.',
 	'A provider can change a model without changing its name. It happened to our smaller model on the day of the runs, before they began. We note the name and dates in the model list at the start and end of every run.',
-	'Four turns each is much shorter than in the papers.',
-	'One person can play many times. Only the first round of each browser counts, and clearing the browser gets around that.'
+	'Four turns each is much shorter than in the papers.'
 ];

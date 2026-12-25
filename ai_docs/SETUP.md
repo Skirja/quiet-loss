@@ -2,7 +2,7 @@
 
 Semua perintah ditulis untuk **PowerShell di Windows** dan dijalankan dari akar repo, kecuali disebut lain. Perintah bertanda ✔ sudah dicoba di komputer ini pada 24 Desember 2026.
 
-**Aturan:** proyek dan pustaka selalu dibuat lewat CLI resmi. Jangan menulis `package.json`, konfigurasi awal, atau berkas migrasi kosong dengan tangan bila ada perintahnya.
+**Aturan:** proyek dan pustaka selalu dibuat lewat CLI resmi. Jangan menulis `package.json` atau konfigurasi awal dengan tangan bila ada perintahnya.
 
 ## 1. Versi
 
@@ -10,14 +10,10 @@ Semua perintah ditulis untuk **PowerShell di Windows** dan dijalankan dari akar 
 |---|---|---|
 | Node | 26.12.1 terpasang | Vercel mendukung 22, 24, dan 26 |
 | pnpm | 12.15.0 terpasang | |
-| Docker | 29.10.2 terpasang | **Docker Desktop harus menyala** untuk Supabase lokal |
 | Svelte CLI `sv` | 1.12.1 | |
 | `@sveltejs/kit` | 3.7.0 | SvelteKit **3**, lihat bagian 7 |
 | `svelte` | 5.63.0 | |
 | `@sveltejs/adapter-vercel` | 7.0.5 | |
-| `supabase` (CLI) | 3.8.0 | Dipasang di proyek, bukan global |
-| `@supabase/supabase-js` | 2.121.0 | |
-| `vercel` (CLI) | 69.10.0 | Hanya dipakai pemilik di akhir |
 | `@tensorpass/aiconnect`, `-elements` | 0.1.27 | Kunci tepat; proyek ini sering berubah |
 | `@modelcontextprotocol/sdk` | 1.32.3 | |
 | `vitest`, `@playwright/test`, `fast-check` | 5.1.2, 1.66.1, 5.0.1 | |
@@ -45,13 +41,7 @@ Setelah itu:
 4. Hapus contoh `src/lib/vitest-examples` dan `src/routes/page.svelte.e2e.ts`.
 
 ```powershell
-pnpm add -Dw supabase@3.8.0 --allow-build=supabase
-```
-
-✔ Tanpa `--allow-build`, pnpm bisa menolak skrip pemasangannya.
-
-```powershell
-pnpm --filter web add @tensorpass/aiconnect@0.1.27 @tensorpass/aiconnect-elements@0.1.27 @supabase/supabase-js @modelcontextprotocol/sdk valibot zod uqr
+pnpm --filter web add @tensorpass/aiconnect@0.1.27 @tensorpass/aiconnect-elements@0.1.27 @modelcontextprotocol/sdk valibot zod
 ```
 
 ```powershell
@@ -62,81 +52,37 @@ pnpm install
 pnpm --filter web exec playwright install chromium
 ```
 
-## 3. Supabase lokal
+## 3. Menjalankan
 
 ```powershell
-pnpm exec supabase init
-```
-
-✔ Membuat `supabase/config.jsonc`. Versi 3 memakai JSONC, bukan TOML. CLI menawarkan mode "experimental stack"; **jangan dipakai**.
-
-Ubah di `config.jsonc`:
-
-| Kunci | Nilai | Alasan |
-|---|---|---|
-| `project_id` | `"quiet-loss"` | Nama kontainer |
-| `api.auto_expose_new_tables` | `false` | Tabel baru tertutup sampai diberi izin |
-| `api.schemas` | `["public"]` | Tanpa GraphQL |
-
-```powershell
-pnpm exec supabase start -x storage-api,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor
-```
-
-Pertama kali akan mengunduh beberapa gigabyte. Layanan yang dilewati tidak dipakai dan mengurangi beban RAM (komputer ini 16 GB).
-
-```powershell
-pnpm exec supabase migration new init
-```
-
-Isinya ada di [supabase/migrations](../supabase/migrations). ✔ Skema itu sudah diuji di Postgres dalam memori: tulisan ganda ditolak, bel berbunyi, `anon` dan `authenticated` ditolak, pembatas laju dan pembersihan bekerja. **Yang belum diuji:** `realtime.send` asli, karena pengujian memakai tiruannya.
-
-```powershell
-pnpm exec supabase db reset
+pnpm setup:env
 ```
 
 ```powershell
-pnpm exec supabase gen types --lang typescript | Out-File -Encoding utf8 apps/web/src/lib/server/database.types.ts
+pnpm dev
 ```
 
-| Alamat | Guna |
-|---|---|
-| `http://127.0.0.1:54321` | API dan Realtime |
-| `postgresql://postgres:postgres@127.0.0.1:54322/postgres` | Postgres |
-| `http://127.0.0.1:54323` | Studio |
-
-Uji basis data memakai pgTAP di `supabase/tests/database/*.sql` dan dijalankan dengan `pnpm exec supabase test db`.
-
-### Bila Docker mati
-
-Jalankan `docker info`. Bila gagal, lanjutkan pekerjaan yang tidak membutuhkan basis data, uji migrasi dengan `@electric-sql/pglite`, catat di `STATUS.md`, dan coba lagi nanti. Jangan memasang ulang atau mengubah pengaturan Docker.
+Yang pertama cukup sekali: ia menulis `apps/web/.env.local` dengan rahasia acak, dan mempertahankannya bila dijalankan lagi. Tidak ada layanan lain yang harus menyala.
 
 ## 4. Variabel lingkungan
 
 | Berkas | Isi | Siapa menulis | Boleh dibaca agen |
 |---|---|---|---|
-| `apps/web/.env.local` | Alamat dan kunci Supabase **lokal** | `pnpm setup:env` | Ya |
+| `apps/web/.env.local` | Rahasia acak untuk komputer ini | `pnpm setup:env` | Ya |
 | `.env.keys` | Kunci milik pemilik | **Pemilik** | **Tidak** |
 | `.env.keys.example` | Nama variabel tanpa nilai | Agen | Ya |
 
 Keduanya masuk `.gitignore` sebelum commit pertama.
 
-**`apps/web/.env.local`**, dibuat dari `supabase status --output json`:
+**`apps/web/.env.local`**:
 
 | Nama | Publik | Isi |
 |---|---|---|
-| `SUPABASE_URL` | Tidak | Alamat API |
-| `SUPABASE_SECRET_KEY` | Tidak | `sb_secret_…` |
-| `PUBLIC_SUPABASE_URL` | Ya | Alamat API untuk Realtime |
-| `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Ya | `sb_publishable_…` |
-| `RATE_LIMIT_SECRET` | Tidak | 32 byte acak |
-| `CRON_SECRET` | Tidak | 32 byte acak, untuk pembersihan harian |
 | `ACCOUNT_COOKIE_SECRET` | Tidak | 32 byte acak, untuk mengenkripsi cookie akun. Menggantinya memutus semua akun. |
 | `PUBLIC_SOURCE_URL` | Ya | Alamat repo, diawali `https://`. Kosong berarti tautannya tidak tampil. |
 | `CHATGPT_HOSTED_APPROVED` | Tidak | `false` sampai pemilik mendapat persetujuan OpenAI |
 | `OPENAI_SIWC_CLIENT_ID`, `OPENAI_SIWC_CLIENT_SECRET` | Tidak | Kosong sampai disetujui. Dipakai SSO ChatGPT di web tayang. |
 | `PUBLIC_TENSORPASS_SITE_KEY` | Ya | Boleh kosong |
-
-Pakai kunci baru `sb_…`. Kunci lama `anon` dan `service_role` akan dihentikan Supabase awal 2027.
 
 **`.env.keys`**:
 
@@ -151,15 +97,14 @@ Pakai kunci baru `sb_…`. Kunci lama `anon` dan `service_role` akan dihentikan 
 
 | Perintah | Isi |
 |---|---|
-| `pnpm run doctor` | Versi alat, Docker, Supabase, dan ada tidaknya kunci |
-| `pnpm setup:env` | Menulis `apps/web/.env.local` dari Supabase lokal |
+| `pnpm run doctor` | Versi alat, dan ada tidaknya kunci |
+| `pnpm setup:env` | Menulis `apps/web/.env.local` |
 | `pnpm dev` | Situs di `http://127.0.0.1:5173`. Pakai alamat ini, bukan `localhost`, karena SSO ChatGPT mewajibkannya. |
 | `pnpm ai:smoke` | Percakapan singkat dengan empat model murah lewat web lokal, beserta angka cache |
 | `pnpm ai:ask-lab` | 20 pertanyaan ke Ask the Lab dengan model asli (A8). Sekitar 60 panggilan kecil, tidak termasuk `verify`. |
 | `pnpm ai:play` | Satu permainan The Talk-Down dan The Market di browser dengan model asli. Tidak termasuk `verify`. |
 | `pnpm lab …` | Eksperimen, lihat SDD bagian 5 |
 | `pnpm check` | Tipe, lint, unit, uji sifat, pemindai rahasia, larangan `FIXTURE` |
-| `pnpm db:test` | `supabase db reset` lalu `supabase test db` |
 | `pnpm e2e` | Playwright dan axe terhadap hasil build |
 | `pnpm verify` | Semua di atas ditambah build produksi, lalu satu tabel ringkasan PASS, FAIL, atau SKIPPED beserta alasannya |
 
@@ -169,8 +114,7 @@ Pakai kunci baru `sb_…`. Kunci lama `anon` dan `service_role` akan dihentikan 
 
 Semuanya ada di [DEPLOY.md](DEPLOY.md). Yang mudah terlupa:
 
-- Wilayah fungsi diatur `regions: ['sin1']` di adaptor, supaya dekat dengan Supabase Singapura.
-- Realtime gratis: 200 koneksi bersamaan dan 100 pesan per detik.
+- Wilayah fungsi diatur `regions: ['sin1']` (Singapura) di adaptor.
 - Periksa syarat paket Hobby Vercel sebelum memakainya untuk hal komersial.
 
 ## 7. SvelteKit 3 berbeda dari versi 2

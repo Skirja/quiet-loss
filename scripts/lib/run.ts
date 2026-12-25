@@ -42,14 +42,13 @@ export function killTree(child: ChildProcess): void {
 /** Runs one shell command from the repo root and collects its output. */
 export function run(
 	command: string,
-	options: { echo?: boolean; env?: Record<string, string>; timeoutMs?: number } = {}
+	options: { echo?: boolean; timeoutMs?: number } = {}
 ): Promise<RunResult> {
 	const started = Date.now();
 	return new Promise((resolve) => {
 		const child = spawn(command, {
 			cwd: root,
 			shell: true,
-			env: { ...process.env, ...options.env },
 			windowsHide: true,
 			// A group of its own, so that killTree can reach all of it.
 			detached: process.platform !== 'win32'

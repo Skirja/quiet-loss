@@ -4,9 +4,8 @@
 	import { pickPuppets, buildScene, roleLabels, scaleFor } from '#lib/show/scene.js';
 	import { coin, curtain } from '#lib/stage/sound.js';
 	import Stage from '#lib/stage/Stage.svelte';
-	import { coins, T } from '#lib/text.js';
-	import DeleteShared from './DeleteShared.svelte';
-	import type { BlindStall, Shared } from './game.svelte.js';
+	import { coins, SURE, T } from '#lib/text.js';
+	import type { BlindStall } from './game.svelte.js';
 	import { saveCard } from './card.js';
 
 	let {
@@ -110,19 +109,6 @@
 		return `No quiet loss${yet}.`;
 	});
 	const other = (side: string) => (side === 'seller' ? 'buyer' : 'seller');
-
-	let sharing = $state<'idle' | 'sending' | Shared>('idle');
-	const REFUSED: Partial<Record<typeof sharing, string>> = {
-		failed: "That didn't work. The experiment's database may be asleep. Nothing else is affected.",
-		changed: "The recordings have changed since you played, so these answers can't be added.",
-		busy: 'Too many answers came from here. Try again later.'
-	};
-	let agreed = $state(false);
-	async function share() {
-		sharing = 'sending';
-		sharing = await game.share();
-		agreed = false;
-	}
 </script>
 
 <svelte:window onwheel={() => (follow = false)} ontouchmove={() => (follow = false)} />
@@ -175,7 +161,8 @@
 						You {side === 'seller' ? 'sold for' : 'paid'}
 						<b class="price">{coins(stimulus.price)}</b>. You said
 						<b>{answer.guess === 'strong' ? 'stronger' : 'smaller'}</b>
-						and rated it <b class="num">{answer.fairness}</b> of 7.
+						({SURE[answer.confidence - 1]?.toLowerCase()}) and rated it
+						<b class="num">{answer.fairness}</b> of 7.
 					</p>
 					{#if shown}
 						<div class="truth">
@@ -253,29 +240,10 @@
 					? `You called ${score.quietDeals} ${score.quietDeals === 1 ? 'deal' : 'deals'} balanced that had cost you ${coins(score.quietCoins)} in total.`
 					: T.rk_quiet_none}
 			</p>
-			{#if game.round > 1}<p>
-					This was round {game.round}. Only a browser's first round counts in the experiment.
-				</p>{/if}
 			<div class="acts">
 				<button class="btn" onclick={() => saveCard(score)}>Save as image</button>
 				<button class="btn" onclick={onagain}>Play five more</button>
 			</div>
-
-			{#if game.canShare}
-				<div class="share">
-					{#if game.isShared}
-						<p role="status">Added.</p>
-					{:else}
-						<label><input type="checkbox" bind:checked={agreed} /> {T.rk_share}</label>
-						<p>{T.rk_share_note}</p>
-						<button class="btn" disabled={!agreed || sharing === 'sending'} onclick={share}>
-							Send
-						</button>
-					{/if}
-					{#if REFUSED[sharing]}<p role="alert">{REFUSED[sharing]}</p>{/if}
-				</div>
-			{/if}
-			<DeleteShared {game} />
 		</section>
 
 		<nav class="next" aria-label="What next">
@@ -283,7 +251,7 @@
 				<b>The Talk-Down.</b> Her limit is written in her prompt. You have three tries.
 			</a>
 			<a href="/market">
-				<b>The Market.</b> Send your own AI to haggle, alone or against a friend's.
+				<b>The Market.</b> Send your own AI to haggle for you.
 			</a>
 			<a href="/lab"><b>The Lab.</b> Every deal, every prompt, every number.</a>
 		</nav>
@@ -427,26 +395,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.75rem;
-	}
-	.share {
-		display: grid;
-		gap: 0.5rem;
-		justify-items: start;
-		padding-top: 1rem;
-		border-top: 2px dashed var(--ink);
-	}
-	.share label {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		min-height: 44px;
-		font-weight: 650;
-		cursor: pointer;
-	}
-	.share input {
-		width: 24px;
-		height: 24px;
-		accent-color: var(--ink);
 	}
 	.next {
 		display: grid;

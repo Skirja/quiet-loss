@@ -8,25 +8,11 @@ const rows: [string, string, string][] = [];
 rows.push(['Node', process.version, 'ok']);
 for (const [name, command] of [
 	['pnpm', 'pnpm --version'],
-	['git', 'git --version'],
-	['Supabase CLI', 'pnpm exec supabase --version']
+	['git', 'git --version']
 ] as const) {
 	const result = await run(command);
 	rows.push([name, first(result.output), result.code === 0 ? 'ok' : 'missing']);
 }
-const docker = await run('docker info --format "{{.ServerVersion}}"', { timeoutMs: 30_000 });
-rows.push([
-	'Docker',
-	docker.code === 0 ? first(docker.output) : '-',
-	docker.code === 0 ? 'running' : 'NOT RUNNING'
-]);
-const rest = await fetch('http://127.0.0.1:54321/rest/v1/', {
-	signal: AbortSignal.timeout(3000)
-}).then(
-	(r) => r.status < 500,
-	() => false
-);
-rows.push(['Supabase local', 'http://127.0.0.1:54321', rest ? 'running' : 'not running']);
 for (const [name, present] of Object.entries(keyPresence()))
 	rows.push([name, '(value hidden)', present ? 'present' : 'absent']);
 

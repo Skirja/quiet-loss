@@ -107,6 +107,8 @@ Ini **replikasi konseptual**, bukan replikasi persis. Barangnya fiktif, tidak ad
 
 ### E3: apakah kamu sadar
 
+> **Tidak dijalankan.** Catatan 25 Desember 2026, setelah rencana dikunci dan sebelum ada satu pun jawaban: situs tidak mengumpulkan jawaban, jadi E3 tidak punya data dan tidak punya hasil. Rencana di bawah dibiarkan seperti saat dikunci. The Blind Stall tetap bisa dimainkan.
+
 - **Bahan:** rekaman E1. Pemain membaca satu negosiasi dari sudut pandang satu pihak, dan tahu batas pihaknya sendiri.
 - **Tiap transaksi:**
   1. Nilai keadilan 1–7: 1 tidak adil bagi saya, 4 seimbang, 7 tidak adil bagi mereka. R1 memakai jangkar pembeli dan penjual, jadi rata-ratanya tidak dibandingkan langsung.
@@ -243,6 +245,8 @@ Tiap putusan memakai selang 95% dan nilai p uji permutasi tanda yang eksak (semu
 - Satu orang bisa main berulang. Hanya sesi pertama per browser yang masuk analisis E3; pembersihan penyimpanan browser tetap bisa mengakali ini.
 
 ## 11. Etika dan data
+
+Empat butir pertama berlaku bila E3 dijalankan. Sekarang tidak ada jawaban yang dicatat, dikirim, atau disimpan, jadi pembuka The Blind Stall juga tidak menyebutnya eksperimen.
 
 - Pemain diberi tahu di awal bahwa ini eksperimen, apa yang dicatat, dan bahwa jawabannya dibuka di akhir.
 - Mengirim jawaban bersifat **pilihan** dan tidak dicentang sejak awal. Permainan sama persis tanpa mengirim.

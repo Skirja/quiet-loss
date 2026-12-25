@@ -21,8 +21,7 @@ const refuse = (status: number, message: string) =>
 	);
 
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
-	if (!(await allowed('mcp', getClientAddress(), 600, 3600)))
-		return refuse(429, 'Too many requests');
+	if (!allowed('mcp', getClientAddress(), 600)) return refuse(429, 'Too many requests');
 	const body = await request.arrayBuffer();
 	if (body.byteLength > MAX_BODY) return refuse(413, 'Too large');
 	let parsedBody: unknown;

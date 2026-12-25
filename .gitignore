@@ -16,10 +16,6 @@ coverage
 .tmp
 *.log
 
-# Supabase local state
-supabase/.temp
-supabase/.branches
-
 # OS and editor
 .DS_Store
 Thumbs.db

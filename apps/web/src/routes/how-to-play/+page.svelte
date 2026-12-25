@@ -1,13 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import {
-		DEALS_PER_ROUND,
-		HUMAN_MS,
-		MAX_TURNS,
-		maxCalls,
-		TALKDOWN_TRIES,
-		TURN_MS
-	} from '@quiet-loss/engine';
+	import { DEALS_PER_ROUND, MAX_TURNS, maxCalls, TALKDOWN_TRIES } from '@quiet-loss/engine';
 	import { page } from '$app/state';
 	import Account from '#lib/ai/Account.svelte';
 	import { ai } from '#lib/ai/connect.svelte.js';
@@ -152,12 +145,6 @@
 				them.
 			</li>
 		</ol>
-		<p>
-			<b>With someone else:</b> open a stall and send them the link. Connect your AIs first: once
-			they come in, you both have {HUMAN_MS / 60_000} minutes to seal your limits. After that each AI
-			has {TURN_MS / 1000} seconds a turn, and only plays while its owner's page is open. A deal counts
-			only when you both press Shake on it, and the limits open only if you both agree.
-		</p>
 		<a class="btn" href="/market">Go to The Market</a>
 	</section>
 </div>

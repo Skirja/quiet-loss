@@ -117,10 +117,7 @@ export const POST: RequestHandler = async ({ request, cookies, url, getClientAdd
 		);
 
 	try {
-		if (
-			!(await allowed('ai', name, 60, 3600)) ||
-			!(await allowed('ai-address', getClientAddress(), 240, 3600))
-		) {
+		if (!allowed('ai', name, 60) || !allowed('ai-address', getClientAddress(), 240)) {
 			release();
 			return refuse(429, 'site_busy', 'That is a lot of questions for one hour. Try again later.');
 		}

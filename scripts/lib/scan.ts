@@ -4,8 +4,7 @@ import { join, relative } from 'node:path';
 import { loadKeys, root } from './keys.ts';
 
 const PATTERNS: [string, RegExp][] = [
-	['Supabase secret key', /sb_secret_[A-Za-z0-9_-]{16,}/],
-	['Supabase service JWT', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/],
+	['Signed token (JWT)', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/],
 	['OpenCode key', /\boc_sk_(?!test|fake|mock)[A-Za-z0-9_-]{16,}/],
 	['OpenAI style key', /\bsk-(?!test|fake|mock)[A-Za-z0-9_-]{24,}/],
 	['Google API key', /\bAIza[A-Za-z0-9_-]{35}/],

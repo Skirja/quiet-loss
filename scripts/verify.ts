@@ -1,7 +1,6 @@
 // The one command that proves the state of the repo.
 //   node scripts/verify.ts                everything
 //   node scripts/verify.ts --only check   types, lint, unit, secrets, fixtures
-//   node scripts/verify.ts --only db      migrations and pgTAP
 //   node scripts/verify.ts --only e2e     build, then Playwright and axe
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +24,7 @@ interface Outcome {
 }
 interface Step {
 	name: string;
-	group: 'check' | 'build' | 'db' | 'e2e' | 'smoke';
+	group: 'check' | 'build' | 'e2e' | 'smoke';
 	go(): Promise<Outcome>;
 }
 
@@ -33,12 +32,8 @@ const lastLines = (text: string, n: number) => text.trim().split(/\r?\n/).slice(
 // eslint-disable-next-line no-control-regex
 const plain = (text: string) => text.replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '');
 
-async function command(
-	cmd: string,
-	summary?: RegExp,
-	env?: Record<string, string>
-): Promise<Outcome> {
-	const result = await run(cmd, { timeoutMs: 20 * 60_000, ...(env ? { env } : {}) });
+async function command(cmd: string, summary?: RegExp): Promise<Outcome> {
+	const result = await run(cmd, { timeoutMs: 20 * 60_000 });
 	const output = plain(result.output);
 	if (result.code !== 0) {
 		console.log(lastLines(output, 80));
@@ -57,13 +52,6 @@ function report(findings: Finding[], ok: string): Outcome {
 		: { status: 'PASS', detail: ok };
 }
 
-const dockerUp = async () =>
-	(await run('docker info --format ok', { timeoutMs: 30_000 })).code === 0;
-const supabaseUp = () =>
-	fetch('http://127.0.0.1:54321/rest/v1/', { signal: AbortSignal.timeout(4000) }).then(
-		(r) => r.status < 500,
-		() => false
-	);
 const hasTests = (dir: string, suffix: string) =>
 	existsSync(join(root, dir)) &&
 	readdirSync(join(root, dir), { recursive: true }).some((f) => String(f).endsWith(suffix));
@@ -154,40 +142,23 @@ const steps: Step[] = [
 		}
 	},
 	{
-		name: 'Database (migrations, pgTAP)',
-		group: 'db',
-		go: async () => {
-			if (!hasTests('supabase/tests', '.sql'))
-				return { status: 'SKIPPED', detail: 'no migrations yet' };
-			if (!(await dockerUp())) return { status: 'SKIPPED', detail: 'Docker is not running' };
-			if (!(await supabaseUp()))
-				return { status: 'SKIPPED', detail: 'local Supabase is not running' };
-			const reset = await command('pnpm exec supabase db reset --local');
-			if (reset.status !== 'PASS') return reset;
-			return command('pnpm exec supabase test db --local', /^(Files=.*|Result: .*)/);
-		}
-	},
-	{
 		name: 'End to end and axe',
 		group: 'e2e',
 		go: async () => {
 			if (!hasTests('apps/web/e2e', '.e2e.ts'))
 				return { status: 'SKIPPED', detail: 'no tests yet' };
 			if (!built) return { status: 'FAIL', detail: 'no build to test' };
-			const db = await supabaseUp();
 			// One run for each screen size. Each starts its own server, and with it a new hour of the limit
 			// on connecting accounts: together the tests connect more than one address may.
 			const outcome: Outcome = { status: 'PASS', detail: '' };
 			for (const project of ['desktop', 'phone']) {
 				const one = await command(
 					`pnpm --filter web exec playwright test --project=${project}`,
-					/^\s*\d+ (passed|skipped|flaky|failed).*/,
-					{ QL_SUPABASE: db ? '1' : '' }
+					/^\s*\d+ (passed|skipped|flaky|failed).*/
 				);
 				if (one.status !== 'PASS') outcome.status = 'FAIL';
 				outcome.detail += `${outcome.detail && '; '}${project}: ${one.detail}`;
 			}
-			if (!db) outcome.detail += '; two-player tests skipped, local Supabase is not running';
 			return outcome;
 		}
 	},
@@ -211,7 +182,7 @@ const steps: Step[] = [
 
 const only = process.argv[process.argv.indexOf('--only') + 1];
 const wanted = process.argv.includes('--only')
-	? { check: ['check'], db: ['db'], e2e: ['build', 'e2e'], smoke: ['smoke'] }[only ?? '']
+	? { check: ['check'], e2e: ['build', 'e2e'], smoke: ['smoke'] }[only ?? '']
 	: undefined;
 if (process.argv.includes('--only') && !wanted) throw new Error(`Unknown group: ${only}`);
 

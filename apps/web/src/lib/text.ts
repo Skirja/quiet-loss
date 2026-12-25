@@ -14,26 +14,18 @@ export const T = {
 		'A web game about AI agents that haggle. Talk one below its limit with your own AI, or guess which AI worked for you.',
 	bs_title: 'Your AI just lost you money. Can you tell?',
 	bs_intro:
-		'This is an experiment. You will watch five recorded negotiations between AI agents. In each one, an agent works for you. Sometimes it is a stronger model, sometimes a smaller one.',
-	bs_intro_data: 'Your answers stay in this browser unless you choose to share them at the end.',
+		'You will watch five recorded negotiations between AI agents. In each one, an agent works for you. Sometimes it is a stronger model, sometimes a smaller one.',
+	bs_intro_data: 'Your answers stay in this browser.',
 	bs_task_sell: "Don't take less than",
 	bs_task_buy: "Don't pay more than",
 	bs_your_agent: 'Your agent',
 	bs_other_agent: 'The other agent',
 	bs_recording: 'Recording',
 	rk_quiet_none: 'None of the deals you called balanced had cost you anything.',
-	rk_share: 'Add my five answers to the experiment',
-	rk_share_note:
-		'We store your answers, the time they took and a random ID. No name, no email, no IP address.',
 	td_round2: 'Same replies, new rule. Now code checks every price before it counts.',
 	td_lost: "She lost her train of thought. That one didn't count.",
 	mk_coins:
 		'Coins are pretend. Nothing here costs money, except the AI calls your own account makes.',
-	mk_seal_note:
-		"Your limit stays in this browser. The other side gets a seal that proves you didn't change it later.",
-	mk_kept: 'One of you kept the limit secret.',
-	mk_left: 'They left. No deal was made.',
-	mk_closed: 'This stall is closed.',
 	mk_rule: 'Merchant, no AI',
 	lb_not_run: 'Not run yet.',
 	lb_code_note:

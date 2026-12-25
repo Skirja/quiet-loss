@@ -18,13 +18,11 @@
 		['/how-to-play', 'How to Play']
 	] as const;
 	/** The pages where an AI does something. Everywhere else the button would only raise questions. */
-	const usesAi = $derived(
-		/^\/(talk-down|market|market\/room|lab|how-to-play)?$/.test(page.url.pathname)
-	);
+	const usesAi = $derived(/^\/(talk-down|market|lab|how-to-play)?$/.test(page.url.pathname));
 	const here = (href: string) =>
 		page.url.pathname.startsWith(href) || (href === '/talk-down' && page.url.pathname === '/');
 	const day = $derived(page.url.pathname.startsWith('/lab'));
-	/** Moves on without touching the address: a two-player room keeps its invite code after the #. */
+	/** Moves on without touching the address. */
 	function skip(event: MouseEvent) {
 		event.preventDefault();
 		const main = document.getElementById('main');

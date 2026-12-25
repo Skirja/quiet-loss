@@ -22,11 +22,11 @@ The working documents behind Quiet Loss. They are written in Indonesian, except 
 
 | Document | What it holds |
 | --- | --- |
-| [SDD.md](SDD.md) | Requirements, architecture, data, two-player rooms and security |
+| [SDD.md](SDD.md) | Requirements, architecture, data and security |
 | [AI-DESIGN.md](AI-DESIGN.md) | Prompts, the answer format, three ways to hold a limit, and how the AI is tested |
 | [ACCOUNTS.md](ACCOUNTS.md) | AI Connect, sign-ins, API keys, models and the prompt cache |
 | [SETUP.md](SETUP.md) | Installing and running everything, and known traps |
-| [DEPLOY.md](DEPLOY.md) | Publishing on Vercel and Supabase |
+| [DEPLOY.md](DEPLOY.md) | Publishing on Vercel |
 
 ## Log
 

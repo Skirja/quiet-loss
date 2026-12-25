@@ -22,17 +22,13 @@ export function readDraft<T>(room: string): T | null {
 
 interface Left {
 	path: string;
-	hash: string;
 	/** A room was waiting for this sign-in. */
 	waiting: boolean;
 }
 
-/**
- * Call it right before a sign-in may leave the page. The part of the address after the # never reaches a
- * server, so a sign-in can't bring it back.
- */
+/** Call it right before a sign-in may leave the page. */
 export const leaving = (waiting: boolean): void =>
-	saveDraft('left', { path: location.pathname, hash: location.hash, waiting } satisfies Left);
+	saveDraft('left', { path: location.pathname, waiting } satisfies Left);
 /** The sign-in stayed in its own window after all, or is over. */
 export const stayed = (): void => saveDraft('left', null);
 
@@ -46,7 +42,5 @@ export function cameBack(): boolean {
 	const query = new URLSearchParams(location.search);
 	const answered = query.has('chatgpt') || query.has('code') || query.has('error');
 	if (!left || !answered || left.path !== location.pathname) return false;
-	if (left.hash && !location.hash)
-		history.replaceState(history.state, '', `${location.search}${left.hash}`);
 	return left.waiting;
 }

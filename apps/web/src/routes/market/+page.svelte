@@ -16,7 +16,6 @@
 		type Item,
 		type Side
 	} from '@quiet-loss/engine';
-	import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import Account from '#lib/ai/Account.svelte';
 	import { ai } from '#lib/ai/connect.svelte.js';
@@ -33,9 +32,6 @@
 	import Stage from '#lib/stage/Stage.svelte';
 	import { coins, errorText, T } from '#lib/text.js';
 	import { holdFocus } from '#lib/ui/focus.js';
-
-	/** Two-player rooms live in the database. A copy of the site without one doesn't offer them. */
-	const withSomeone = Boolean(PUBLIC_SUPABASE_URL && PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
 	type Step = 'setup' | 'show';
 	let step = $state<Step>('setup');
@@ -227,7 +223,10 @@
 
 <svelte:head>
 	<title>The Market · Quiet Loss</title>
-	<meta name="description" content="Send your own AI to haggle, alone or against a friend's." />
+	<meta
+		name="description"
+		content="Send your own AI to haggle with a merchant that follows fixed rules."
+	/>
 </svelte:head>
 
 {#if step === 'setup'}
@@ -238,9 +237,6 @@
 				Your AI against a merchant that follows fixed rules. Pick a deal and a limit, then watch.
 				Code makes sure your AI never goes past the limit.
 			</p>
-			{#if withSomeone}<p>
-					Or <a href="/market/room">haggle with someone</a>: your AI against theirs.
-				</p>{/if}
 			<div class="duo" aria-hidden="true">
 				<Puppet who="tamsin" /><Puppet who="wick" side="buyer" />
 			</div>
@@ -319,7 +315,6 @@
 				</p>{/if}
 			<div class="row">
 				<button class="btn btn-main" onclick={() => go('setup')}>Haggle again</button>
-				{#if withSomeone}<a class="btn" href="/market/room">Haggle with someone</a>{/if}
 			</div>
 		</div>
 	{/if}

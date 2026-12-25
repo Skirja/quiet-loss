@@ -81,7 +81,7 @@ export function createMcpServer(): McpServer {
 			title: 'List findings',
 			annotations: readOnly,
 			description:
-				'The four experiments, each with its question, its one-line answer and how it compares with the paper.'
+				'The experiments, each with its question, its one-line answer and how it compares with the paper.'
 		},
 		async () => {
 			const cards = cardsFrom(await loadFindings());
@@ -91,7 +91,7 @@ export function createMcpServer(): McpServer {
 				{
 					id: 'e3',
 					question: 'Can people tell which agent they had?',
-					answer: 'Answered live from visitors, and only shown after 80 people. See the page.',
+					answer: 'Planned, but not run. There are no answers and no result.',
 					page: '/lab#e3'
 				},
 				brief(cards.e4, 'e4', 'Does it pay to be warm, or tough?')
@@ -111,7 +111,7 @@ export function createMcpServer(): McpServer {
 		async ({ id }) => {
 			if (id === 'e3')
 				return missing(
-					'E3 comes from visitors and has no published number here. It appears on /lab once 80 people have shared their answers.'
+					'E3 was planned with at least 80 people but never run, so there is no number.'
 				);
 			const findings = await loadFindings();
 			const card = cardsFrom(findings)[id];
@@ -223,6 +223,8 @@ export function createMcpServer(): McpServer {
 				kind: 'conceptual replication',
 				locked:
 					'Prompts, items and analysis were fixed in git tag prereg-v1 before the main experiments.',
+				not_run:
+					'E3, whether people notice which agent they had. It was planned with at least 80 people.',
 				differences: DIFFERENCES.map(([about, papers, here]) => ({ about, papers, here })),
 				threats: THREATS,
 				runs:

@@ -4,8 +4,6 @@
 **/.env*
 .tmp
 data/raw/allowance.json
-supabase/.temp
-supabase/.branches
 **/test-results
 **/playwright-report
 **/coverage

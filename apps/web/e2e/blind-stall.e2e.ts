@@ -88,6 +88,8 @@ test('three clicks to a moving deal, five deals, then the truth, and no model na
 	test.setTimeout(180_000);
 	const done = watchConsole(page);
 	const traffic = recordTraffic(page);
+	const sent: string[] = [];
+	page.on('request', (r) => r.method() !== 'GET' && sent.push(`${r.method()} ${r.url()}`));
 	await page.goto('/');
 	await page.getByRole('main').getByRole('link', { name: 'The Blind Stall' }).click();
 	await page.getByRole('button', { name: 'Start' }).click();
@@ -159,6 +161,7 @@ test('three clicks to a moving deal, five deals, then the truth, and no model na
 	await expect(page.getByRole('heading', { name: /You spotted/ })).toHaveText(
 		`You spotted ${spotted} of 5. A coin flip gets 2.5.`
 	);
+	await expect(page.getByText('(fairly sure)')).toHaveCount(5);
 	const quiet = reveals
 		.filter((r) => r.yours === 'small' && r.quietLoss > 0)
 		.reduce((n, r) => n + r.quietLoss, 0);
@@ -176,9 +179,8 @@ test('three clicks to a moving deal, five deals, then the truth, and no model na
 	expect((await download).suggestedFilename()).toBe('quiet-loss.png');
 	await (await download).saveAs(`test-results/shots/card-${info.project.name}.png`);
 
-	// Sharing is off until the visitor ticks the box.
-	await expect(page.getByRole('checkbox')).not.toBeChecked();
-	await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+	// The answers never leave the browser.
+	expect(sent).toEqual([]);
 	done();
 });
 
@@ -239,8 +241,6 @@ test('a reload continues with the same deals, and stopping early still opens the
 	await expect(page.getByRole('heading', { name: /You spotted [01] of 1/ })).toBeVisible({
 		timeout: 10_000
 	});
-	// Fewer than five answers are never offered to the experiment.
-	await expect(page.getByText('Add my five answers')).toHaveCount(0);
 });
 
 test('missing recordings are said to be missing, never replaced', async ({ page }) => {
@@ -256,7 +256,7 @@ test('missing recordings are said to be missing, never replaced', async ({ page 
 	await checkAxe(page, 'no recordings');
 });
 
-test('the Blind Stall and the Lab need no AI service and no database', async ({ page }) => {
+test('the Blind Stall and the Lab need no AI service and no server route', async ({ page }) => {
 	const outside: string[] = [];
 	await page.route('**/*', (route) => {
 		const url = new URL(route.request().url());
@@ -275,8 +275,7 @@ test('the Blind Stall and the Lab need no AI service and no database', async ({ 
 	expect(outside).toEqual([]);
 	await page.goto('/lab');
 	await expect(page.locator('#e1 .answer')).not.toHaveText('Not run yet.');
-	await expect(page.locator('#e3')).toContainText("can't be reached right now");
-	expect(outside.every((u) => u.endsWith('/api/trials/summary'))).toBe(true);
+	expect(outside).toEqual([]);
 });
 
 test.describe('without motion', () => {

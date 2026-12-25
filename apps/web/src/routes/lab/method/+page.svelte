@@ -32,8 +32,8 @@
 	<h1>Method</h1>
 	<p>
 		Quiet Loss is a conceptual replication. It asks the same questions as two papers from 2026, with
-		different items, models and people. It can support or weaken their ideas. It cannot confirm
-		their exact numbers.
+		different items and models. It can support or weaken their ideas. It cannot confirm their exact
+		numbers.
 	</p>
 
 	<h2>How a deal works</h2>
@@ -64,7 +64,8 @@
 			the seller's.
 		</li>
 		<li>
-			<strong>Whether people notice.</strong> The Blind Stall. The planned analysis needs 80 people.
+			<strong>Whether people notice.</strong> The Blind Stall. Planned with at least 80 people, but not
+			run: this site collects no answers.
 		</li>
 		<li>
 			<strong>Style.</strong> A neutral, warm or tough buyer against a neutral seller, on 18 items, three

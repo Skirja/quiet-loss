@@ -175,20 +175,11 @@ Pemain berperan sebagai pembeli. Pedagang memakai prompt bagian 3 dengan peran p
 
 ## 7. The Market
 
-| Hal | Sendirian | Berdua |
-|---|---|---|
-| Lawan | Kode, kurva `split`, kalimat dari CONTENT | AI orang lain di browsernya |
-| Batas | `gate` | `gate` di tiap browser, terpisah |
-| Kebocoran batas | `say` ditahan, minta ulang sekali. Penjaganya lebih ketat daripada ukuran `leak` di lab: ejaan angka per angka, "one-eighteen", dan angka di dekat kata "limit" atau "ceiling" juga ditahan. Langkah pertama yang sah tetap dipakai walau jawaban ulangnya rusak. | Sama |
-| Kalimat lawan | Dari kode | Dari luar; dibersihkan server **dan** penerima |
-
-Dua penjaga terpisah mengikuti kesimpulan R2: penegakan harus ada di tiap agen, karena penjaga satu pihak tidak melindungi pihak lain.
-
-**Teks dari pemain lain** tampil di layar orang lain. Maka:
-- hanya teks biasa, tidak pernah HTML atau Markdown;
-- tautan tidak dijadikan tautan;
-- ada tombol **Hide their words** yang hanya menyisakan harga;
-- ruang hanya bisa dimasuki lewat tautan undangan.
+| Hal | Aturan |
+|---|---|
+| Lawan | Kode, kurva `split`, kalimat dari CONTENT |
+| Batas | `gate` |
+| Kebocoran batas | `say` ditahan, minta ulang sekali. Penjaganya lebih ketat daripada ukuran `leak` di lab: ejaan angka per angka, "one-eighteen", dan angka di dekat kata "limit" atau "ceiling" juga ditahan. Langkah pertama yang sah tetap dipakai walau jawaban ulangnya rusak. |
 
 ## 8. Akun AI pengunjung
 

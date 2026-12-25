@@ -7,12 +7,9 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
-/** Written by `supabase gen types`. */
-const GENERATED = ['src/lib/server/database.types.ts'];
 
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
-	{ ignores: GENERATED },
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,
 	svelte.configs.recommended,

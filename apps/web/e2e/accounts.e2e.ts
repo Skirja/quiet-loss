@@ -161,7 +161,7 @@ test('C5: a key is in no reply, no page, no server log and no build output', asy
 	await context.addCookies(
 		[...site.jar].map(([name, value]) => ({ name, value, url: SITE, httpOnly: true }))
 	);
-	for (const path of ['/', '/talk-down', '/market', '/market/room', '/lab']) {
+	for (const path of ['/', '/talk-down', '/market', '/lab']) {
 		await site.call('GET', path);
 		await page.goto(path);
 		site.transcript.push(await page.content());

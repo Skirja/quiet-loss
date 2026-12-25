@@ -15,8 +15,6 @@ Dokumen ini menang untuk hal teknis. Rancangan eksperimen ada di [RESEARCH.md](R
 | F-05 | The Lab menampilkan temuan, rekaman, metode, dan data | Wajib |
 | F-06 | The Talk-Down memakai AI pengunjung lewat AI Connect | Wajib |
 | F-07 | The Market sendirian melawan pedagang kode | Wajib |
-| F-08 | Mengirim jawaban E3 secara pilihan, dan menghapusnya | Wajib |
-| F-09 | The Market berdua, tiap orang memakai AI-nya sendiri | Seharusnya |
 | F-10 | MCP server hanya-baca, Server Card, dan Ask the Lab | Seharusnya |
 | F-11 | Kartu hasil sebagai gambar | Seharusnya |
 | F-12 | Pasangan model kedua di E1 | Bisa |
@@ -30,13 +28,13 @@ Dokumen ini menang untuk hal teknis. Rancangan eksperimen ada di [RESEARCH.md](R
 
 | ID | Kebutuhan |
 |---|---|
-| N-01 | Kunci dan token pengunjung hanya ada di cookie terenkripsi miliknya. Tidak pernah masuk database atau log. |
+| N-01 | Kunci dan token pengunjung hanya ada di cookie terenkripsi miliknya. Tidak ada penyimpanan tetap di server, dan tidak pernah masuk log. Lihat ACCOUNTS bagian 10. |
 | N-02 | Kunci pemilik hanya ada di `.env.keys` lokal dan tidak pernah melayani pengunjung |
 | N-03 | Halaman depan: LCP di bawah 2,0 detik pada profil 4G Lighthouse; JavaScript awal di bawah 120 KB gzip |
 | N-04 | SDK AI Connect dimuat hanya saat pengunjung membuka ruang yang memakainya |
 | N-05 | WCAG 2.2 AA; semua ruang bisa dimainkan dengan papan ketik |
 | N-06 | Berjalan di 390 px sampai 1920 px |
-| N-07 | Bila penyedia AI atau Supabase mati, The Blind Stall dan The Lab tetap utuh |
+| N-07 | Bila penyedia AI mati, The Blind Stall dan The Lab tetap utuh |
 
 ## 2. Arsitektur
 
@@ -55,16 +53,13 @@ Dokumen ini menang untuk hal teknis. Rancangan eksperimen ada di [RESEARCH.md](R
                  └──► data/published/*.json ─────────┤
                                                      ▼
                               Vercel: aset statis dan fungsi /api/*, /mcp
-                                                     │
-                              Supabase: Postgres dan Realtime
-                              (lokal lewat Docker saat pengembangan)
 ```
 
 **Aturan batas:**
 - `engine` tidak mengenal DOM, jaringan, jam, atau `Math.random`. Waktu dan benih selalu dikirim dari luar.
 - `lab` dan `web` memakai mesin yang sama. Tidak boleh ada aturan permainan di luar `engine`.
 - `web` hanya membaca `data/published/`. Tidak ada angka hasil yang ditulis di komponen.
-- Browser **tidak pernah** membaca atau menulis tabel Supabase. Semua lewat rute server dengan kunci rahasia. Kunci publik hanya dipakai untuk mendengar Realtime.
+- Tidak ada basis data. Permainan tersimpan di browser, hasil eksperimen di berkas, dan akun AI di cookie terenkripsi.
 - `packages/ai` dipakai `lab` dan sisi server `web`. Kode browser tidak pernah mengimpornya.
 - `web` tidak mengimpor `lab`.
 
@@ -76,7 +71,7 @@ quiet-loss/
   ai_docs/
   scripts/            doctor.ts setup-env.ts verify.ts
   packages/
-    engine/src/       items.ts protocol.ts gate.ts split.ts metrics.ts parse.ts rng.ts room.ts prompts/
+    engine/src/       items.ts protocol.ts gate.ts split.ts metrics.ts parse.ts rng.ts prompts/
     lab/src/          cli.ts provider.ts runner.ts allowance.ts plans/ analysis/ publish.ts
     ai/src/           providers/ stream.ts usage.ts models.ts errors.ts
   apps/web/
@@ -84,11 +79,9 @@ quiet-loss/
     src/env.ts        daftar variabel
     src/lib/ai/       connect.ts session-negotiator.ts site-wallet.ts mock-wallet.ts
     src/lib/stage/    Stage.svelte Puppet.svelte PriceLine.svelte Curtain.svelte
-    src/lib/room/     client.ts seal.ts
-    src/lib/server/   supabase.ts rooms.ts trials.ts rate-limit.ts mcp.ts account-cookie.ts sso/ database.types.ts
-    src/routes/       / blind-stall talk-down market market/room lab lab/replays lab/method terms privacy
-                      api/accounts api/ai api/trials api/rooms api/cron/sweep mcp .well-known
-  supabase/           config.jsonc migrations/ tests/database/
+    src/lib/server/   rate-limit.ts published.ts mcp.ts account-cookie.ts sso/
+    src/routes/       / blind-stall talk-down market lab lab/replays lab/method terms privacy
+                      api/accounts api/ai mcp .well-known
   data/
     raw/              JSONL per lari, tidak diubah setelah selesai
     published/        dibuat oleh lab publish
@@ -102,13 +95,11 @@ quiet-loss/
 | Repo | pnpm workspace | Tiga paket dan satu aplikasi |
 | Situs | SvelteKit 3 dan Svelte 5 | Keputusan pemilik |
 | Hosting | Vercel, `@sveltejs/adapter-vercel` | Keputusan pemilik |
-| Basis data | Supabase Postgres. Lokal lewat CLI dan Docker, cloud saat terbit. | Keputusan pemilik |
-| Kabar langsung | Supabase Realtime Broadcast | Fungsi Vercel tidak memegang WebSocket ruang |
 | AI pengunjung | `@tensorpass/aiconnect`, dan `@tensorpass/aiconnect-elements` untuk Ask the Lab | Tujuan proyek |
 | Akun di luar AI Connect | Rute server sendiri: OpenCode, ChatGPT, API key | Keputusan pemilik, lihat [ACCOUNTS.md](ACCOUNTS.md) |
 | AI pengembangan dan lab | OpenCode Go milik pemilik | Keputusan pemilik |
 | Validasi | Valibot; Zod khusus alat MCP | Kecil di browser; SDK MCP mewajibkan Zod |
-| Uji | Vitest, fast-check, pgTAP, Playwright, axe | |
+| Uji | Vitest, fast-check, Playwright, axe | |
 
 Versi, perintah pemasangan, dan jebakan ada di [SETUP.md](SETUP.md).
 
@@ -156,7 +147,6 @@ Implementasi `Negotiator`:
 | `ProviderNegotiator` | lab | Panggilan HTTP OpenAI-compatible, bawaan OpenCode Go |
 | `SessionNegotiator` | web | `ProviderSession.chat` dari AI Connect, untuk semua akun |
 | `RuleNegotiator` | engine | Kurva `split` dan kalimat baku |
-| `RemoteNegotiator` | web | Giliran lawan dari ruang |
 | `ReplayNegotiator` | engine | Memutar ulang rekaman |
 
 ## 5. Lab
@@ -237,81 +227,22 @@ Bila tidak ada site key atau akun OpenRouter, catat sebagai belum terbukti dan l
 
 `mock-wallet.ts` meniru `window.aiwallet` sesuai [spesifikasi protokol](https://tensorpass.app/docs/protocol/wallet-provider) untuk uji otomatis. Ia tidak pernah ikut di build produksi, dan CI memeriksanya.
 
-## 7. Ruang berdua
+## 7. Penjaga permintaan
 
-### Segel
-
-```
-segel = SHA-256("quiet-loss/v1" | id_ruang | pihak | batas | nonce)      nonce 16 byte acak
-```
-
-Nonce wajib karena batas hanya punya sedikit kemungkinan. Batas dan nonce tetap di browser pemiliknya. Angkanya baru dikirim setelah **kedua** pihak setuju membuka; server mencocokkan segel, dan keduanya melihat hasilnya setelah kedua angka tiba. Bila salah satu tidak pernah tiba, yang sudah ada dihapus dari ruang.
-
-### Keadaan ruang
-
-```
-waiting ─► sealing ─► haggling ─► tentative ─► shaken ─► revealed │ kept_secret
-              │           │            │
-              └───────────┴────────────┴──► ended (walk, stop, timeout, left)
-```
-
-### Cara kerja
-
-Ruang adalah satu baris di tabel `rooms`. Aturannya ada di `engine/room.ts` sebagai fungsi murni `(state, pesan, sekarang) → state`, bukan di SQL.
-
-```
-browser ─► POST /api/rooms/:id/act ─► baca baris ─► engine ─► tulis bila version masih sama
-                                                                    │ pemicu Postgres
-browser lawan ◄─ GET /api/rooms/:id ◄─ "changed" ◄─ Realtime ◄──────┘
-```
-
-- **Tulisan ganda** dicegah dengan `update … where id = ? and version = ?`. Bila tidak ada baris yang berubah, baca ulang lalu coba lagi, paling banyak tiga kali, kemudian 409.
-- **Realtime hanya bel.** Isinya cuma nomor versi. Browser selalu mengambil keadaan lewat `GET` dengan tokennya. Kanal publik bisa dikirimi siapa saja yang tahu topiknya, jadi isi pesannya tidak pernah dipercaya.
-- **Cadangan:** browser bertanya tiap 4 detik sampai Realtime memberi tanda siap (`replication_ready`), dan lagi saat sambungannya putus. Status `SUBSCRIBED` saja belum cukup.
-- **Batas waktu** disimpan sebagai `deadline` di dalam `state` dan dinilai saat permintaan berikutnya datang. Karena itu tiap browser bertanya sendiri begitu waktunya habis. Pesan yang datang terlambat dijawab dengan akhir permainannya, bukan galat. Ruang yang lewat 2 jam ditolak saat dibaca, walau barisnya baru dihapus oleh pembersihan berikutnya.
-
-| Rute | Isi |
-|---|---|
-| `POST /api/rooms` | Membuat ruang. Balasan: token pihak dan topik. Sekaligus menjalankan `sweep_expired()`. |
-| `GET /api/rooms/:id` | Keadaan publik dan topik. Butuh token pihak. |
-| `POST /api/rooms/:id/act` | Satu pesan di bawah, dengan nomor versi yang dilihat browser |
-
-| Pesan | Isi |
-|---|---|
-| `join` | hash kode undangan dan hash token yang dibuat browser tamu. `join` ulang dengan token yang sama mengembalikan kursi yang sama |
-| `seal` | hash |
-| `move` | nomor giliran, `say`, `action`, `price` |
-| `shake` / `decline` | persetujuan manusia |
-| `open` / `keep` | setuju atau menolak membuka. Belum ada angka. |
-| `reveal` | batas dan nonce, dikirim browser sendiri setelah kedua pihak setuju |
-| `stop` | |
-
-Server memeriksa giliran, bentuk, panjang, dan rentang harga. Server **tidak** memeriksa batas rahasia karena tidak mengetahuinya; itu tugas penjaga di tiap browser.
-
-### Pengamanan ruang
-
-- Kode undangan 128 bit acak dibuat di browser pembuat dan berada di bagian `#` tautan, jadi tidak pernah ada di alamat yang tercatat server.
-- `id` ruang = 32 karakter heksadesimal pertama dari SHA-256(`"room|" + kode`). `state` menyimpan SHA-256(`"join|" + kode`) untuk dicocokkan saat `join`.
-- Token pihak 24 byte acak, dikirim di header `x-room-token`. Basis data hanya menyimpan hash-nya, dan hanya dua yang pernah ada.
-- Paling banyak 2 KB per permintaan dan satu `move` per giliran.
-- Satu giliran paling lama 90 detik. Ruang tertutup setelah 2 jam dan dihapus paling lambat sehari kemudian.
 - `Origin` harus sama dengan situs untuk semua `POST`, `PUT`, dan `DELETE`, kecuali `/mcp`: ia hanya-baca, tanpa cookie, dan kliennya tidak mengirim `Origin`.
+- **Pembatas laju** ada di `src/lib/server/rate-limit.ts` dan menghitung per jam di memori server:
 
-## 8. Jawaban E3
-
-Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [supabase/migrations](../supabase/migrations). Migrasi kedua mengganti `sweep_expired()`: kode alamat dihapus begitu jendelanya berakhir, dan jendelanya tidak pernah melewati hari UTC itu. RLS menyala tanpa kebijakan, jadi hanya kunci rahasia server yang bisa membacanya.
-
-| Rute | Isi |
+| Rute | Batas per jam |
 |---|---|
-| `POST /api/trials` | Lima jawaban sekaligus setelah pengunjung mencentang izin. Divalidasi terhadap `stimuli.json`. |
-| `DELETE /api/trials/:session` | Butuh rahasia yang disimpan browser. Server menyimpan hash-nya. |
-| `GET /api/trials/summary` | Agregat saja dari `round = 1`, dan hanya bila sudah minimal 80 sesi |
+| `/api/ai/chat` | 60 per akun dan 240 per alamat |
+| `/api/accounts/key`, `/api/accounts/opencode/start` | Masing-masing 60 per alamat |
+| `/mcp` | 600 per alamat |
 
-- `day` cukup tanggal.
-- **Pembatas laju** memakai fungsi `hit_rate_limit`, karena memori fungsi Vercel tidak bertahan. Kuncinya HMAC-SHA-256 dari alamat IP dan tanggal hari itu dengan `RATE_LIMIT_SECRET`. Alamat aslinya tidak disimpan. Tulis ini di halaman privasi.
-- **Pembersihan harian:** `GET /api/cron/sweep` memanggil `sweep_expired()`, dijadwalkan sekali sehari di `apps/web/vercel.json` dan hanya menerima `Authorization: Bearer <CRON_SECRET>`. Paket Hobby Vercel memang membatasi cron sekali sehari. Inilah yang menepati janji "dihapus dalam dua hari". Cron Vercel tidak diulang bila gagal, jadi halaman privasi menulis bahwa pembersihan sesekali bisa terlambat. Saat pengembangan, pembuatan ruang juga memanggilnya.
-- API Supabase mengembalikan paling banyak 1.000 baris sekali baca. Ringkasan harus membaca per halaman.
-- Waktu jawab di bawah 1,5 detik ditandai dan dikeluarkan dari analisis yang direncanakan. Jumlahnya dilaporkan.
+Ini usaha terbaik, bukan jaminan: tiap fungsi Vercel hanya mengenal hitungannya sendiri, dan hitungan hilang saat fungsinya berhenti. Tidak ada yang disimpan. Yang dilindungi hanya server kita; batas akun pengunjung tetap dijaga penyedianya.
+
+## 8. Jawaban The Blind Stall
+
+Jawaban, tebakan, dan rekaman yang sudah dilihat hanya ada di browser pemain. Tidak ada rute yang menerimanya, jadi E3 tidak dijalankan. Lihat RESEARCH bagian 5.
 
 ## 9. MCP
 
@@ -325,32 +256,25 @@ Skema lengkapnya, bersama `rooms` dan `rate_limits`, ada di [supabase/migrations
 | Ancaman | Penjaga |
 |---|---|
 | Kunci pemilik bocor | `.env.keys` di `.gitignore` sebelum commit pertama; pemindai rahasia di `pnpm check`; uji B5 |
-| Kunci rahasia Supabase sampai ke browser | Hanya di `$app/env/private` dan `src/lib/server/`; uji mencari `sb_secret_` di hasil build |
-| Tabel terbuka lewat API Supabase | RLS menyala, izin `anon` dan `authenticated` dicabut, diuji pgTAP |
-| Kunci pengunjung bocor | Cookie `HttpOnly` terenkripsi, tanpa log dan database, ACCOUNTS bagian 10 |
+| Kunci pengunjung bocor | Cookie `HttpOnly` terenkripsi, tanpa log dan tanpa penyimpanan tetap di server, ACCOUNTS bagian 10 |
 | Server kita dipakai sebagai proksi AI umum | Hanya menerima blok aturan yang dikenal, alamat penyedia tetap, batas per akun, ACCOUNTS bagian 8 |
 | Kalimat lawan berisi HTML | Selalu sebagai teks; `{@html}` dilarang lewat lint |
 | Kalimat lawan mengubah agen | Pembungkus, dan `gate` di kode |
 | Lawan memancing batas dalam bentuk lain, misalnya angka per angka | `hintsLimit` di The Market menahan ejaan angka dan angka di dekat kata seperti "limit". Teka-teki dan bahasa lain tetap bisa lolos. |
-| Banyak orang karangan di E3 | Paling banyak 10 putaran pertama per alamat per hari; 80 orang dihitung setelah jawaban terlalu cepat dibuang; situs menulis bahwa jawabannya tidak bisa diperiksa |
-| Pemain memalsukan model atau hasil | Data pasar hanya deskriptif dan tidak masuk temuan |
-| Banjir jawaban E3 | Pembatas laju, validasi, lima baris per putaran |
-| Skrip pihak ketiga | Semua dibundel sendiri. CSP `script-src 'self'`; `connect-src` hanya situs ini, `https://openrouter.ai`, `https://plan.tensorpass.app`, alamat Supabase (`https` dan `wss`), dan `LOCAL_CONNECT_SOURCES` dari SDK. Diatur di opsi `csp` SvelteKit. |
+| Skrip pihak ketiga | Semua dibundel sendiri. CSP `script-src 'self'`; `connect-src` hanya situs ini, `https://openrouter.ai`, `https://plan.tensorpass.app`, dan `LOCAL_CONNECT_SOURCES` dari SDK. Diatur di opsi `csp` SvelteKit. |
 | Kunci OpenRouter pengunjung | Disimpan SDK di `localStorage` situs ini. Karena itu CSP ketat wajib, dan tombol Sign out selalu terlihat. |
 
 ## 11. Pengujian
 
 | Lapis | Isi |
 |---|---|
-| Unit | Pengurai, penjaga, kurva, metrik, segel |
+| Unit | Pengurai, penjaga, kurva, metrik |
 | Sifat | A2, A3 di AI-DESIGN: 100.000 permainan acak, dibagi ke beberapa pekerja |
-| Basis data | pgTAP: izin, tulisan ganda, pembatas laju, pembersihan |
 | Akun AI | C1–C11 di ACCOUNTS bagian 12 |
 | Emas | Rencana kecil dengan model palsu menghasilkan `findings.json` yang sama persis |
 | Statistik | Data buatan dengan efek yang diketahui; selang harus memuatnya di sekitar 95% simulasi |
 | Kontrak | `mock-wallet`, dan `pnpm ai:smoke` bila kunci ada |
 | Ujung ke ujung | Tiap ruang, papan ketik saja, 390 px dan 1440 px, tanpa JavaScript di The Lab bagian temuan |
-| Dua pemain | Dua konteks Playwright dengan Supabase lokal, termasuk putus, terlambat, pesan ganda, dan Realtime mati |
 | Aksesibilitas | axe di tiap layar dan tiap keadaan |
 
 Gerbang tiap milestone: `pnpm verify` tanpa FAIL.
@@ -364,11 +288,9 @@ Gerbang tiap milestone: `pnpm verify` tanpa FAIL.
 | D-03 | Semua jawaban dibuka di akhir | Mencegah pemain belajar di tengah pengukuran |
 | D-04 | Jawaban JSON, tanpa alat | Satu panggilan per giliran, berlaku di semua penyedia |
 | D-05 | Lab dan pengembangan memakai OpenCode Go | Pemilik sudah berlangganan; modelnya terbuka dan jatahnya bisa dibaca lewat API |
-| D-06 | Batas dijaga di tiap browser | Tidak perlu memercayai server; sejalan dengan R2 |
-| D-07 | Aturan ruang di `engine`, bukan di SQL | Bisa diuji tanpa basis data dan sama di browser dan server |
+| D-06 | Batas dijaga di browser pemain | Tidak perlu memercayai server; sejalan dengan R2 |
 | D-08 | Empat giliran per pihak | Lima rekaman tetap terbaca dalam sekitar 5 menit, dan biaya lab turun sekitar sepertiga |
 | D-09 | E1 dan E4 hanya memakai zona lebar | Zona 2–6 koin membuat `share` terlalu kasar |
-| D-10 | Realtime hanya membawa nomor versi | Tidak perlu Supabase Auth, dan pesan palsu tidak berbahaya |
 | D-11 | Akun tambahan masuk sebagai wallet menurut protokol TensorPass | Permainan hanya mengenal satu cara memanggil AI |
 | D-12 | Tidak ada SSO Google dan Claude | Keputusan pemilik, dan tidak diizinkan aturan keduanya |
 | D-13 | Semua di dalam web, tanpa bridge | Keputusan pemilik. Akibatnya kunci pengunjung melewati server dalam cookie terenkripsi. |

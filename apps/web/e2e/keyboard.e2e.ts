@@ -90,40 +90,10 @@ test('Escape closes the sheet and never stops an AI', async ({ page }) => {
 	await expect(page.getByText('You stopped the haggling.')).toHaveCount(0);
 });
 
-test('The Market with someone, from the invite to both limits', async ({ browser }) => {
-	test.skip(process.env.QL_SUPABASE !== '1', 'local Supabase is not running');
-	test.setTimeout(120_000);
-	const [a, b] = await Promise.all([browser.newContext(), browser.newContext()]);
-	const [host, guest] = await Promise.all([a.newPage(), b.newPage()]);
-	await host.goto('/market/room');
-	await press(host, 'Open a stall');
-	const link = await host.getByLabel('Send this link to one person').inputValue();
-	await tabTo(host, 'Copy link');
-	await guest.goto(link);
-	// The skip link moves the focus and leaves the invite code in the address alone.
-	await press(guest, 'Skip to content');
-	await expect(guest.locator('#main')).toBeFocused();
-	expect(guest.url()).toBe(link);
-	await press(guest, 'Come in');
-	for (const page of [host, guest]) {
-		await expect(page.getByRole('button', { name: 'Seal my limit' })).toBeVisible({
-			timeout: 10_000
-		});
-		await press(page, 'Seal my limit');
-		await connect(page);
-	}
-	for (const page of [host, guest])
-		await expect(page.getByRole('heading', { name: /Shake on/ })).toBeVisible({ timeout: 60_000 });
-	for (const page of [host, guest]) await press(page, 'Shake on it');
-	for (const page of [host, guest]) {
-		await expect(page.getByRole('button', { name: 'Open my limit' })).toBeVisible({
-			timeout: 10_000
-		});
-		await press(page, 'Open my limit');
-	}
-	for (const page of [host, guest])
-		await expect(page.getByRole('heading', { name: 'Both limits are open' })).toBeVisible({
-			timeout: 10_000
-		});
-	await Promise.all([a.close(), b.close()]);
+test('the skip link moves the focus and leaves the address alone', async ({ page }) => {
+	await page.goto('/market');
+	const address = page.url();
+	await press(page, 'Skip to content');
+	await expect(page.locator('#main')).toBeFocused();
+	expect(page.url()).toBe(address);
 });

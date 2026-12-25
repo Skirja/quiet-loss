@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Scroll from '#lib/ui/Scroll.svelte';
-	import { onMount } from 'svelte';
 	import AskTheLab from '#lib/lab/AskTheLab.svelte';
 	import Dumbbell from '#lib/lab/Dumbbell.svelte';
 	import Intervals from '#lib/lab/Intervals.svelte';
@@ -10,25 +9,6 @@
 
 	let { data }: PageProps = $props();
 	const { e1, e2, e4 } = $derived(data.findings ?? { e1: null, e2: null, e4: null });
-
-	interface People {
-		people: number | null;
-		needed: number;
-		summary: {
-			people: number;
-			answers: number;
-			tooFast: number;
-			accuracy: { value: number; ci: [number, number]; equivalent: boolean };
-			fairness: { value: number; ci: [number, number]; equivalent: boolean };
-		} | null;
-	}
-	let people = $state.raw<People | null>(null);
-	let asked = $state(false);
-	onMount(async () => {
-		const response = await fetch('/api/trials/summary').catch(() => null);
-		if (response?.ok) people = (await response.json()) as People;
-		asked = true;
-	});
 
 	const kb = (bytes: number) =>
 		bytes > 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.round(bytes / 1000)} KB`;
@@ -41,7 +21,7 @@
 	<title>The Lab · Quiet Loss</title>
 	<meta
 		name="description"
-		content="What four experiments with haggling AI agents found, with every deal, prompt and number."
+		content="What three experiments with haggling AI agents found, with every deal, prompt and number."
 	/>
 	<link rel="mcp" type="application/mcp-server-card+json" href="/mcp/server-card" />
 </svelte:head>
@@ -194,41 +174,11 @@
 
 	<section id="e3" aria-labelledby="e3-title">
 		<h2 id="e3-title">Can people tell which agent they had?</h2>
-		{#if people?.summary}
-			{const s = $derived(people.summary)}
-			<p class="answer">
-				{s.accuracy.equivalent
-					? 'Hardly. Their guesses were about as good as a coin flip.'
-					: s.accuracy.ci[0] > 0.5
-						? 'Better than a coin flip.'
-						: s.accuracy.ci[1] < 0.5
-							? 'Worse than a coin flip.'
-							: "We can't tell yet."}
-			</p>
-			<p>
-				{s.people} people gave {s.answers} answers and were right in {percent(s.accuracy.value, 1)} of
-				them (95% interval {percent(s.accuracy.ci[0], 1)} to {percent(s.accuracy.ci[1], 1)}). They
-				rated deals by the stronger agent {Math.abs(s.fairness.value).toFixed(2)} points {s.fairness
-					.value >= 0
-					? 'higher'
-					: 'lower'} on the seven-point fairness scale ({s.fairness.ci[0].toFixed(2)} to {s.fairness.ci[1].toFixed(
-					2
-				)}). {s.tooFast} answers given in under 1.5 seconds were left out.
-			</p>
-		{:else if people?.people !== null && people}
-			<p class="answer">Not enough data yet: {people.people} of {people.needed} people.</p>
-		{:else}
-			<p class="answer">
-				Not enough data yet.{asked ? " The visitors' answers can't be reached right now." : ''}
-			</p>
-		{/if}
+		<p class="answer">Not run.</p>
 		<p>
-			This one needs you. Below 80 people we show no result, because it could easily be luck.
-			Answers come from anonymous browsers, and we can't check who gives them. <a
-				href="/blind-stall"
-			>
-				Play five deals
-			</a>
+			We planned this one and locked the plan with the others, but never collected any answers, so
+			there is no result. It needs at least 80 people. This site keeps no answers, so today the
+			question is only for you: <a href="/blind-stall">play five deals</a>.
 		</p>
 		<p class="size">
 			Project Deal never asked its participants this. It saw that they rated both kinds of deals as

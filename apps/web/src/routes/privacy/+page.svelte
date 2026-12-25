@@ -1,11 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import DeleteShared from '#lib/blindstall/DeleteShared.svelte';
-	import { BlindStall } from '#lib/blindstall/game.svelte.js';
 	import '#lib/ui/prose.css';
-
-	const game = new BlindStall();
-	onMount(() => game.recall());
 </script>
 
 <svelte:head><title>Privacy · Quiet Loss</title></svelte:head>
@@ -21,13 +15,12 @@
 	<ul>
 		<li>Your place in The Blind Stall, until you close the tab.</li>
 		<li>
-			Until you close the tab: your talk with the merchant in The Talk-Down, your seat in a
-			two-player room with its invite code and your limit, and a limit you set just before
-			connecting an AI.
+			Until you close the tab: your talk with the merchant in The Talk-Down, and a limit you set
+			just before connecting an AI.
 		</li>
 		<li>
-			A random ID, a deletion code, and which recordings you have seen. Clear your browser's data to
-			remove them.
+			Which recordings you have seen, so that you get others next time. Clear your browser's data to
+			remove this.
 		</li>
 		<li>That you connected an AI here, so the site can look for it on your next visit.</li>
 		<li>
@@ -57,30 +50,11 @@
 		server, and this site never sees the account's key or sign-in.
 	</p>
 
-	<h2>If you share your five answers</h2>
-	<p>
-		We store your answers, the time they took, the day, the version of the recordings and a random
-		ID. No name, no email, no network address. As long as this browser remembers them, a button here
-		and on the first and last screen of The Blind Stall deletes them.
-	</p>
-	<DeleteShared {game} />
-
-	<h2>If you play with someone</h2>
-	<p>
-		A two-player room holds what both agents said, and which provider and model each of you uses.
-		The other person sees both. It closes after two hours and is deleted about a day after that at
-		the latest. Your limit stays in your browser unless you both choose to open it. Your browser
-		sends it only after the other person has said yes too. Tiny "something changed" signals, without
-		any words, stay at our database host for about three days.
-	</p>
-
 	<h2>Against floods</h2>
 	<p>
-		To stop floods of requests, we keep a scrambled code made from your network address and today's
-		date, and one made from the AI account you connect. We can't turn them back, and we delete them
-		within two days.
+		To stop floods of requests, our server counts them for an hour, per network address and per
+		connected AI account. The counts are only in its memory and are never stored.
 	</p>
-	<p>Daily deletion can fail once in a while. The next one then catches up.</p>
 
 	<h2 id="self">Running it yourself</h2>
 	<p>
@@ -91,6 +65,6 @@
 	<h2>Questions</h2>
 	<p>
 		Muhammad Irza Arifin made this site and runs it. Use the issue page of the source code to get in
-		touch or to ask for something to be deleted.
+		touch.
 	</p>
 </article>
